@@ -1,20 +1,66 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { useProducts } from "../context/ProductContext";
 import {
-  Package,
-  Layers,
-  ArrowRight,
-  TrendingUp,
   AlertTriangle,
-  Tag,
+  ArrowRight,
+  ArrowUpRight,
   Boxes,
-  Plus,
-  Edit,
-  ExternalLink,
   Flame,
+  IndianRupee,
+  Layers,
+  Package,
+  PenLine,
+  Plus,
+  Tag,
 } from "lucide-react";
-import { Card, Badge, Button } from "../components/ui";
+import { useProducts } from "../context/ProductContext";
+import { onImageError, resolveImage } from "../utils/product";
+
+const BAR_TONES = [
+  "bg-brand",
+  "bg-ink",
+  "bg-[#7c6cf0]",
+  "bg-[#2fa36b]",
+  "bg-[#e7b10a]",
+  "bg-[#3d7bf5]",
+];
+
+const Metric = ({ tone, icon: Icon, label, value, note, chip }) => (
+  <div
+    className={`relative flex flex-col justify-between overflow-hidden rounded-[28px] p-5 sm:p-6 ${tone}`}
+  >
+    <div className="flex items-start justify-between gap-3">
+      <span className="grid h-11 w-11 place-items-center rounded-full bg-white/70">
+        <Icon size={19} />
+      </span>
+      {chip && (
+        <span className="rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-bold">{chip}</span>
+      )}
+    </div>
+    <div className="mt-8">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink/60">{label}</p>
+      <p className="mt-1 font-display text-4xl font-extrabold tracking-[-0.04em]">{value}</p>
+      <p className="mt-1 text-xs font-semibold text-ink/60">{note}</p>
+    </div>
+  </div>
+);
+
+const Thumb = ({ src, alt, className = "h-14 w-14" }) => (
+  <span
+    className={`grid shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#ece6dc] ${className}`}
+  >
+    {src ? (
+      <img
+        src={resolveImage(src)}
+        alt={alt}
+        onError={onImageError}
+        className="h-full w-full object-cover object-top"
+      />
+    ) : (
+      <Package size={18} className="text-muted" />
+    )}
+  </span>
+);
 
 const Dashboard = () => {
   const { products, loading, error } = useProducts();
@@ -56,8 +102,8 @@ const Dashboard = () => {
       const collections = Array.isArray(p.collection)
         ? p.collection
         : p.collection
-        ? [p.collection]
-        : ["General"];
+          ? [p.collection]
+          : ["General"];
       collections.forEach((c) => {
         const cat = c.trim();
         if (cat) {
@@ -99,9 +145,7 @@ const Dashboard = () => {
     });
 
     const avgDiscount =
-      discountItemsCount > 0
-        ? Math.round(totalDiscountPercent / discountItemsCount)
-        : 0;
+      discountItemsCount > 0 ? Math.round(totalDiscountPercent / discountItemsCount) : 0;
 
     return {
       totalProducts: products.length,
@@ -117,520 +161,383 @@ const Dashboard = () => {
     };
   }, [products]);
 
-  // Current formatted date
-  const todayFormatted = new Date().toLocaleDateString("en-US", {
+  const dash = loading ? "—" : null;
+  const attention = [...stats.outOfStockProducts, ...stats.lowStockProducts];
+  const categories = Object.entries(stats.categoryCounts).sort((a, b) => b[1] - a[1]);
+  const genderTotal = Object.values(stats.genderCounts).reduce((a, b) => a + b, 0) || 1;
+  const today = new Date().toLocaleDateString("en-IN", {
     weekday: "long",
-    year: "numeric",
-    month: "long",
     day: "numeric",
+    month: "long",
   });
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 w-full max-w-7xl mx-auto pb-24 space-y-8">
-      {/* 1. Header Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-gray-900 via-gray-950 to-slate-900 text-white p-6 sm:p-8 md:p-10 shadow-xl">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 rounded-full bg-[var(--color-primary)] opacity-20 blur-3xl pointer-events-none"></div>
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-white text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-yellow-400">
-                  <circle cx="12" cy="12" r="10"></circle>
-                </svg>
-                Live Control Center
-              </span>
-              <span className="text-xs text-gray-400 font-medium">
-                {todayFormatted}
-              </span>
-            </div>
-            <h1
-              className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              FASTION ADMIN
-            </h1>
-            <p className="mt-2 text-sm text-gray-300 max-w-xl font-normal leading-relaxed">
-              Track store performance, real-time inventory valuations, variant distributions, and restock alerts.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              to="/admin/products/new"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--color-primary)] text-white px-5 py-3 text-xs font-black uppercase tracking-wider hover:bg-blue-600 transition-all shadow-lg shadow-blue-500/25 active:scale-95"
-            >
-              <Plus size={16} strokeWidth={3} />
-              Add New Drop
-            </Link>
-            <Link
-              to="/admin/hero-showcase"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-400 hover:bg-amber-500 text-neutral-900 px-4 py-3 text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
-            >
-              <Flame size={15} className="fill-neutral-900" />
-              Hero Spotlight
-            </Link>
-            <Link
-              to="/admin/products"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white/10 border border-white/20 text-white px-5 py-3 text-xs font-black uppercase tracking-wider hover:bg-white/20 transition-all backdrop-blur-md"
-            >
-              <Package size={16} />
-              View Vault
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Error State Banner */}
+    <div className="space-y-4 pb-16">
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm font-medium text-red-700 flex items-center gap-4 shadow-xs">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-100 text-red-600 font-bold text-lg shrink-0">
-            !
+        <div className="flex items-center gap-4 rounded-[24px] bg-blush p-5 text-sm">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white">
+            <AlertTriangle size={18} />
           </span>
           <div>
-            <p className="font-bold text-red-900">Database Synchronization Notice</p>
-            <p className="text-xs text-red-700 mt-0.5">{error}</p>
+            <p className="font-bold">Couldn’t sync with the store database</p>
+            <p className="mt-0.5 text-xs text-ink/70">{error}</p>
           </div>
         </div>
       )}
 
-      {/* 2. Key Metrics Cards Grid */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Metric 1: Total Products */}
-        <Card className="p-5 md:p-6 hover:shadow-md transition-shadow border-gray-200 bg-white">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[var(--color-primary)]">
-              <Package size={24} />
-            </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">
-              <TrendingUp size={12} />
-              Active Drops
+      {/* Hero + quick actions */}
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <section className="relative overflow-hidden rounded-[28px] bg-ink p-6 text-white sm:p-8">
+          <span className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand/90" />
+          <span className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-butter/20" />
+          <div className="relative">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
+              Catalog live · {today}
             </span>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-              Catalog Size
+            <h2 className="mt-5 max-w-md font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-5xl">
+              Run the drop, <span className="italic text-brand">your way.</span>
+            </h2>
+            <p className="mt-3 max-w-md text-sm text-white/65">
+              Inventory, pricing and restock alerts for every product on GenZ Store, in one place.
             </p>
-            <h3
-              className="text-2xl sm:text-3xl font-black text-gray-900 mt-1"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              {loading ? "..." : stats.totalProducts}
-            </h3>
-            <p className="text-[11px] text-gray-400 mt-1 font-medium">
-              {stats.totalVariants} distinct color & size variants
-            </p>
-          </div>
-        </Card>
-
-        {/* Metric 2: Stock Units */}
-        <Card className="p-5 md:p-6 hover:shadow-md transition-shadow border-gray-200 bg-white">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-              <Boxes size={24} />
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link
+                to="/admin/products/new"
+                className="group inline-flex items-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 text-sm font-bold text-ink transition hover:bg-brand hover:text-white"
+              >
+                Add new drop
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-white">
+                  <Plus size={16} />
+                </span>
+              </Link>
+              <Link
+                to="/admin/products"
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-bold transition hover:bg-white/10"
+              >
+                View inventory
+              </Link>
             </div>
-            {stats.outOfStockProducts.length > 0 || stats.lowStockProducts.length > 0 ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
-                <AlertTriangle size={12} />
-                {stats.outOfStockProducts.length + stats.lowStockProducts.length} Attention
+          </div>
+        </section>
+
+        <section className="flex flex-col rounded-[28px] bg-white p-3">
+          <p className="px-3 pb-2 pt-3 text-xs font-bold uppercase tracking-[0.16em] text-muted">
+            Quick actions
+          </p>
+          {[
+            {
+              to: "/admin/products/new",
+              label: "Create a product",
+              sub: "Variants, sizes & pricing",
+              icon: Plus,
+              tone: "bg-blush",
+            },
+            {
+              to: "/admin/collections",
+              label: "Collection banners",
+              sub: "Curate category tiles",
+              icon: Layers,
+              tone: "bg-lilac",
+            },
+            {
+              to: "/admin/hero-showcase",
+              label: "Hero studio",
+              sub: "Homepage spotlight & lookbook",
+              icon: Flame,
+              tone: "bg-butter",
+            },
+          ].map(({ to, label, sub, icon: Icon, tone }) => (
+            <Link
+              key={to}
+              to={to}
+              className="group flex flex-1 items-center gap-3 rounded-[20px] p-3 transition hover:bg-canvas"
+            >
+              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${tone}`}>
+                <Icon size={18} />
               </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                Healthy Stock
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold">{label}</span>
+                <span className="block truncate text-xs text-muted">{sub}</span>
               </span>
-            )}
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-              Vault Stock Units
-            </p>
-            <h3
-              className="text-2xl sm:text-3xl font-black text-gray-900 mt-1"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              {loading ? "..." : stats.totalStock.toLocaleString("en-IN")}
-            </h3>
-            <p className="text-[11px] text-gray-400 mt-1 font-medium">
-              Total units currently in warehouse
-            </p>
-          </div>
-        </Card>
-
-        {/* Metric 3: Estimated Inventory Value */}
-        <Card className="p-5 md:p-6 hover:shadow-md transition-shadow border-gray-200 bg-white">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
-              <span className="text-xl font-bold">₹</span>
-            </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700 bg-violet-50 px-2.5 py-1 rounded-full">
-              Retail Valuation
-            </span>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-              Inventory Value
-            </p>
-            <h3
-              className="text-2xl sm:text-3xl font-black text-gray-900 mt-1"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              ₹{loading ? "..." : stats.inventoryValue.toLocaleString("en-IN")}
-            </h3>
-            <p className="text-[11px] text-gray-400 mt-1 font-medium">
-              Cumulative market price of active stock
-            </p>
-          </div>
-        </Card>
-
-        {/* Metric 4: On Sale / Promotions */}
-        <Card className="p-5 md:p-6 hover:shadow-md transition-shadow border-gray-200 bg-white">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
-              <Tag size={24} />
-            </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full">
-              {stats.avgDiscount > 0 ? `Avg. -${stats.avgDiscount}%` : "Promo"}
-            </span>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-              Discounted Drops
-            </p>
-            <h3
-              className="text-2xl sm:text-3xl font-black text-gray-900 mt-1"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              {loading ? "..." : stats.saleProductsCount}
-            </h3>
-            <p className="text-[11px] text-gray-400 mt-1 font-medium">
-              Drops with active promotional markdowns
-            </p>
-          </div>
-        </Card>
+              <ArrowRight
+                size={16}
+                className="text-muted transition group-hover:translate-x-1 group-hover:text-ink"
+              />
+            </Link>
+          ))}
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 flex items-center justify-between rounded-[20px] bg-canvas px-4 py-3 text-sm font-bold transition hover:bg-line"
+          >
+            Open storefront
+            <ArrowUpRight size={16} />
+          </a>
+        </section>
       </div>
 
-      {/* 3. Low Stock Alert Center (If any item has low stock) */}
-      {(stats.outOfStockProducts.length > 0 || stats.lowStockProducts.length > 0) && (
-        <Card className="border-amber-200 bg-amber-50/40 p-6 md:p-8 rounded-3xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-amber-200/70">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-sm">
-                <AlertTriangle size={20} />
-              </div>
-              <div>
-                <h3
-                  className="text-lg font-black text-gray-900 uppercase tracking-tight"
-                  style={{ fontFamily: "var(--font-heading)" }}
-                >
-                  Restock Attention Needed ({stats.outOfStockProducts.length + stats.lowStockProducts.length} Items)
-                </h3>
-                <p className="text-xs text-gray-600">
-                  These items are running out of units. Update variants to keep drops live.
-                </p>
-              </div>
+      {/* Metrics */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric
+          tone="bg-cloud"
+          icon={Package}
+          label="Products"
+          value={dash ?? stats.totalProducts}
+          note={`${stats.totalVariants} colour & size variants`}
+          chip="Live"
+        />
+        <Metric
+          tone="bg-mint"
+          icon={Boxes}
+          label="Units in stock"
+          value={dash ?? stats.totalStock.toLocaleString("en-IN")}
+          note="Across every variant"
+          chip={attention.length > 0 ? `${attention.length} need attention` : "Healthy"}
+        />
+        <Metric
+          tone="bg-lilac"
+          icon={IndianRupee}
+          label="Inventory value"
+          value={dash ?? `₹${stats.inventoryValue.toLocaleString("en-IN")}`}
+          note="At current selling price"
+        />
+        <Metric
+          tone="bg-blush"
+          icon={Tag}
+          label="On sale"
+          value={dash ?? stats.saleProductsCount}
+          note="Products with a markdown"
+          chip={stats.avgDiscount > 0 ? `Avg −${stats.avgDiscount}%` : null}
+        />
+      </div>
+
+      {/* Restock */}
+      {attention.length > 0 && (
+        <section className="rounded-[28px] bg-butter p-5 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink/60">Restock</p>
+              <h3 className="font-display text-2xl font-extrabold tracking-[-0.03em]">
+                {attention.length} {attention.length === 1 ? "product is" : "products are"} running
+                low
+              </h3>
             </div>
             <Link
               to="/admin/products"
-              className="text-xs font-bold text-amber-900 uppercase tracking-wider hover:underline"
+              className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-bold text-white hover:bg-brand"
             >
-              Manage in Products List &rarr;
+              Manage stock <ArrowRight size={14} />
             </Link>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[...stats.outOfStockProducts, ...stats.lowStockProducts].slice(0, 6).map((item) => {
-              const firstVariant = item.variants?.[0];
-              const img = firstVariant?.images?.[0];
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {attention.slice(0, 6).map((item) => {
               const isOut = item.totalStock === 0;
+              return (
+                <Link
+                  key={item._id}
+                  to={`/admin/products/edit/${item._id}`}
+                  className="group flex items-center gap-3 rounded-[20px] bg-white p-2.5 pr-3 transition hover:-translate-y-0.5"
+                >
+                  <Thumb
+                    src={item.variants?.[0]?.images?.[0]}
+                    alt={item.name}
+                    className="h-12 w-12"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold">{item.name}</span>
+                    <span
+                      className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                        isOut ? "bg-blush text-red-800" : "bg-canvas text-ink"
+                      }`}
+                    >
+                      {isOut ? "Sold out" : `${item.totalStock} left`}
+                    </span>
+                  </span>
+                  <PenLine size={15} className="text-muted group-hover:text-brand" />
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
+      {/* Breakdown */}
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <section className="rounded-[28px] bg-white p-5 sm:p-6">
+          <div className="mb-5 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
+                Merchandising
+              </p>
+              <h3 className="font-display text-2xl font-extrabold tracking-[-0.03em]">
+                By collection
+              </h3>
+            </div>
+            <Link to="/admin/collections" className="text-sm font-bold text-brand hover:underline">
+              Edit banners
+            </Link>
+          </div>
+          {categories.length === 0 ? (
+            <p className="rounded-2xl bg-canvas px-4 py-6 text-center text-sm text-muted">
+              No collections yet — tag products with a collection to see the split.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {categories.map(([name, count], i) => {
+                const pct = Math.round((count / (stats.totalProducts || 1)) * 100);
+                return (
+                  <div key={name}>
+                    <div className="mb-1.5 flex items-center justify-between text-sm">
+                      <span className="font-bold capitalize">{name}</span>
+                      <span className="font-semibold text-muted">
+                        {count} · {pct}%
+                      </span>
+                    </div>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-canvas">
+                      <div
+                        className={`h-full rounded-full ${BAR_TONES[i % BAR_TONES.length]} transition-all duration-700`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-[28px] bg-white p-5 sm:p-6">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Audience</p>
+          <h3 className="font-display text-2xl font-extrabold tracking-[-0.03em]">Who it’s for</h3>
+          <div className="mt-5 flex h-4 overflow-hidden rounded-full bg-canvas">
+            {Object.entries(stats.genderCounts).map(([g, c], i) => (
+              <div
+                key={g}
+                className={["bg-ink", "bg-brand", "bg-[#7c6cf0]", "bg-[#2fa36b]"][i % 4]}
+                style={{ width: `${(c / genderTotal) * 100}%` }}
+              />
+            ))}
+          </div>
+          <ul className="mt-5 space-y-2">
+            {Object.entries(stats.genderCounts).map(([g, c], i) => (
+              <li
+                key={g}
+                className="flex items-center justify-between rounded-2xl bg-canvas px-4 py-3 text-sm"
+              >
+                <span className="flex items-center gap-2 font-bold">
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ${["bg-ink", "bg-brand", "bg-[#7c6cf0]", "bg-[#2fa36b]"][i % 4]}`}
+                  />
+                  {g}
+                </span>
+                <span className="font-semibold text-muted">
+                  {c} {c === 1 ? "product" : "products"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      {/* Latest */}
+      <section className="rounded-[28px] bg-white p-3 sm:p-4">
+        <div className="flex items-end justify-between gap-3 px-3 pb-3 pt-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Catalog</p>
+            <h3 className="font-display text-2xl font-extrabold tracking-[-0.03em]">
+              Latest drops
+            </h3>
+          </div>
+          <Link
+            to="/admin/products"
+            className="rounded-full border border-line px-4 py-2 text-xs font-bold hover:border-ink"
+          >
+            View all ({products?.length || 0})
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="space-y-2 p-1">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-[76px] animate-pulse rounded-[20px] bg-canvas" />
+            ))}
+          </div>
+        ) : products?.length > 0 ? (
+          <div className="space-y-1">
+            {products.slice(0, 5).map((product) => {
+              const v = product.variants?.[0];
+              const totalStock = (product.variants || []).reduce((s, x) => s + (x.stock || 0), 0);
+              const hasSale = product.variants?.some((x) => x.isSale && x.salePrice > 0);
+              const price = v?.price;
+              const salePrice = v?.isSale ? v?.salePrice : null;
               return (
                 <div
-                  key={item._id}
-                  className="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-xs flex items-center justify-between gap-3"
+                  key={product._id}
+                  className="group flex items-center gap-3 rounded-[20px] p-2.5 transition hover:bg-canvas sm:gap-4"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="h-12 w-12 rounded-xl bg-gray-100 overflow-hidden shrink-0 border border-gray-200 flex items-center justify-center">
-                      {img ? (
-                        <img src={img} alt={item.name} className="h-full w-full object-cover" />
-                      ) : (
-                        <Package size={18} className="text-gray-400" />
+                  <Thumb
+                    src={v?.images?.[0]}
+                    alt={product.name}
+                    className="h-14 w-14 sm:h-16 sm:w-16"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-bold sm:text-base">{product.name}</p>
+                      {hasSale && (
+                        <span className="shrink-0 rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                          Sale
+                        </span>
                       )}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-gray-900 truncate">
-                        {item.name}
-                      </p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span
-                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
-                            isOut
-                              ? "bg-red-100 text-red-700"
-                              : "bg-amber-100 text-amber-800"
-                          }`}
-                        >
-                          {isOut ? "Out of Stock" : `${item.totalStock} left`}
-                        </span>
-                        <span className="text-[10px] text-gray-400">
-                          {item.variants?.length || 0} variant(s)
-                        </span>
-                      </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                      <span className="font-bold">
+                        ₹{salePrice || price || 0}
+                        {salePrice && (
+                          <span className="ml-1.5 font-medium text-muted line-through">
+                            ₹{price}
+                          </span>
+                        )}
+                      </span>
+                      <span className="rounded-full bg-canvas px-2 py-0.5 font-semibold group-hover:bg-white">
+                        {product.gender || "Men"}
+                      </span>
+                      <span
+                        className={`font-bold ${
+                          totalStock > 5
+                            ? "text-green-700"
+                            : totalStock > 0
+                              ? "text-amber-700"
+                              : "text-red-600"
+                        }`}
+                      >
+                        {totalStock > 0 ? `${totalStock} in stock` : "Sold out"}
+                      </span>
                     </div>
                   </div>
                   <Link
-                    to={`/admin/products/edit/${item._id}`}
-                    className="shrink-0 p-2 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-900 hover:text-white transition-colors"
-                    title="Restock Variant"
+                    to={`/admin/products/edit/${product._id}`}
+                    aria-label={`Edit ${product.name}`}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-bold transition hover:border-ink hover:bg-ink hover:text-white"
                   >
-                    <Edit size={14} />
+                    <PenLine size={13} />
+                    <span className="hidden sm:inline">Edit</span>
                   </Link>
                 </div>
               );
             })}
           </div>
-        </Card>
-      )}
-
-      {/* 4. Category & Collection Distribution */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Collection Breakdown */}
-        <Card className="p-6 md:p-8 bg-white border-gray-200 lg:col-span-2">
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-            <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-blue-50 text-[var(--color-primary)]">
-                <Layers size={20} />
-              </span>
-              <div>
-                <h3
-                  className="text-base font-black text-gray-900 uppercase tracking-tight"
-                  style={{ fontFamily: "var(--font-heading)" }}
-                >
-                  Collection & Category Breakdown
-                </h3>
-                <p className="text-xs text-gray-500">Distribution across catalog categories</p>
-              </div>
-            </div>
-            <Link
-              to="/admin/collections"
-              className="text-xs font-bold text-[var(--color-primary)] hover:underline uppercase tracking-wider"
-            >
-              Edit Banners &rarr;
-            </Link>
+        ) : (
+          <div className="px-4 py-12 text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-butter">
+              <Package size={22} />
+            </span>
+            <p className="mt-3 text-sm font-bold">No products yet</p>
+            <p className="text-xs text-muted">Your first drop will show up here.</p>
           </div>
-
-          <div className="space-y-4">
-            {Object.entries(stats.categoryCounts).length === 0 ? (
-              <p className="text-sm text-gray-400 italic">No collections defined yet.</p>
-            ) : (
-              Object.entries(stats.categoryCounts).map(([catName, count]) => {
-                const total = stats.totalProducts || 1;
-                const percentage = Math.round((count / total) * 100);
-
-                return (
-                  <div key={catName} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-bold">
-                      <span className="text-gray-800">{catName}</span>
-                      <span className="text-gray-500">
-                        {count} drop{count > 1 ? "s" : ""} ({percentage}%)
-                      </span>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[var(--color-primary)] transition-all duration-500"
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </Card>
-
-        {/* Quick Operations Hub */}
-        <Card className="p-6 md:p-8 bg-white border-gray-200 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-gray-100">
-              <span className="p-2 rounded-xl bg-purple-50 text-purple-600">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                </svg>
-              </span>
-              <div>
-                <h3
-                  className="text-base font-black text-gray-900 uppercase tracking-tight"
-                  style={{ fontFamily: "var(--font-heading)" }}
-                >
-                  Quick Actions
-                </h3>
-                <p className="text-xs text-gray-500">Fast store operations</p>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <Link
-                to="/admin/products/new"
-                className="flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-gray-900 font-bold text-xs transition-colors group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
-                    <Plus size={16} />
-                  </div>
-                  <span>Create New Product Drop</span>
-                </div>
-                <ArrowRight size={15} className="text-gray-400 group-hover:translate-x-1 transition-transform" />
-              </Link>
-
-              <Link
-                to="/admin/collections"
-                className="flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-gray-900 font-bold text-xs transition-colors group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
-                    <Layers size={16} />
-                  </div>
-                  <span>Manage Collection Banners</span>
-                </div>
-                <ArrowRight size={15} className="text-gray-400 group-hover:translate-x-1 transition-transform" />
-              </Link>
-
-              <Link
-                to="/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-gray-900 font-bold text-xs transition-colors group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                    <ExternalLink size={16} />
-                  </div>
-                  <span>Open Storefront Preview</span>
-                </div>
-                <ArrowRight size={15} className="text-gray-400 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-gray-100 text-center">
-            <p className="text-[11px] text-gray-400 font-medium">
-              System running React 18 & Vite Frontend
-            </p>
-          </div>
-        </Card>
-      </div>
-
-      {/* 5. Recent Products Section */}
-      <Card className="p-6 md:p-8 bg-white border-gray-200">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-100">
-          <div>
-            <h3
-              className="text-lg font-black text-gray-900 uppercase tracking-tight"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              Latest Catalog Drops
-            </h3>
-            <p className="text-xs text-gray-500">Recently updated or added streetwear items</p>
-          </div>
-          <Button to="/admin/products" variant="secondary" size="sm">
-            View All ({products?.length || 0})
-          </Button>
-        </div>
-
-        <div className="divide-y divide-gray-100">
-          {loading ? (
-            <div className="py-12 text-center text-sm font-medium text-gray-400 animate-pulse">
-              Loading Catalog...
-            </div>
-          ) : products?.length > 0 ? (
-            products.slice(0, 5).map((product) => {
-              const firstVariant = product.variants?.[0];
-              const displayImage = firstVariant?.images?.[0];
-              const totalStock = (product.variants || []).reduce((sum, v) => sum + (v.stock || 0), 0);
-              const hasSale = product.variants?.some((v) => v.isSale && v.salePrice > 0);
-              const price = firstVariant?.price;
-              const salePrice = firstVariant?.isSale ? firstVariant?.salePrice : null;
-
-              return (
-                <div
-                  key={product._id}
-                  className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-gray-50/70 rounded-2xl px-3 transition-colors"
-                >
-                  <div className="flex items-center gap-4 min-w-0 flex-1">
-                    <div className="h-16 w-16 rounded-2xl bg-gray-100 overflow-hidden shrink-0 border border-gray-200 group-hover:shadow-md transition-all flex items-center justify-center">
-                      {displayImage ? (
-                        <img
-                          src={displayImage}
-                          alt={product.name}
-                          className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <span className="text-[10px] text-gray-400">No Image</span>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-bold text-gray-900 text-sm sm:text-base truncate">
-                          {product.name}
-                        </p>
-                        {hasSale && (
-                          <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 text-[10px] font-black uppercase tracking-wider">
-                            Sale
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-3 mt-1 text-xs">
-                        <span className="font-bold text-gray-900">
-                          ₹{salePrice || price || "0"}
-                        </span>
-                        {salePrice && (
-                          <span className="text-gray-400 line-through text-[11px]">
-                            ₹{price}
-                          </span>
-                        )}
-                        <span className="text-gray-300">·</span>
-                        <Badge
-                          variant="secondary"
-                          className="px-2 py-0.5 text-[9px] uppercase tracking-wider font-bold"
-                        >
-                          {product.gender || "Men"}
-                        </Badge>
-                        <span className="text-gray-300">·</span>
-                        <span
-                          className={`text-[11px] font-bold ${
-                            totalStock > 5
-                              ? "text-emerald-600"
-                              : totalStock > 0
-                              ? "text-amber-600"
-                              : "text-red-600"
-                          }`}
-                        >
-                          {totalStock > 0 ? `${totalStock} in stock` : "Out of stock"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                    <Button
-                      to={`/admin/products/edit/${product._id}`}
-                      variant="outline"
-                      size="sm"
-                      className="px-4 py-2 text-xs font-bold"
-                    >
-                      Edit Drop
-                    </Button>
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            <div className="py-12 text-center">
-              <Package className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-              <p className="text-sm font-medium text-gray-500">
-                No products found in inventory.
-              </p>
-            </div>
-          )}
-        </div>
-      </Card>
+        )}
+      </section>
     </div>
   );
 };

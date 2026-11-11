@@ -46,7 +46,7 @@ export const SectionHeading = ({
         {/* Top Badge */}
         {badgeText && (
           <div className={`flex ${isCentered ? "justify-center" : "justify-start"}`}>
-            <span className="inline-flex items-center gap-2 rounded-none border border-neutral-200 bg-white/80 px-3.5 py-1 text-[11px] font-mono font-black uppercase tracking-wider text-neutral-900 shadow-2xs">
+            <span className="inline-flex items-center gap-2 rounded-2xl border border-line bg-white/80 px-3.5 py-1 text-[11px] font-mono font-extrabold uppercase tracking-wider text-ink shadow-2xs">
               {badgeIcon}
               {badgeText}
             </span>
@@ -55,7 +55,7 @@ export const SectionHeading = ({
 
         {/* Title */}
         <h2
-          className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-neutral-950 leading-tight"
+          className="text-2xl sm:text-4xl md:text-5xl font-extrabold uppercase tracking-tight text-ink leading-tight"
           style={{ fontFamily: "var(--font-heading)" }}
         >
           {title}
@@ -76,10 +76,10 @@ export const SectionHeading = ({
       {actionText && actionLink && (
         <Link
           to={actionLink}
-          className="group inline-flex items-center gap-2 text-xs sm:text-sm font-mono font-black uppercase tracking-wider text-neutral-900 hover:text-[#e34234] transition-colors shrink-0"
+          className="group inline-flex items-center gap-2 text-xs sm:text-sm font-mono font-extrabold uppercase tracking-wider text-ink hover:text-[#ff4d1f] transition-colors shrink-0"
         >
           <span>{actionText}</span>
-          <span className="flex h-7 w-7 items-center justify-center rounded-none bg-neutral-900 text-white group-hover:bg-[#e34234] transition-colors">
+          <span className="flex h-7 w-7 items-center justify-center rounded-2xl bg-ink text-white group-hover:bg-[#ff4d1f] transition-colors">
             <ArrowUpRight size={14} strokeWidth={2.5} />
           </span>
         </Link>

@@ -99,7 +99,7 @@ const ToastItem = React.memo(({ toast, onRemove }) => {
   } else if (isTrash) {
     iconComp = <Trash2 size={17} className="text-neutral-600" />;
     borderColor = "border-neutral-300";
-    accentBg = "bg-neutral-100 text-neutral-700";
+    accentBg = "bg-canvas text-neutral-700";
     progressColor = "bg-neutral-600";
   } else if (isError) {
     iconComp = <AlertCircle size={17} className="text-red-500" />;
@@ -149,7 +149,7 @@ const ToastItem = React.memo(({ toast, onRemove }) => {
         {/* Body Content */}
         <div className="flex-1 min-w-0 pr-1">
           <div className="flex items-center justify-between mb-0.5">
-            <span className="text-[11px] font-black uppercase tracking-wider text-neutral-900">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-ink">
               {cleanTitle}
             </span>
             <span className="text-[10px] font-semibold text-neutral-400">
@@ -165,7 +165,7 @@ const ToastItem = React.memo(({ toast, onRemove }) => {
         <button
           type="button"
           onClick={() => onRemove(toast.id)}
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-neutral-400 hover:text-ink hover:bg-canvas transition-colors cursor-pointer"
           aria-label="Close notification"
         >
           <X size={14} strokeWidth={2.5} />
@@ -173,7 +173,7 @@ const ToastItem = React.memo(({ toast, onRemove }) => {
       </div>
 
       {/* Hardware-accelerated Progress Bar (Smooth, zero repaint flicker) */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-neutral-100 overflow-hidden">
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-canvas overflow-hidden">
         <motion.div
           initial={{ width: "100%" }}
           animate={{ width: "0%" }}

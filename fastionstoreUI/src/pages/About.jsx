@@ -1,333 +1,285 @@
 import React from "react";
-import { 
-  Flame, Zap, ArrowRight, RotateCcw, 
-  Layers, Sparkles, Check, X, Scissors, Compass
-} from "lucide-react";
-import { Button, BackButton } from "../components/ui";
+import { Link } from "react-router-dom";
+import { ArrowRight, Check, Compass, Layers, Paintbrush, RotateCcw, X } from "lucide-react";
 
-const About = () => {
-  return (
-    <div className="min-h-screen bg-[#F4F4F0] pb-20">
-      
-      {/* Editorial Hero Header */}
-      <section className="relative bg-[#0D0D11] text-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-neutral-800">
-        <div className="relative z-20 max-w-7xl mx-auto flex mb-6 sm:mb-8">
-          <BackButton variant="dark" className="rounded-none border-neutral-700 hover:border-white" />
-        </div>
+const STATS = [
+  { value: "280–400", label: "GSM combed cotton", tone: "bg-cloud" },
+  { value: "Boxy", label: "Drop-shoulder cut", tone: "bg-lilac" },
+  { value: "0%", label: "Synthetic blend", tone: "bg-mint" },
+  { value: "India", label: "Ethically milled", tone: "bg-blush" },
+];
 
-        {/* Ambient Dark Streetwear Background Overlay */}
-        <div className="absolute inset-0 opacity-20 pointer-events-none">
-          <img 
-            src="/models/model1.png" 
-            alt="Streetwear Culture" 
-            className="w-full h-full object-cover object-top filter grayscale contrast-125"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0D0D11] via-[#0D0D11]/85 to-transparent pointer-events-none" />
+const FAST = [
+  "140–160 GSM lightweight poly-cotton blends",
+  "Collars curl and sag after 2–3 home washes",
+  "Flimsy, clingy drape that collapses on your frame",
+  "Plastisol rubber prints that crack and peel",
+];
 
-        <div className="relative z-10 max-w-4xl mx-auto text-center space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-none bg-[var(--color-primary)]/15 border border-[var(--color-primary)] text-[var(--color-primary)] px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-widest">
-            <Flame size={13} className="fill-[var(--color-primary)]" />
-            <span>GENZ ARCHIVE MANIFESTO</span>
-          </div>
+const OURS = [
+  "280–400 GSM 100% combed ring-spun organic cotton",
+  "1.2-inch lycra-reinforced, anti-sag ribbed neckline",
+  "Boxy drape that holds its structured silhouette",
+  "High-density, crack-resistant discharge screenprints",
+];
 
-          <h1
-            className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tight text-white leading-tight break-words"
-            style={{ fontFamily: "var(--font-heading)" }}
-          >
-            BORN ON THE STREETS. <br />
-            <span className="text-[var(--color-primary)]">ENGINEERED TO LAST.</span>
+const PILLARS = [
+  {
+    icon: Layers,
+    title: "280–400 GSM yarn",
+    text: "Dense, structured cotton that gives every piece an unmistakable, substantial hand-feel.",
+    tone: "bg-cloud",
+  },
+  {
+    icon: Compass,
+    title: "Slouchy boxy cut",
+    text: "Drop-shoulder seams, a wider chest and calibrated lengths for the signature silhouette.",
+    tone: "bg-lilac",
+  },
+  {
+    icon: Paintbrush,
+    title: "Prints that last",
+    text: "High-density, crack-resistant pigments that survive real, everyday wear.",
+    tone: "bg-butter",
+  },
+  {
+    icon: RotateCcw,
+    title: "14-day free exchange",
+    text: "Doorstep reverse pickup across 26,000+ pincodes, so your fit is always right.",
+    tone: "bg-mint",
+  },
+];
+
+const About = () => (
+  <div className="pb-8">
+    {/* Hero */}
+    <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+      <div className="relative overflow-hidden rounded-[36px] bg-butter">
+        <div className="relative z-10 px-6 pb-0 pt-10 sm:px-10 sm:pt-14 lg:max-w-[52%] lg:pb-14">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-bold backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+            Our story
+          </span>
+          <h1 className="mt-5 font-display text-[44px] font-extrabold leading-[0.92] tracking-[-0.045em] sm:text-7xl">
+            Born on the street. <span className="text-outline-primary">Built to last.</span>
           </h1>
-
-          <p className="text-xs sm:text-sm md:text-base text-neutral-300 max-w-2xl mx-auto font-mono leading-relaxed pt-2">
-            We built Genz Store on an uncompromising principle: creating heavyweight, architectural streetwear silhouettes with 280 to 400 GSM fabrics that never compromise.
+          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink/70 sm:text-base">
+            GenZ Store runs on one rule: heavyweight, architectural streetwear in 280 to 400 GSM
+            fabric that never cuts corners.
           </p>
-
-          {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 max-w-3xl mx-auto">
-            <div className="p-3.5 rounded-none bg-white/5 border border-white/10 backdrop-blur-xs text-left">
-              <span className="block text-[10px] font-mono text-neutral-400 uppercase tracking-wider">FABRIC DENSITY</span>
-              <span className="text-xl sm:text-2xl font-black text-white font-mono">280-400</span>
-              <span className="text-[10px] font-mono text-[var(--color-primary)] block">GSM COMBED COTTON</span>
-            </div>
-
-            <div className="p-3.5 rounded-none bg-white/5 border border-white/10 backdrop-blur-xs text-left">
-              <span className="block text-[10px] font-mono text-neutral-400 uppercase tracking-wider">SILHOUETTE</span>
-              <span className="text-xl sm:text-2xl font-black text-white font-mono">BOXY</span>
-              <span className="text-[10px] font-mono text-emerald-400 block">DROP SHOULDER CUT</span>
-            </div>
-
-            <div className="p-3.5 rounded-none bg-white/5 border border-white/10 backdrop-blur-xs text-left">
-              <span className="block text-[10px] font-mono text-neutral-400 uppercase tracking-wider">SYNTHETIC BLEND</span>
-              <span className="text-xl sm:text-2xl font-black text-white font-mono">0%</span>
-              <span className="text-[10px] font-mono text-neutral-400 block">PURE ORGANIC YARN</span>
-            </div>
-
-            <div className="p-3.5 rounded-none bg-white/5 border border-white/10 backdrop-blur-xs text-left">
-              <span className="block text-[10px] font-mono text-neutral-400 uppercase tracking-wider">ORIGIN</span>
-              <span className="text-xl sm:text-2xl font-black text-white font-mono">INDIA</span>
-              <span className="text-[10px] font-mono text-amber-400 block">ETHICALLY MILLED</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Brand Story & The Heavyweight Thesis */}
-      <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-[var(--color-primary)]">
-              <Zap size={14} />
-              <span>THE HEAVYWEIGHT THESIS</span>
-            </div>
-
-            <h2
-              className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-neutral-950 leading-tight"
-              style={{ fontFamily: "var(--font-heading)" }}
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              to="/new-arrivals"
+              className="group inline-flex items-center gap-3 rounded-full bg-ink py-2 pl-6 pr-2 text-sm font-bold text-white transition hover:bg-brand"
             >
-              ANTI-FAST FASHION. <br />
-              <span className="text-outline-primary ml-1">UNAPOLOGETIC STRUCTURE.</span>
-            </h2>
-
-            <div className="space-y-4 text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
-              <p>
-                Mass market fast-fashion is addicted to cheap 140 GSM poly-blends—flimsy garments designed to curl at the collar and pill after 2 laundry cycles. We refuse that model entirely.
-              </p>
-              <p>
-                Every drop in our archive is custom-knitted in India from <strong>280 to 400 GSM 100% combed organic cotton</strong>. Engineered with relaxed drop-shoulder patterns, twin-needle reinforced hems, and 1.2-inch lycra-ribbed collars that hold their sharp posture forever.
-              </p>
-              <p>
-                Whether it's an oversized acid-washed tee, heavyweight fleece hoodie, or multi-pocket tactical cargo, we engineer uniforms for individuals who let their silhouette speak.
-              </p>
-            </div>
-
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <Button to="/collections/oversized-tees" variant="primary" size="lg" icon={<ArrowRight size={16} />} className="rounded-none font-mono text-xs font-black uppercase">
-                Explore The Archive
-              </Button>
-              <Button to="/new-arrivals" variant="white" size="lg" className="rounded-none border-neutral-300 font-mono text-xs font-black uppercase">
-                View New Drops
-              </Button>
-            </div>
-          </div>
-
-          {/* Right Image Lookbook Collage */}
-          <div className="lg:col-span-6 grid grid-cols-2 gap-4">
-            <div className="space-y-4">
-              <div className="overflow-hidden rounded-none bg-neutral-100 border border-neutral-300/80 shadow-xs h-64 sm:h-84">
-                <img
-                  src="/models/model2.png"
-                  alt="Streetwear fit"
-                  className="h-full w-full object-cover object-top hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-              <div className="p-4 sm:p-5 rounded-none bg-neutral-950 text-white space-y-1 border border-neutral-800">
-                <p className="text-xl sm:text-2xl font-black font-mono text-[var(--color-primary)]">280+ GSM</p>
-                <p className="text-xs text-neutral-400 font-mono">Standard Heavyweight Combed Cotton</p>
-              </div>
-            </div>
-
-            <div className="space-y-4 pt-6 sm:pt-10">
-              <div className="p-4 sm:p-5 rounded-none bg-white border border-neutral-300 shadow-xs space-y-1">
-                <p className="text-xl sm:text-2xl font-black text-neutral-950 font-mono">100%</p>
-                <p className="text-xs text-neutral-600 font-mono">Pre-Shrunk & Bio-Enzyme Washed</p>
-              </div>
-              <div className="overflow-hidden rounded-none bg-neutral-100 border border-neutral-300/80 shadow-xs h-64 sm:h-84">
-                <img
-                  src="/models/model3.png"
-                  alt="Streetwear details"
-                  className="h-full w-full object-cover object-center hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* Fabric Technical Breakdown & Comparison Matrix */}
-      <section className="py-10 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="bg-[#0D0D11] text-white rounded-none p-6 sm:p-10 md:p-12 border border-neutral-800 space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-neutral-800 pb-6">
-            <div>
-              <span className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--color-primary)] flex items-center gap-2">
-                <Scissors size={14} />
-                <span>FABRIC SPECIFICATION MATRIX</span>
+              Shop new drops
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-ink transition group-hover:translate-x-0.5">
+                <ArrowRight size={16} />
               </span>
-              <h3 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-white mt-1" style={{ fontFamily: "var(--font-heading)" }}>
-                Fast Fashion vs. Genz Store Standard
-              </h3>
-            </div>
-            <p className="text-xs font-mono text-neutral-400 max-w-md">
-              A side-by-side technical dissection between disposable retail garments and our archival builds.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Column 1: Fast Fashion (Deficient) */}
-            <div className="p-6 rounded-none bg-neutral-900/60 border border-neutral-800 space-y-4">
-              <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-                <span className="text-xs font-mono font-black uppercase tracking-wider text-red-400">Regular Fast Fashion</span>
-                <span className="text-[10px] font-mono text-neutral-500 uppercase">Mass Retail</span>
-              </div>
-              
-              <ul className="space-y-3 text-xs font-mono text-neutral-400">
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-none bg-red-500/10 text-red-400 border border-red-500/20 mt-0.5">
-                    <X size={12} strokeWidth={3} />
-                  </span>
-                  <span>140 to 160 GSM lightweight poly-cotton blends</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-none bg-red-500/10 text-red-400 border border-red-500/20 mt-0.5">
-                    <X size={12} strokeWidth={3} />
-                  </span>
-                  <span>Collars bacon-curl and sag after 2 to 3 home washes</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-none bg-red-500/10 text-red-400 border border-red-500/20 mt-0.5">
-                    <X size={12} strokeWidth={3} />
-                  </span>
-                  <span>Flimsy, clingy drape that collapses against your frame</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-none bg-red-500/10 text-red-400 border border-red-500/20 mt-0.5">
-                    <X size={12} strokeWidth={3} />
-                  </span>
-                  <span>Plastisol rubber prints that crack and peel quickly</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 2: Genz Store Standard (Premium) */}
-            <div className="p-6 rounded-none bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/40 space-y-4">
-              <div className="flex items-center justify-between border-b border-[var(--color-primary)]/30 pb-3">
-                <span className="text-xs font-mono font-black uppercase tracking-wider text-[var(--color-primary)]">Genz Store Heavyweight</span>
-                <span className="text-[10px] font-mono text-emerald-400 uppercase font-black">Archive Grade</span>
-              </div>
-              
-              <ul className="space-y-3 text-xs font-mono text-neutral-200">
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-none bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 mt-0.5">
-                    <Check size={12} strokeWidth={3} />
-                  </span>
-                  <span>280 to 400 GSM 100% Combed Ring-Spun Organic Cotton</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-none bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 mt-0.5">
-                    <Check size={12} strokeWidth={3} />
-                  </span>
-                  <span>1.2-inch Lycra-reinforced anti-sagging ribbed neckline</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-none bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 mt-0.5">
-                    <Check size={12} strokeWidth={3} />
-                  </span>
-                  <span>Architectural boxy drape that holds its structured silhouette</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-none bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 mt-0.5">
-                    <Check size={12} strokeWidth={3} />
-                  </span>
-                  <span>High-density crack-resistant archival discharge screenprints</span>
-                </li>
-              </ul>
-            </div>
+            </Link>
+            <Link
+              to="/contact"
+              className="rounded-full border border-ink/15 bg-white/50 px-5 py-3 text-sm font-bold backdrop-blur transition hover:bg-white"
+            >
+              Talk to us
+            </Link>
           </div>
         </div>
-      </section>
+        <img
+          src="/models/squad_5_models.png"
+          alt="The GenZ crew in heavyweight streetwear"
+          className="pointer-events-none relative mt-6 h-[300px] w-full object-contain object-bottom sm:h-[420px] lg:absolute lg:bottom-0 lg:right-0 lg:mt-0 lg:h-[92%] lg:w-[54%]"
+        />
+      </div>
 
-      {/* The 4 Core Architectural Pillars */}
-      <section className="py-10 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <span className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--color-primary)]">OUR QUALITY BENCHMARK</span>
-          <h2
-            className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-neutral-950"
-            style={{ fontFamily: "var(--font-heading)" }}
+      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {STATS.map((s) => (
+          <div key={s.label} className={`rounded-[24px] p-5 sm:p-6 ${s.tone}`}>
+            <p className="font-display text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
+              {s.value}
+            </p>
+            <p className="mt-1 text-sm font-semibold text-ink/65">{s.label}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {/* Story */}
+    <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16 lg:px-8">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
+          The heavyweight thesis
+        </p>
+        <h2 className="mt-3 font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-5xl">
+          Anti fast fashion. <span className="text-outline-primary">Pro structure.</span>
+        </h2>
+        <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-ink/75">
+          <p>
+            Mass-market fashion is hooked on cheap 140 GSM poly-blends — tees built to curl at the
+            collar and pill after two washes. We don’t do that.
+          </p>
+          <p>
+            Every drop is custom-knitted in India from{" "}
+            <b className="text-ink">280 to 400 GSM, 100% combed organic cotton</b>, with relaxed
+            drop-shoulder patterns, twin-needle hems and ribbed collars that keep their shape.
+          </p>
+          <p>
+            Oversized acid-wash tee, fleece hoodie or multi-pocket cargo — we make uniforms for
+            people who let their silhouette do the talking.
+          </p>
+        </div>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link
+            to="/collections/oversized-tees"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-white transition hover:bg-brand"
           >
-            THE FOUR <span className="text-[var(--color-primary)]">PILLARS</span>
-          </h2>
-          <p className="text-xs sm:text-sm text-neutral-500 font-mono">
-            Every garment released under our badge adheres strictly to these parameters.
+            Explore oversized tees <ArrowRight size={15} />
+          </Link>
+          <Link
+            to="/sale"
+            className="rounded-full border border-ink/15 px-5 py-3 text-sm font-bold transition hover:bg-white"
+          >
+            Shop the sale
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-3">
+          <div className="h-64 overflow-hidden rounded-[28px] bg-lilac sm:h-80">
+            <img
+              src="/models/model2.png"
+              alt="Heavyweight oversized fit"
+              className="h-full w-full object-contain object-bottom pt-4"
+            />
+          </div>
+          <div className="rounded-[24px] bg-ink p-5 text-white">
+            <p className="font-display text-3xl font-extrabold tracking-[-0.04em] text-brand">
+              280+ GSM
+            </p>
+            <p className="mt-1 text-sm text-white/60">Our heavyweight baseline</p>
+          </div>
+        </div>
+        <div className="space-y-3 pt-10">
+          <div className="rounded-[24px] bg-mint p-5">
+            <p className="font-display text-3xl font-extrabold tracking-[-0.04em]">100%</p>
+            <p className="mt-1 text-sm text-ink/65">Pre-shrunk & enzyme washed</p>
+          </div>
+          <div className="h-64 overflow-hidden rounded-[28px] bg-cloud sm:h-80">
+            <img
+              src="/models/model3.png"
+              alt="Hoodie and cargo details"
+              className="h-full w-full object-contain object-bottom pt-4"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Comparison */}
+    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="rounded-[32px] bg-white p-5 sm:p-8 lg:p-10">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Side by side</p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
+              Fast fashion vs. <span className="text-outline-primary">the GenZ standard</span>
+            </h2>
+          </div>
+          <p className="max-w-sm text-sm text-muted">
+            What actually separates a throwaway tee from one you keep wearing for years.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-6 rounded-none border border-neutral-300 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="h-8 w-8 rounded-none bg-neutral-950 text-white flex items-center justify-center font-mono font-black text-xs">
-                01
-              </span>
-              <Layers size={18} className="text-neutral-400" />
-            </div>
-            <h3 className="text-xs sm:text-sm font-black uppercase text-neutral-950 font-mono">280-400 GSM Yarn</h3>
-            <p className="text-xs text-neutral-600 leading-relaxed font-mono">
-              Dense, structured cotton yarns that give each garment an unmistakable substantial hand-feel.
-            </p>
+        <div className="mt-8 grid gap-3 md:grid-cols-2">
+          <div className="rounded-[24px] bg-canvas p-6">
+            <p className="text-sm font-bold text-muted">Regular fast fashion</p>
+            <ul className="mt-4 space-y-3">
+              {FAST.map((t) => (
+                <li key={t} className="flex items-start gap-3 text-sm text-ink/70">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-blush text-red-700">
+                    <X size={12} strokeWidth={3} />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <div className="bg-white p-6 rounded-none border border-neutral-300 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="h-8 w-8 rounded-none bg-neutral-950 text-white flex items-center justify-center font-mono font-black text-xs">
-                02
+          <div className="rounded-[24px] bg-ink p-6 text-white">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-bold text-brand">GenZ heavyweight</p>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold">
+                Built to last
               </span>
-              <Compass size={18} className="text-neutral-400" />
             </div>
-            <h3 className="text-xs sm:text-sm font-black uppercase text-neutral-950 font-mono">Slouchy Boxy Cut</h3>
-            <p className="text-xs text-neutral-600 leading-relaxed font-mono">
-              Drop-shoulder seams, widened chest proportions, and calibrated lengths for the signature silhouette.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-none border border-neutral-300 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="h-8 w-8 rounded-none bg-neutral-950 text-white flex items-center justify-center font-mono font-black text-xs">
-                03
-              </span>
-              <Sparkles size={18} className="text-neutral-400" />
-            </div>
-            <h3 className="text-xs sm:text-sm font-black uppercase text-neutral-950 font-mono">Archival Screenprints</h3>
-            <p className="text-xs text-neutral-600 leading-relaxed font-mono">
-              High-density, crack-resistant pigment formulations that survive intense real-world daily wear.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-none border border-neutral-300 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="h-8 w-8 rounded-none bg-neutral-950 text-white flex items-center justify-center font-mono font-black text-xs">
-                04
-              </span>
-              <RotateCcw size={18} className="text-neutral-400" />
-            </div>
-            <h3 className="text-xs sm:text-sm font-black uppercase text-neutral-950 font-mono">14-Day Free Exchange</h3>
-            <p className="text-xs text-neutral-600 leading-relaxed font-mono">
-              Doorstep reverse pickups across 26,000+ pincodes in India so your fit is guaranteed accurate.
-            </p>
+            <ul className="mt-4 space-y-3">
+              {OURS.map((t) => (
+                <li key={t} className="flex items-start gap-3 text-sm text-white/85">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-white">
+                    <Check size={12} strokeWidth={3} />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      {/* Final Call to Action */}
-      <section className="text-center py-12 px-4 max-w-3xl mx-auto border-t border-neutral-300 space-y-4">
-        <h3
-          className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-neutral-950"
-          style={{ fontFamily: "var(--font-heading)" }}
-        >
-          READY TO UPGRADE YOUR ROTATION?
-        </h3>
-        <p className="text-xs sm:text-sm text-neutral-500 font-mono max-w-md mx-auto">
-          Explore our limited drop collections with instant express dispatch across India.
+    {/* Pillars */}
+    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <div className="mb-8 max-w-xl">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
+          Our quality benchmark
         </p>
-        <div className="pt-2">
-          <Button to="/collections/all" variant="primary" size="lg" icon={<ArrowRight size={16} />} className="rounded-none font-mono text-xs font-black uppercase px-8">
-            Shop All Collections
-          </Button>
-        </div>
-      </section>
+        <h2 className="mt-2 font-display text-4xl font-extrabold tracking-[-0.04em] sm:text-5xl">
+          The four <span className="text-outline-primary">pillars</span>
+        </h2>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {PILLARS.map(({ icon: Icon, title, text, tone }, i) => (
+          <div key={title} className="flex flex-col rounded-[28px] bg-white p-6">
+            <div className="flex items-center justify-between">
+              <span className={`grid h-12 w-12 place-items-center rounded-full ${tone}`}>
+                <Icon size={20} />
+              </span>
+              <span className="font-display text-sm font-bold text-muted">0{i + 1}</span>
+            </div>
+            <h3 className="mt-8 font-display text-xl font-extrabold tracking-[-0.02em]">{title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
 
-    </div>
-  );
-};
+    {/* CTA */}
+    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative overflow-hidden rounded-[32px] bg-brand px-6 py-12 text-white sm:px-12 sm:py-16">
+        <span className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10" />
+        <span className="pointer-events-none absolute -bottom-28 right-40 h-56 w-56 rounded-full bg-white/10" />
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 className="max-w-xl font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-5xl">
+              Ready to upgrade your rotation?
+            </h2>
+            <p className="mt-3 max-w-md text-white/80">
+              Limited drops every Friday, with express dispatch across India.
+            </p>
+          </div>
+          <Link
+            to="/new-arrivals"
+            className="group inline-flex shrink-0 items-center gap-3 self-start rounded-full bg-white py-2 pl-6 pr-2 text-sm font-bold text-ink transition hover:bg-ink hover:text-white md:self-auto"
+          >
+            Shop new in
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-white transition group-hover:bg-white group-hover:text-ink">
+              <ArrowRight size={16} />
+            </span>
+          </Link>
+        </div>
+      </div>
+    </section>
+  </div>
+);
 
 export default About;

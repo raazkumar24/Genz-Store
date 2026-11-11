@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useProducts } from "../context/ProductContext";
 import { updateProduct, createProduct } from "../services/productService";
 import { useToast } from "../context/ToastContext";
-import { BackButton, Badge, Card } from "../components/ui";
+import { Badge, Card } from "../components/ui";
 import {
+  ArrowLeft,
   Save,
   Image as ImageIcon,
   FileText,
@@ -24,16 +25,7 @@ import {
   Check,
 } from "lucide-react";
 
-const PREDEFINED_SIZES = [
-  "XS",
-  "S",
-  "M",
-  "L",
-  "XL",
-  "XXL",
-  "3XL",
-  "Free Size",
-];
+const PREDEFINED_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "Free Size"];
 
 const POPULAR_COLLECTION_TAGS = [
   "Oversized Tees",
@@ -99,14 +91,7 @@ export const FIT_PRESETS = [
   "Tactical Cargo Fit",
 ];
 
-export const GSM_PRESETS = [
-  "240 GSM",
-  "280 GSM",
-  "320 GSM",
-  "380 GSM",
-  "400 GSM",
-  "180 GSM",
-];
+export const GSM_PRESETS = ["240 GSM", "280 GSM", "320 GSM", "380 GSM", "400 GSM", "180 GSM"];
 
 const ProductEdit = () => {
   const { productId } = useParams();
@@ -179,17 +164,20 @@ const ProductEdit = () => {
         material:
           product.material ||
           product.productDetails?.material ||
-          product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "fabric")?.value ||
+          product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "fabric")
+            ?.value ||
           "",
         fit:
           product.fit ||
           product.productDetails?.fit ||
-          product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "fit")?.value ||
+          product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "fit")
+            ?.value ||
           "",
         gsm:
           product.gsm ||
           product.productDetails?.gsm ||
-          product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "gsm")?.value ||
+          product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "gsm")
+            ?.value ||
           "",
       });
 
@@ -208,7 +196,10 @@ const ProductEdit = () => {
       setSpecifications(
         product.productDetails?.specifications?.length > 0
           ? product.productDetails.specifications
-          : [{ key: "Fabric", value: "" }, { key: "Fit", value: "" }],
+          : [
+              { key: "Fabric", value: "" },
+              { key: "Fit", value: "" },
+            ],
       );
     }
   }, [product, isNewProduct]);
@@ -244,13 +235,13 @@ const ProductEdit = () => {
     if (!mat) return;
     setSpecifications((prev) => {
       const exists = prev.find(
-        (s) => s.key.toLowerCase() === "fabric" || s.key.toLowerCase() === "material"
+        (s) => s.key.toLowerCase() === "fabric" || s.key.toLowerCase() === "material",
       );
       if (exists) {
         return prev.map((s) =>
           s.key.toLowerCase() === "fabric" || s.key.toLowerCase() === "material"
             ? { ...s, value: mat }
-            : s
+            : s,
         );
       }
       return [...prev, { key: "Fabric", value: mat }];
@@ -262,13 +253,13 @@ const ProductEdit = () => {
     if (!fit) return;
     setSpecifications((prev) => {
       const exists = prev.find(
-        (s) => s.key.toLowerCase() === "fit" || s.key.toLowerCase() === "silhouette"
+        (s) => s.key.toLowerCase() === "fit" || s.key.toLowerCase() === "silhouette",
       );
       if (exists) {
         return prev.map((s) =>
           s.key.toLowerCase() === "fit" || s.key.toLowerCase() === "silhouette"
             ? { ...s, value: fit }
-            : s
+            : s,
         );
       }
       return [...prev, { key: "Fit", value: fit }];
@@ -280,13 +271,13 @@ const ProductEdit = () => {
     if (!gsm) return;
     setSpecifications((prev) => {
       const exists = prev.find(
-        (s) => s.key.toLowerCase() === "gsm" || s.key.toLowerCase() === "weight"
+        (s) => s.key.toLowerCase() === "gsm" || s.key.toLowerCase() === "weight",
       );
       if (exists) {
         return prev.map((s) =>
           s.key.toLowerCase() === "gsm" || s.key.toLowerCase() === "weight"
             ? { ...s, value: gsm }
-            : s
+            : s,
         );
       }
       return [...prev, { key: "GSM", value: gsm }];
@@ -390,7 +381,8 @@ const ProductEdit = () => {
 
     variants.forEach((v) => {
       totalStock += Number(v.stock) || 0;
-      const effectivePrice = v.isSale && Number(v.salePrice) > 0 ? Number(v.salePrice) : Number(v.price) || 0;
+      const effectivePrice =
+        v.isSale && Number(v.salePrice) > 0 ? Number(v.salePrice) : Number(v.price) || 0;
       if (effectivePrice < minPrice) minPrice = effectivePrice;
       if (effectivePrice > maxPrice) maxPrice = effectivePrice;
     });
@@ -453,12 +445,18 @@ const ProductEdit = () => {
       if (formData.gsm) payload.append("gsm", formData.gsm);
 
       if (formData.category) {
-        const categoryArray = formData.category.split(",").map((c) => c.trim()).filter(Boolean);
+        const categoryArray = formData.category
+          .split(",")
+          .map((c) => c.trim())
+          .filter(Boolean);
         payload.append("category", JSON.stringify(categoryArray));
       }
 
       if (formData.collection) {
-        const collectionArray = formData.collection.split(",").map((c) => c.trim()).filter(Boolean);
+        const collectionArray = formData.collection
+          .split(",")
+          .map((c) => c.trim())
+          .filter(Boolean);
         payload.append("collection", JSON.stringify(collectionArray));
       }
 
@@ -469,9 +467,7 @@ const ProductEdit = () => {
 
       const productDetails = {
         topHighlights: topHighlightsArray,
-        specifications: specifications.filter(
-          (s) => s.key.trim() !== "" && s.value.trim() !== "",
-        ),
+        specifications: specifications.filter((s) => s.key.trim() !== "" && s.value.trim() !== ""),
         material: formData.material,
         fit: formData.fit,
         gsm: formData.gsm,
@@ -541,83 +537,62 @@ const ProductEdit = () => {
 
   if (!isNewProduct && !product) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center max-w-lg mx-auto bg-white rounded-3xl border border-gray-200 shadow-sm mt-8">
-        <div className="h-16 w-16 mb-4 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center shadow-xs">
-          <Package size={32} />
-        </div>
-        <h2
-          className="text-2xl font-black text-gray-900 uppercase"
-          style={{ fontFamily: "var(--font-heading)" }}
-        >
-          Product Not Found
+      <div className="mx-auto mt-8 flex max-w-lg flex-col items-center rounded-[28px] bg-white p-10 text-center">
+        <span className="grid h-16 w-16 place-items-center rounded-full bg-blush">
+          <Package size={26} />
+        </span>
+        <h2 className="mt-4 font-display text-3xl font-extrabold tracking-[-0.03em]">
+          Product not <span className="text-outline-primary">found</span>
         </h2>
-        <p className="mt-2 text-xs text-gray-500">
-          The drop you are attempting to edit does not exist or may have been deleted.
+        <p className="mt-2 text-sm text-muted">
+          This product doesn’t exist or may have been deleted.
         </p>
         <Link
           to="/admin/products"
-          className="mt-6 rounded-2xl bg-gray-900 px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-sm hover:bg-gray-800 transition-colors"
+          className="mt-6 rounded-full bg-ink px-6 py-3 text-sm font-bold text-white transition hover:bg-brand"
         >
-          Return to Products
+          Back to products
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 w-full max-w-7xl mx-auto pb-36 space-y-6">
-      {/* 1. Header Banner */}
-      <Card className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 p-6 sm:p-8 bg-white border-gray-200">
-        <div className="flex items-start gap-4">
-          <BackButton fallbackPath="/admin/products" text="Drops List" />
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="p-1.5 rounded-xl bg-blue-50 text-[var(--color-primary)]">
-                <Package size={16} />
-              </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                {isNewProduct ? "New Drop Configuration" : `Editing ID: ${productId?.slice(-6)}`}
-              </span>
-            </div>
-            <h1
-              className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              {isNewProduct ? "Create Product Drop" : `Edit: ${formData.name || "Product"}`}
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-gray-500">
-              Configure sizing, colors, pricing matrices, specifications, and media assets.
+    <div className="w-full space-y-4 pb-28">
+      {/* 1. Header */}
+      <div className="flex flex-col gap-3 rounded-[28px] bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link
+            to="/admin/products"
+            aria-label="Back to products"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-canvas transition hover:bg-ink hover:text-white"
+          >
+            <ArrowLeft size={18} />
+          </Link>
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
+              {isNewProduct ? "New product" : `Editing #${productId?.slice(-6)}`}
+            </p>
+            <p className="truncate font-display text-xl font-extrabold tracking-[-0.03em]">
+              {formData.name || (isNewProduct ? "Untitled drop" : "Product")}
             </p>
           </div>
         </div>
-
-        {/* Live Metrics Pill */}
-        <div className="flex items-center gap-3 bg-gray-50 border border-gray-200/80 rounded-2xl p-3 shrink-0">
-          <div className="text-right px-2">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
-              Total Units
-            </span>
-            <span className="text-sm font-black text-gray-900">
-              {summary.totalStock} Units
-            </span>
-          </div>
-          <div className="h-7 w-px bg-gray-200" />
-          <div className="text-right px-2">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
-              Price Range
-            </span>
-            <span className="text-sm font-black text-[var(--color-primary)]">
-              {summary.minPrice === summary.maxPrice
-                ? `₹${summary.minPrice}`
-                : `₹${summary.minPrice} - ₹${summary.maxPrice}`}
-            </span>
-          </div>
+        <div className="flex shrink-0 gap-2">
+          <span className="rounded-full bg-mint px-4 py-2 text-sm font-bold">
+            {summary.totalStock} units
+          </span>
+          <span className="rounded-full bg-butter px-4 py-2 text-sm font-bold">
+            {summary.minPrice === summary.maxPrice
+              ? `₹${summary.minPrice}`
+              : `₹${summary.minPrice} – ₹${summary.maxPrice}`}
+          </span>
         </div>
-      </Card>
+      </div>
 
       {/* Error Alert */}
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-bold text-red-700 flex items-center gap-3 animate-in fade-in">
+        <div className="rounded-[20px] border border-red-200 bg-red-50 p-4 text-xs font-bold text-red-700 flex items-center gap-3 animate-in fade-in">
           <AlertCircle size={18} className="text-red-500 shrink-0" />
           <div className="flex-1">{error}</div>
           <button onClick={() => setError("")} className="text-red-400 hover:text-red-600">
@@ -631,17 +606,21 @@ const ProductEdit = () => {
           {/* Main 2-Col Area: Core Information */}
           <div className="lg:col-span-2 space-y-6">
             {/* Core Details Card */}
-            <Card className="p-6 sm:p-8 bg-white border-gray-200 space-y-6">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+            <Card
+              hoverEffect={false}
+              padding=""
+              className="rounded-[28px]! p-6 sm:p-8 bg-white border-line space-y-6"
+            >
+              <div className="flex items-center justify-between border-b border-line pb-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="p-2 rounded-xl bg-gray-100 text-gray-700">
+                  <span className="p-2 rounded-2xl bg-canvas text-ink-soft">
                     <FileText size={18} />
                   </span>
                   <div>
-                    <h3 className="text-base font-black text-gray-900 uppercase tracking-tight">
+                    <h3 className="text-base font-black text-ink font-display tracking-[-0.03em]">
                       Drop Essentials
                     </h3>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted">
                       Product title, brand identity, and customer-facing descriptions.
                     </p>
                   </div>
@@ -651,7 +630,7 @@ const ProductEdit = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* Product Name */}
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-soft">
                     Product Title <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -660,14 +639,14 @@ const ProductEdit = () => {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="e.g. Acid Wash Boxy Graphic Tee"
-                    className="w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-900 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all placeholder:text-gray-400"
+                    className="w-full rounded-[20px] border border-line bg-white px-4 py-3 text-sm font-semibold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all placeholder:text-muted"
                     required
                   />
                 </div>
 
                 {/* Brand */}
                 <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-soft">
                     Brand / Label
                   </label>
                   <input
@@ -676,20 +655,20 @@ const ProductEdit = () => {
                     value={formData.brand}
                     onChange={handleChange}
                     placeholder="e.g. Fastion Originals"
-                    className="w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-900 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all placeholder:text-gray-400"
+                    className="w-full rounded-[20px] border border-line bg-white px-4 py-3 text-sm font-semibold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all placeholder:text-muted"
                   />
                 </div>
 
                 {/* Gender */}
                 <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-soft">
                     Target Demographic
                   </label>
                   <select
                     name="gender"
                     value={formData.gender}
                     onChange={handleChange}
-                    className="w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-900 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
+                    className="w-full rounded-[20px] border border-line bg-white px-4 py-3 text-sm font-semibold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all cursor-pointer"
                   >
                     <option value="Men">Men (Male Collection)</option>
                     <option value="Women">Women (Female Collection)</option>
@@ -699,7 +678,7 @@ const ProductEdit = () => {
 
                 {/* Detailed Description */}
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-soft">
                     Item Description & Story
                   </label>
                   <textarea
@@ -708,13 +687,13 @@ const ProductEdit = () => {
                     onChange={handleChange}
                     placeholder="Describe the silhouette, garment feel, stitching, and style inspiration..."
                     rows={4}
-                    className="w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all resize-y placeholder:text-gray-400"
+                    className="w-full rounded-[20px] border border-line bg-white px-4 py-3 text-sm font-medium text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all resize-y placeholder:text-muted"
                   />
                 </div>
 
                 {/* Top Highlights */}
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-soft">
                     Key Highlights (One Bullet Per Line)
                   </label>
                   <textarea
@@ -723,24 +702,28 @@ const ProductEdit = () => {
                     onChange={handleChange}
                     placeholder="100% Super Combed Heavyweight Cotton&#10;Ribbed Crew Neckline with Drop Shoulders&#10;Pre-shrunk to prevent shrinkage after wash&#10;High-density screenprint graphic"
                     rows={3}
-                    className="w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all resize-y placeholder:text-gray-400 font-mono text-xs"
+                    className="w-full rounded-[20px] border border-line bg-white px-4 py-3 text-sm font-medium text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all resize-y placeholder:text-muted font-mono text-xs"
                   />
                 </div>
               </div>
             </Card>
 
             {/* 1-Click Material, Fit & Fabric Silhouette Presets */}
-            <Card className="p-6 sm:p-8 bg-white border-gray-200 space-y-6 shadow-xs">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+            <Card
+              hoverEffect={false}
+              padding=""
+              className="rounded-[28px]! p-6 sm:p-8 bg-white border-line space-y-6 shadow-xs"
+            >
+              <div className="flex items-center justify-between border-b border-line pb-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="p-2 rounded-xl bg-amber-50 text-amber-700">
+                  <span className="p-2 rounded-2xl bg-amber-50 text-amber-700">
                     <Scissors size={18} />
                   </span>
                   <div>
-                    <h3 className="text-base font-black text-gray-900 uppercase tracking-tight">
+                    <h3 className="text-base font-black text-ink font-display tracking-[-0.03em]">
                       Material & Fit Presets (1-Click Selection)
                     </h3>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted">
                       Select fabric, fit, or weight instantly without having to type manually.
                     </p>
                   </div>
@@ -750,13 +733,13 @@ const ProductEdit = () => {
               {/* 1. Material Type (Cotton, Silk, French Terry, etc.) */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wider text-ink-soft flex items-center gap-1.5">
                     <span>1. Material / Fabric Type:</span>
                     <span className="text-[var(--color-primary)] font-black">
                       {formData.material || "None Selected"}
                     </span>
                   </label>
-                  <span className="text-[10px] text-gray-400 font-bold uppercase">1-Click Pick</span>
+                  <span className="text-[10px] text-muted font-bold uppercase">1-Click Pick</span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -767,13 +750,15 @@ const ProductEdit = () => {
                         key={mat}
                         type="button"
                         onClick={() => handleSelectMaterial(mat)}
-                        className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all cursor-pointer flex items-center gap-1.5 ${
                           isSelected
-                            ? "bg-gray-900 text-white border-gray-900 shadow-xs"
-                            : "bg-gray-50 text-gray-700 border-gray-200 hover:border-gray-400 hover:bg-gray-100"
+                            ? "bg-ink text-white border-ink shadow-xs"
+                            : "bg-canvas text-ink-soft border-line hover:border-ink/40 hover:bg-canvas"
                         }`}
                       >
-                        {isSelected && <Check size={12} strokeWidth={3} className="text-emerald-400" />}
+                        {isSelected && (
+                          <Check size={12} strokeWidth={3} className="text-emerald-400" />
+                        )}
                         <span>{mat}</span>
                       </button>
                     );
@@ -786,20 +771,20 @@ const ProductEdit = () => {
                   value={formData.material}
                   onChange={(e) => handleSelectMaterial(e.target.value)}
                   placeholder="Or enter custom material (e.g. 100% Pure Mulberry Silk)..."
-                  className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-gray-900 focus:outline-none placeholder:text-gray-400"
+                  className="w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none placeholder:text-muted"
                 />
               </div>
 
               {/* 2. Fit Type (Boxy, Straight, Loose, Oversized, etc.) */}
-              <div className="space-y-2.5 pt-3 border-t border-gray-100">
+              <div className="space-y-2.5 pt-3 border-t border-line">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wider text-ink-soft flex items-center gap-1.5">
                     <span>2. Silhouette / Fit Type:</span>
                     <span className="text-[var(--color-primary)] font-black">
                       {formData.fit || "None Selected"}
                     </span>
                   </label>
-                  <span className="text-[10px] text-gray-400 font-bold uppercase">1-Click Pick</span>
+                  <span className="text-[10px] text-muted font-bold uppercase">1-Click Pick</span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -810,13 +795,15 @@ const ProductEdit = () => {
                         key={fit}
                         type="button"
                         onClick={() => handleSelectFit(fit)}
-                        className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all cursor-pointer flex items-center gap-1.5 ${
                           isSelected
-                            ? "bg-gray-900 text-white border-gray-900 shadow-xs"
-                            : "bg-gray-50 text-gray-700 border-gray-200 hover:border-gray-400 hover:bg-gray-100"
+                            ? "bg-ink text-white border-ink shadow-xs"
+                            : "bg-canvas text-ink-soft border-line hover:border-ink/40 hover:bg-canvas"
                         }`}
                       >
-                        {isSelected && <Check size={12} strokeWidth={3} className="text-emerald-400" />}
+                        {isSelected && (
+                          <Check size={12} strokeWidth={3} className="text-emerald-400" />
+                        )}
                         <span>{fit}</span>
                       </button>
                     );
@@ -829,20 +816,20 @@ const ProductEdit = () => {
                   value={formData.fit}
                   onChange={(e) => handleSelectFit(e.target.value)}
                   placeholder="Or enter custom fit (e.g. Slouchy Tapered Silhouette)..."
-                  className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-gray-900 focus:outline-none placeholder:text-gray-400"
+                  className="w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none placeholder:text-muted"
                 />
               </div>
 
               {/* 3. Fabric Weight (GSM) */}
-              <div className="space-y-2.5 pt-3 border-t border-gray-100">
+              <div className="space-y-2.5 pt-3 border-t border-line">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wider text-ink-soft flex items-center gap-1.5">
                     <span>3. Fabric Weight / GSM:</span>
                     <span className="text-[var(--color-primary)] font-black">
                       {formData.gsm || "None Selected"}
                     </span>
                   </label>
-                  <span className="text-[10px] text-gray-400 font-bold uppercase">1-Click Pick</span>
+                  <span className="text-[10px] text-muted font-bold uppercase">1-Click Pick</span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -853,13 +840,15 @@ const ProductEdit = () => {
                         key={gsm}
                         type="button"
                         onClick={() => handleSelectGsm(gsm)}
-                        className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all cursor-pointer flex items-center gap-1.5 ${
                           isSelected
-                            ? "bg-gray-900 text-white border-gray-900 shadow-xs"
-                            : "bg-gray-50 text-gray-700 border-gray-200 hover:border-gray-400 hover:bg-gray-100"
+                            ? "bg-ink text-white border-ink shadow-xs"
+                            : "bg-canvas text-ink-soft border-line hover:border-ink/40 hover:bg-canvas"
                         }`}
                       >
-                        {isSelected && <Check size={12} strokeWidth={3} className="text-emerald-400" />}
+                        {isSelected && (
+                          <Check size={12} strokeWidth={3} className="text-emerald-400" />
+                        )}
                         <span>{gsm}</span>
                       </button>
                     );
@@ -872,23 +861,27 @@ const ProductEdit = () => {
                   value={formData.gsm}
                   onChange={(e) => handleSelectGsm(e.target.value)}
                   placeholder="Or enter custom weight (e.g. 360 GSM Heavyweight Terry)..."
-                  className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-gray-900 focus:outline-none placeholder:text-gray-400"
+                  className="w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none placeholder:text-muted"
                 />
               </div>
             </Card>
 
             {/* Specifications Card */}
-            <Card className="p-6 sm:p-8 bg-white border-gray-200 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
+            <Card
+              hoverEffect={false}
+              padding=""
+              className="rounded-[28px]! p-6 sm:p-8 bg-white border-line space-y-6"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="p-2 rounded-xl bg-purple-50 text-purple-600">
+                  <span className="p-2 rounded-2xl bg-lilac text-ink">
                     <SlidersHorizontal size={18} />
                   </span>
                   <div>
-                    <h3 className="text-base font-black text-gray-900 uppercase tracking-tight">
+                    <h3 className="text-base font-black text-ink font-display tracking-[-0.03em]">
                       Technical Specifications
                     </h3>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted">
                       Fabric weight, weave, fit silhouette, and wash care.
                     </p>
                   </div>
@@ -897,7 +890,7 @@ const ProductEdit = () => {
                 <button
                   type="button"
                   onClick={() => addSpec()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-canvas hover:bg-line text-ink-soft text-xs font-bold transition-colors"
                 >
                   <Plus size={14} /> Add Row
                 </button>
@@ -905,7 +898,7 @@ const ProductEdit = () => {
 
               {/* Quick Spec Presets */}
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted block mb-2">
                   Quick-Fill Presets:
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -923,10 +916,10 @@ const ProductEdit = () => {
                           }
                         }}
                         disabled={alreadyExists}
-                        className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-all ${
+                        className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all ${
                           alreadyExists
-                            ? "bg-gray-100 text-gray-400 border-gray-200 cursor-default"
-                            : "bg-white text-gray-700 border-gray-300 hover:border-gray-900 hover:bg-gray-50"
+                            ? "bg-canvas text-muted border-line cursor-default"
+                            : "bg-white text-ink-soft border-line hover:border-ink hover:bg-canvas"
                         }`}
                       >
                         + {preset.key}
@@ -941,27 +934,27 @@ const ProductEdit = () => {
                 {specifications.map((spec, index) => (
                   <div
                     key={index}
-                    className="flex flex-col sm:flex-row items-center gap-2 bg-gray-50 p-2.5 rounded-2xl border border-gray-200"
+                    className="flex flex-col sm:flex-row items-center gap-2 bg-canvas p-2.5 rounded-[20px] border border-line"
                   >
                     <input
                       type="text"
                       value={spec.key}
                       onChange={(e) => handleSpecChange(index, "key", e.target.value)}
                       placeholder="Property (e.g. Fabric)"
-                      className="w-full sm:w-1/3 rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                      className="w-full sm:w-1/3 rounded-2xl border border-line bg-white px-3 py-2 text-xs font-bold text-ink-soft focus:outline-none focus:ring-2 focus:ring-brand/15"
                     />
                     <input
                       type="text"
                       value={spec.value}
                       onChange={(e) => handleSpecChange(index, "value", e.target.value)}
                       placeholder="Value (e.g. 100% French Terry Cotton)"
-                      className="w-full sm:flex-1 rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                      className="w-full sm:flex-1 rounded-2xl border border-line bg-white px-3 py-2 text-xs font-medium text-ink-soft focus:outline-none focus:ring-2 focus:ring-brand/15"
                     />
                     {specifications.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeSpec(index)}
-                        className="p-2 text-gray-400 hover:text-red-500 rounded-xl hover:bg-red-50 transition-colors"
+                        className="p-2 text-muted hover:text-red-500 rounded-full hover:bg-red-50 transition-colors"
                       >
                         <Trash2 size={15} />
                       </button>
@@ -974,22 +967,26 @@ const ProductEdit = () => {
 
           {/* Right Sidebar: Categorization & Storefront Tagging */}
           <div className="lg:col-span-1 space-y-6">
-            <Card className="p-6 bg-white border-gray-200 space-y-6">
-              <div className="flex items-center gap-2.5 border-b border-gray-100 pb-4">
-                <span className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+            <Card
+              hoverEffect={false}
+              padding=""
+              className="rounded-[28px]! p-6 bg-white border-line space-y-6"
+            >
+              <div className="flex items-center gap-2.5 border-b border-line pb-4">
+                <span className="p-2 rounded-2xl bg-emerald-50 text-emerald-600">
                   <Tag size={18} />
                 </span>
                 <div>
-                  <h3 className="text-base font-black text-gray-900 uppercase tracking-tight">
+                  <h3 className="text-base font-black text-ink font-display tracking-[-0.03em]">
                     Storefront Tags
                   </h3>
-                  <p className="text-xs text-gray-500">Map drops into collections and categories.</p>
+                  <p className="text-xs text-muted">Map drops into collections and categories.</p>
                 </div>
               </div>
 
               {/* Collections & Drop Categorization */}
               <div className="space-y-3">
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
+                <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
                   Collections Assigned
                 </label>
                 <input
@@ -998,12 +995,12 @@ const ProductEdit = () => {
                   value={formData.collection}
                   onChange={handleChange}
                   placeholder="e.g. Oversized Tees, Hoodies, Trending"
-                  className="w-full rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-xs font-semibold text-gray-900 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-[20px] border border-line bg-white px-4 py-2.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15"
                 />
 
                 {/* Clickable Quick Tags */}
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted block mb-1.5">
                     Click to Toggle Tag:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -1017,10 +1014,10 @@ const ProductEdit = () => {
                           key={tag}
                           type="button"
                           onClick={() => toggleCollectionTag(tag)}
-                          className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all border ${
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all border ${
                             isSelected
-                              ? "bg-gray-900 text-white border-gray-900 shadow-xs"
-                              : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+                              ? "bg-ink text-white border-ink shadow-xs"
+                              : "bg-canvas text-muted border-line hover:bg-canvas"
                           }`}
                         >
                           {isSelected ? `✓ ${tag}` : `+ ${tag}`}
@@ -1032,8 +1029,8 @@ const ProductEdit = () => {
               </div>
 
               {/* Secondary Category / Search Terms */}
-              <div className="space-y-2 pt-2 border-t border-gray-100">
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
+              <div className="space-y-2 pt-2 border-t border-line">
+                <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
                   Secondary Category / Search Keywords
                 </label>
                 <input
@@ -1042,9 +1039,9 @@ const ProductEdit = () => {
                   value={formData.category}
                   onChange={handleChange}
                   placeholder="e.g. T-Shirts, Tops, Streetwear"
-                  className="w-full rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-xs font-medium text-gray-900 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-[20px] border border-line bg-white px-4 py-2.5 text-xs font-medium text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15"
                 />
-                <p className="text-[11px] text-gray-400">
+                <p className="text-[11px] text-muted">
                   Used by the storefront search engine to index this drop.
                 </p>
               </div>
@@ -1053,17 +1050,21 @@ const ProductEdit = () => {
         </div>
 
         {/* 3. Comprehensive Variant Matrix Builder (Full Width) */}
-        <Card className="p-6 sm:p-8 bg-white border-gray-200 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
+        <Card
+          hoverEffect={false}
+          padding=""
+          className="rounded-[28px]! p-6 sm:p-8 bg-white border-line space-y-6"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
             <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-amber-50 text-amber-600">
+              <span className="p-2 rounded-2xl bg-amber-50 text-amber-600">
                 <Layers size={20} />
               </span>
               <div>
-                <h3 className="text-lg font-black text-gray-900 uppercase tracking-tight">
+                <h3 className="text-lg font-black text-ink font-display tracking-[-0.03em]">
                   Colorways & Variant Matrix ({variants.length})
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted">
                   Manage individual SKU colorways, image galleries, stock levels, and sale prices.
                 </p>
               </div>
@@ -1072,7 +1073,7 @@ const ProductEdit = () => {
             <button
               type="button"
               onClick={addVariant}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--color-primary)] text-white px-5 py-2.5 text-xs font-black uppercase tracking-wider hover:bg-blue-600 transition-all shadow-md shadow-blue-500/20 active:scale-95"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] text-white px-5 py-2.5 text-sm font-bold hover:bg-brand-dark transition-all shadow-md shadow-brand/20 active:scale-95"
             >
               <Plus size={16} strokeWidth={3} />
               Add Colorway Variant
@@ -1093,31 +1094,28 @@ const ProductEdit = () => {
                 Number(variant.price) > Number(variant.salePrice);
               const discountPct = hasDiscount
                 ? Math.round(
-                    ((Number(variant.price) - Number(variant.salePrice)) /
-                      Number(variant.price)) *
+                    ((Number(variant.price) - Number(variant.salePrice)) / Number(variant.price)) *
                       100,
                   )
                 : 0;
 
-              const totalImages =
-                (variant.images?.length || 0) + (variant.imageFiles?.length || 0);
-              const displayCover =
-                variant.imageFiles?.[0]
-                  ? URL.createObjectURL(variant.imageFiles[0])
-                  : variant.images?.[0] || null;
+              const totalImages = (variant.images?.length || 0) + (variant.imageFiles?.length || 0);
+              const displayCover = variant.imageFiles?.[0]
+                ? URL.createObjectURL(variant.imageFiles[0])
+                : variant.images?.[0] || null;
 
               return (
                 <div
                   key={index}
-                  className="rounded-3xl border border-gray-200 bg-white p-5 sm:p-6 shadow-xs hover:border-gray-300 transition-all space-y-5"
+                  className="rounded-[28px] border border-line bg-white p-5 sm:p-6 shadow-xs hover:border-line transition-all space-y-5"
                 >
                   {/* Variant Top Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gray-900 text-white text-xs font-black">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-2xl bg-ink text-white text-xs font-black">
                         #{index + 1}
                       </span>
-                      <span className="text-sm font-black text-gray-900">
+                      <span className="text-sm font-black text-ink">
                         {variant.color || "Untitled Colorway"}
                       </span>
                       {variant.isSale && (
@@ -1134,7 +1132,7 @@ const ProductEdit = () => {
                       <button
                         type="button"
                         onClick={() => duplicateVariant(index)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 text-xs font-bold transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-canvas hover:bg-canvas text-ink-soft text-xs font-bold transition-colors"
                         title="Duplicate this variant's configuration"
                       >
                         <Copy size={13} />
@@ -1145,7 +1143,7 @@ const ProductEdit = () => {
                         <button
                           type="button"
                           onClick={() => removeVariant(index)}
-                          className="flex h-8 w-8 items-center justify-center rounded-xl border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
+                          className="flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
                           title="Delete variant"
                         >
                           <Trash2 size={14} />
@@ -1161,7 +1159,7 @@ const ProductEdit = () => {
                       <button
                         type="button"
                         onClick={() => setActiveImageModalVariantIndex(index)}
-                        className="group relative h-40 w-full rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100 hover:border-gray-400 overflow-hidden flex flex-col items-center justify-center transition-all cursor-pointer"
+                        className="group relative h-40 w-full rounded-[20px] border-2 border-dashed border-line bg-canvas hover:bg-canvas hover:border-ink/40 overflow-hidden flex flex-col items-center justify-center transition-all cursor-pointer"
                       >
                         {displayCover ? (
                           <>
@@ -1178,15 +1176,15 @@ const ProductEdit = () => {
                             </div>
                           </>
                         ) : (
-                          <div className="flex flex-col items-center gap-2 p-4 text-gray-400 group-hover:text-gray-700">
+                          <div className="flex flex-col items-center gap-2 p-4 text-muted group-hover:text-ink-soft">
                             <UploadCloud size={28} />
                             <span className="text-xs font-bold">Upload Photos</span>
-                            <span className="text-[10px] text-gray-400">Click to attach</span>
+                            <span className="text-[10px] text-muted">Click to attach</span>
                           </div>
                         )}
 
                         {totalImages > 0 && (
-                          <div className="absolute top-2 right-2 rounded-lg bg-gray-900/80 backdrop-blur-sm text-white px-2 py-0.5 text-[10px] font-bold">
+                          <div className="absolute top-2 right-2 rounded-xl bg-gray-900/80 backdrop-blur-sm text-white px-2 py-0.5 text-[10px] font-bold">
                             {totalImages} Photos
                           </div>
                         )}
@@ -1197,25 +1195,23 @@ const ProductEdit = () => {
                     <div className="lg:col-span-9 space-y-4">
                       {/* Colorway & Presets */}
                       <div className="space-y-2">
-                        <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
                           Colorway / Shade Name <span className="text-red-500">*</span>
                         </label>
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           <input
                             type="text"
                             value={variant.color}
-                            onChange={(e) =>
-                              handleVariantChange(index, "color", e.target.value)
-                            }
+                            onChange={(e) => handleVariantChange(index, "color", e.target.value)}
                             placeholder="e.g. Jet Black, Vintage Washed Charcoal"
-                            className="flex-1 rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-xs font-bold text-gray-900 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-blue-100"
+                            className="flex-1 rounded-2xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15"
                             required
                           />
                         </div>
 
                         {/* Swatch Quick Pickers */}
                         <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mr-1">
+                          <span className="text-[10px] font-bold text-muted uppercase tracking-wider mr-1">
                             Palette:
                           </span>
                           {POPULAR_COLOR_PRESETS.map((col) => (
@@ -1223,7 +1219,7 @@ const ProductEdit = () => {
                               key={col.name}
                               type="button"
                               onClick={() => handleVariantChange(index, "color", col.name)}
-                              className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 hover:bg-gray-200 text-[10px] font-bold text-gray-700 transition-colors border border-gray-200"
+                              className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-canvas hover:bg-line text-[10px] font-bold text-ink-soft transition-colors border border-line"
                             >
                               <span
                                 className="h-2.5 w-2.5 rounded-full border border-black/20"
@@ -1236,19 +1232,19 @@ const ProductEdit = () => {
                       </div>
 
                       {/* Size Matrix Selector */}
-                      <div className="space-y-2 pt-2 border-t border-gray-100">
+                      <div className="space-y-2 pt-2 border-t border-line">
                         <div className="flex items-center justify-between">
-                          <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
+                          <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
                             Available Sizing:{" "}
-                            <span className="text-gray-400 font-normal">
+                            <span className="text-muted font-normal">
                               ({currentSizes.join(", ") || "None selected"})
                             </span>
                           </label>
-                          <div className="flex items-center gap-2 text-[10px] font-bold text-gray-500">
+                          <div className="flex items-center gap-2 text-[10px] font-bold text-muted">
                             <button
                               type="button"
                               onClick={() => setQuickSizes(index, "standard")}
-                              className="hover:text-gray-900 underline"
+                              className="hover:text-ink underline"
                             >
                               Standard (S-XL)
                             </button>
@@ -1256,7 +1252,7 @@ const ProductEdit = () => {
                             <button
                               type="button"
                               onClick={() => setQuickSizes(index, "all")}
-                              className="hover:text-gray-900 underline"
+                              className="hover:text-ink underline"
                             >
                               All Sizes
                             </button>
@@ -1274,16 +1270,12 @@ const ProductEdit = () => {
                                   const nextSizes = isSelected
                                     ? currentSizes.filter((s) => s !== sz)
                                     : [...currentSizes, sz];
-                                  handleVariantChange(
-                                    index,
-                                    "size",
-                                    nextSizes.join(", "),
-                                  );
+                                  handleVariantChange(index, "size", nextSizes.join(", "));
                                 }}
-                                className={`px-3 py-1.5 text-xs font-black rounded-xl transition-all border ${
+                                className={`px-3 py-1.5 text-xs font-black rounded-full transition-all border ${
                                   isSelected
-                                    ? "bg-gray-900 text-white border-gray-900 shadow-xs"
-                                    : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100 hover:border-gray-300"
+                                    ? "bg-ink text-white border-ink shadow-xs"
+                                    : "bg-canvas text-muted border-line hover:bg-canvas hover:border-line"
                                 }`}
                               >
                                 {sz}
@@ -1294,23 +1286,21 @@ const ProductEdit = () => {
                       </div>
 
                       {/* Pricing & Stock Row */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-gray-100">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-line">
                         {/* Base Price */}
                         <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                          <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft mb-1">
                             Regular Price (₹) <span className="text-red-500">*</span>
                           </label>
                           <div className="relative">
-                            <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-3.5 w-3.5" />
+                            <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 text-muted h-3.5 w-3.5" />
                             <input
                               type="number"
                               value={variant.price}
-                              onChange={(e) =>
-                                handleVariantChange(index, "price", e.target.value)
-                              }
+                              onChange={(e) => handleVariantChange(index, "price", e.target.value)}
                               min="0"
                               placeholder="999"
-                              className="w-full pl-8 pr-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-black text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                              className="w-full pl-8 pr-3 py-2 rounded-2xl border border-line bg-white text-xs font-black text-ink focus:outline-none focus:ring-2 focus:ring-brand/15"
                               required
                             />
                           </div>
@@ -1318,23 +1308,21 @@ const ProductEdit = () => {
 
                         {/* Stock Units */}
                         <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                          <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft mb-1">
                             Vault Stock (Units) <span className="text-red-500">*</span>
                           </label>
                           <input
                             type="number"
                             value={variant.stock}
-                            onChange={(e) =>
-                              handleVariantChange(index, "stock", e.target.value)
-                            }
+                            onChange={(e) => handleVariantChange(index, "stock", e.target.value)}
                             min="0"
                             placeholder="50"
-                            className={`w-full px-3 py-2 rounded-xl border text-xs font-black focus:outline-none focus:ring-2 focus:ring-blue-100 ${
+                            className={`w-full px-3 py-2 rounded-2xl border text-xs font-black focus:outline-none focus:ring-2 focus:ring-brand/15 ${
                               Number(variant.stock) === 0
                                 ? "border-red-300 bg-red-50 text-red-800"
                                 : Number(variant.stock) <= 5
-                                ? "border-amber-300 bg-amber-50 text-amber-800"
-                                : "border-gray-300 bg-white text-gray-900"
+                                  ? "border-amber-300 bg-amber-50 text-amber-800"
+                                  : "border-line bg-white text-ink"
                             }`}
                             required
                           />
@@ -1343,7 +1331,7 @@ const ProductEdit = () => {
                         {/* Sale Price Override */}
                         <div>
                           <div className="flex items-center justify-between mb-1">
-                            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
+                            <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
                               Sale Price (₹)
                             </label>
                             <label className="flex items-center gap-1 cursor-pointer">
@@ -1351,12 +1339,7 @@ const ProductEdit = () => {
                                 type="checkbox"
                                 checked={variant.isSale || false}
                                 onChange={(e) =>
-                                  handleVariantChange(
-                                    index,
-                                    "isSale",
-                                    e.target.checked,
-                                    "checkbox",
-                                  )
+                                  handleVariantChange(index, "isSale", e.target.checked, "checkbox")
                                 }
                                 className="rounded text-red-600 focus:ring-red-500 h-3.5 w-3.5 cursor-pointer"
                               />
@@ -1366,7 +1349,7 @@ const ProductEdit = () => {
                             </label>
                           </div>
                           <div className="relative">
-                            <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-3.5 w-3.5" />
+                            <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 text-muted h-3.5 w-3.5" />
                             <input
                               type="number"
                               disabled={!variant.isSale}
@@ -1376,10 +1359,10 @@ const ProductEdit = () => {
                               }
                               min="0"
                               placeholder={variant.isSale ? "799" : "Disabled"}
-                              className={`w-full pl-8 pr-3 py-2 rounded-xl border text-xs font-black focus:outline-none focus:ring-2 focus:ring-blue-100 ${
+                              className={`w-full pl-8 pr-3 py-2 rounded-2xl border text-xs font-black focus:outline-none focus:ring-2 focus:ring-brand/15 ${
                                 variant.isSale
                                   ? "border-rose-300 bg-rose-50/50 text-rose-900"
-                                  : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+                                  : "border-line bg-canvas text-muted cursor-not-allowed"
                               }`}
                             />
                           </div>
@@ -1387,22 +1370,17 @@ const ProductEdit = () => {
                       </div>
 
                       {/* Flags & Tags Row */}
-                      <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-gray-100 text-xs">
+                      <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-line text-xs">
                         <label className="flex items-center gap-1.5 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={variant.isTrending || false}
                             onChange={(e) =>
-                              handleVariantChange(
-                                index,
-                                "isTrending",
-                                e.target.checked,
-                                "checkbox",
-                              )
+                              handleVariantChange(index, "isTrending", e.target.checked, "checkbox")
                             }
-                            className="rounded text-blue-600 focus:ring-blue-500 h-3.5 w-3.5 cursor-pointer"
+                            className="rounded text-brand focus:ring-brand/30 h-3.5 w-3.5 cursor-pointer"
                           />
-                          <span className="font-bold text-gray-700">Trending SKU</span>
+                          <span className="font-bold text-ink-soft">Trending SKU</span>
                         </label>
 
                         <label className="flex items-center gap-1.5 cursor-pointer">
@@ -1417,9 +1395,9 @@ const ProductEdit = () => {
                                 "checkbox",
                               )
                             }
-                            className="rounded text-blue-600 focus:ring-blue-500 h-3.5 w-3.5 cursor-pointer"
+                            className="rounded text-brand focus:ring-brand/30 h-3.5 w-3.5 cursor-pointer"
                           />
-                          <span className="font-bold text-gray-700">New Arrival</span>
+                          <span className="font-bold text-ink-soft">New Arrival</span>
                         </label>
                       </div>
                     </div>
@@ -1430,41 +1408,40 @@ const ProductEdit = () => {
           </div>
         </Card>
 
-        {/* 4. Floating Elevated Save Action Bar */}
-        <div className="fixed bottom-0 left-0 md:left-64 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-gray-200 px-3 sm:px-6 py-2.5 sm:py-3.5 shadow-2xl">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-            <div className="hidden sm:flex items-center gap-4 text-xs font-bold text-gray-600">
+        {/* 4. Floating save bar */}
+        <div className="fixed inset-x-3 bottom-3 z-40 md:left-[292px] md:right-8">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-white shadow-[0_20px_50px_-15px_rgba(20,20,20,0.5)]">
+            <div className="hidden items-center gap-3 text-sm font-semibold text-white/70 sm:flex">
               <span className="flex items-center gap-1.5">
-                <Package size={16} className="text-gray-400" />
-                {variants.length} Colorway(s)
+                <Package size={15} />
+                {variants.length} {variants.length === 1 ? "colourway" : "colourways"}
               </span>
-              <span>·</span>
+              <span className="h-1 w-1 rounded-full bg-white/30" />
               <span>
-                Total Stock: <strong className="text-gray-900">{summary.totalStock}</strong> units
+                <b className="text-white">{summary.totalStock}</b> units
               </span>
             </div>
-
-            <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-end">
+            <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
               <Link
                 to="/admin/products"
-                className="flex-1 sm:flex-none text-center px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-[11px] sm:text-xs font-bold text-gray-700 hover:bg-gray-100 transition-colors"
+                className="flex-1 rounded-full px-5 py-2.5 text-center text-sm font-bold text-white/80 transition hover:bg-white/10 hover:text-white sm:flex-none"
               >
                 Cancel
               </Link>
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-gray-900 text-white px-4 sm:px-8 py-2 sm:py-2.5 text-[11px] sm:text-xs font-black uppercase tracking-wider hover:bg-gray-800 transition-all shadow-md shadow-black/10 active:scale-95 disabled:opacity-50"
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-50 sm:flex-none"
               >
                 {saving ? (
                   <>
                     <Loader2 size={15} className="animate-spin" />
-                    <span>Saving...</span>
+                    Saving…
                   </>
                 ) : (
                   <>
                     <Save size={15} />
-                    <span>{isNewProduct ? "Publish Drop" : "Save Changes"}</span>
+                    {isNewProduct ? "Publish drop" : "Save changes"}
                   </>
                 )}
               </button>
@@ -1475,17 +1452,14 @@ const ProductEdit = () => {
 
       {/* 5. Comprehensive Image Upload & Gallery Modal */}
       {activeImageModalVariantIndex !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="bg-white rounded-[28px] max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
-                <h3
-                  className="text-lg font-black text-gray-900 uppercase tracking-tight"
-                  style={{ fontFamily: "var(--font-heading)" }}
-                >
+                <h3 className="text-lg font-black text-ink font-display tracking-[-0.03em]">
                   Manage Variant Images
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted">
                   {variants[activeImageModalVariantIndex]?.color ||
                     `Variant #${activeImageModalVariantIndex + 1}`}
                 </p>
@@ -1493,7 +1467,7 @@ const ProductEdit = () => {
               <button
                 type="button"
                 onClick={() => setActiveImageModalVariantIndex(null)}
-                className="p-2 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                className="p-2 rounded-full text-muted hover:bg-canvas hover:text-ink transition-colors"
               >
                 <X size={20} />
               </button>
@@ -1501,7 +1475,7 @@ const ProductEdit = () => {
 
             {/* Drag and drop upload zone */}
             <div
-              className="border-2 border-dashed border-gray-300 hover:border-gray-400 rounded-3xl p-8 text-center bg-gray-50 hover:bg-gray-100 transition-all cursor-pointer relative group"
+              className="border-2 border-dashed border-line hover:border-ink/40 rounded-[28px] p-8 text-center bg-canvas hover:bg-canvas transition-all cursor-pointer relative group"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
@@ -1531,14 +1505,12 @@ const ProductEdit = () => {
                 }}
               />
               <div className="flex flex-col items-center gap-3">
-                <div className="h-14 w-14 rounded-2xl bg-white shadow-xs border border-gray-200 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <UploadCloud size={24} className="text-gray-500" />
+                <div className="h-14 w-14 rounded-[20px] bg-white shadow-xs border border-line flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <UploadCloud size={24} className="text-muted" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-gray-900">
-                    Click to browse or drop images here
-                  </p>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-sm font-bold text-ink">Click to browse or drop images here</p>
+                  <p className="text-xs text-muted mt-1">
                     Supports JPG, PNG, WEBP. First image will be used as cover.
                   </p>
                 </div>
@@ -1553,7 +1525,7 @@ const ProductEdit = () => {
 
               if (existing.length === 0 && pending.length === 0) {
                 return (
-                  <p className="text-xs text-gray-400 text-center py-4">
+                  <p className="text-xs text-muted text-center py-4">
                     No images attached to this colorway yet.
                   </p>
                 );
@@ -1561,7 +1533,7 @@ const ProductEdit = () => {
 
               return (
                 <div className="space-y-3">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-muted">
                     Attached Photos ({existing.length + pending.length})
                   </h4>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -1569,7 +1541,7 @@ const ProductEdit = () => {
                     {existing.map((url, i) => (
                       <div
                         key={`existing-${i}`}
-                        className="relative aspect-square rounded-2xl overflow-hidden border border-gray-200 group bg-gray-100 shadow-xs"
+                        className="relative aspect-square rounded-[20px] overflow-hidden border border-line group bg-canvas shadow-xs"
                       >
                         <img
                           src={url}
@@ -1577,7 +1549,7 @@ const ProductEdit = () => {
                           className="h-full w-full object-cover"
                         />
                         {i === 0 && (
-                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-gray-900 text-white text-[9px] font-black uppercase tracking-wider">
+                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-ink text-white text-[9px] font-black uppercase tracking-wider">
                             Cover
                           </span>
                         )}
@@ -1586,11 +1558,7 @@ const ProductEdit = () => {
                           onClick={() => {
                             const updated = [...existing];
                             updated.splice(i, 1);
-                            handleVariantChange(
-                              activeImageModalVariantIndex,
-                              "images",
-                              updated,
-                            );
+                            handleVariantChange(activeImageModalVariantIndex, "images", updated);
                           }}
                           className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-xs"
                           title="Remove photo"
@@ -1604,7 +1572,7 @@ const ProductEdit = () => {
                     {pending.map((file, i) => (
                       <div
                         key={`pending-${i}`}
-                        className="relative aspect-square rounded-2xl overflow-hidden border-2 border-emerald-300 group bg-gray-100 shadow-xs"
+                        className="relative aspect-square rounded-[20px] overflow-hidden border-2 border-emerald-300 group bg-canvas shadow-xs"
                       >
                         <img
                           src={URL.createObjectURL(file)}
@@ -1637,11 +1605,11 @@ const ProductEdit = () => {
               );
             })()}
 
-            <div className="flex items-center justify-end pt-4 border-t border-gray-100">
+            <div className="flex items-center justify-end pt-4 border-t border-line">
               <button
                 type="button"
                 onClick={() => setActiveImageModalVariantIndex(null)}
-                className="px-6 py-2.5 rounded-2xl bg-gray-900 text-white text-xs font-black uppercase tracking-wider hover:bg-gray-800"
+                className="px-6 py-2.5 rounded-full bg-ink text-white text-sm font-bold hover:bg-brand"
               >
                 Save Photo Selection
               </button>

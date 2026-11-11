@@ -44,9 +44,9 @@ const BackButton = ({
     ghost:
       'bg-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 active:scale-95',
     pill:
-      'bg-black/5 backdrop-blur-md text-gray-800 border border-black/10 rounded-full hover:bg-black/10 hover:border-black/20 active:scale-95',
+      'bg-ink/5 backdrop-blur-md text-gray-800 border border-black/10 rounded-full hover:bg-ink/10 hover:border-black/20 active:scale-95',
     dark:
-      'bg-black/70 backdrop-blur-md text-white border border-white/20 hover:bg-black hover:border-white/40 active:scale-95',
+      'bg-ink/70 backdrop-blur-md text-white border border-white/20 hover:bg-ink hover:border-white/40 active:scale-95',
     outline:
       'bg-transparent text-gray-800 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 active:scale-95',
   };
@@ -55,7 +55,7 @@ const BackButton = ({
     <button
       type="button"
       onClick={handleBack}
-      className={`group inline-flex items-center font-semibold transition-all duration-200 cursor-pointer select-none rounded-none ${sizeClasses[size] || sizeClasses.md} ${
+      className={`group inline-flex items-center font-semibold transition-all duration-200 cursor-pointer select-none rounded-2xl ${sizeClasses[size] || sizeClasses.md} ${
         variantClasses[variant] || variantClasses.default
       } ${className}`}
       aria-label={typeof text === 'string' ? text : 'Go back'}

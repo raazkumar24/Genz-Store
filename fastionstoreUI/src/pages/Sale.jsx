@@ -1,24 +1,9 @@
-import React, { useMemo, useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "motion/react";
-import ProductCard from "../components/ProductCard";
+import React, { useEffect, useMemo, useState } from "react";
+import { Check, ChevronDown, Copy, Flame } from "lucide-react";
 import { useProducts } from "../context/ProductContext";
 import { useToast } from "../context/ToastContext";
-import { Card, BackButton, ProductSkeleton } from "../components/ui";
-import { 
-  Flame, 
-  Layers, 
-  Clock, 
-  Copy, 
-  Check, 
-  ShieldCheck, 
-  Truck, 
-  RotateCcw, 
-  Zap, 
-  ChevronDown, 
-  ChevronUp
-} from "lucide-react";
 import ProductFilters, { applyProductFilters } from "../components/ProductFilters";
+import ProductGrid from "../components/ProductGrid";
 
 const initialFilters = {
   searchQuery: "",
@@ -28,513 +13,255 @@ const initialFilters = {
   size: "all",
   color: "all",
   inStockOnly: false,
-  onSaleOnly: true,
-  sortBy: "latest",
+  onSaleOnly: false,
+  sortBy: "discount-desc",
 };
 
-// Exclusive coupon cards data
 const COUPONS = [
-  {
-    code: "SUMMER20",
-    discount: "EXTRA 20% OFF",
-    condition: "Min Order ₹1,499",
-    tag: "MOST POPULAR",
-    badgeColor: "bg-red-500 text-white",
-  },
+  { code: "SUMMER20", discount: "Extra 20% off", condition: "Min order ₹1,499", tone: "bg-butter" },
   {
     code: "BLOWOUT500",
-    discount: "FLAT ₹500 OFF",
-    condition: "Min Order ₹2,499",
-    tag: "HIGH CART VALUE",
-    badgeColor: "bg-orange-500 text-white",
+    discount: "Flat ₹500 off",
+    condition: "Min order ₹2,499",
+    tone: "bg-lilac",
   },
   {
     code: "FREESHIP",
-    discount: "FREE EXPRESS SHIPPING",
-    condition: "All Prepaid Orders",
-    tag: "ZERO SHIPPING",
-    badgeColor: "bg-neutral-900 text-white",
+    discount: "Free express shipping",
+    condition: "All prepaid orders",
+    tone: "bg-mint",
   },
+];
+
+const TABS = [
+  {
+    id: "all",
+    label: "All deals",
+    patch: { category: "all", priceRange: "all", sortBy: "discount-desc" },
+  },
+  { id: "under999", label: "Under ₹999", patch: { category: "all", priceRange: "under-999" } },
+  { id: "tees", label: "Tees", patch: { category: "oversized-tees", priceRange: "all" } },
+  { id: "hoodies", label: "Hoodies", patch: { category: "hoodies", priceRange: "all" } },
+  { id: "cargos", label: "Cargos", patch: { category: "cargos", priceRange: "all" } },
 ];
 
 const FAQS = [
   {
-    q: "Can I exchange or return items bought during the Summer Blowout?",
-    a: "Yes! All Summer Blowout clearance drops come with our standard 14-day doorstep exchange and return guarantee for size or defect concerns.",
+    q: "Can I exchange or return sale items?",
+    a: "Yes — every sale piece comes with our standard 14-day doorstep exchange and return for size or defect concerns.",
   },
   {
-    q: "How do I apply the extra discount coupon codes?",
-    a: "Simply click 'Copy Code' on any coupon card above, and paste it into the coupon box at checkout or in your shopping cart before payment.",
+    q: "How do I apply a coupon code?",
+    a: "Tap “Copy” on any coupon above and paste it into the promo box in your bag before you check out.",
   },
   {
-    q: "Are clearance products 100% authentic and first-quality?",
-    a: "Absolutely. All items in the Summer Blowout are original 280+ GSM heavyweight cotton archival drops and seasonal excess inventory directly from our main collection.",
+    q: "Are sale products first-quality?",
+    a: "Absolutely. These are original heavyweight pieces from past drops and seasonal excess stock — same quality, lower price.",
   },
   {
-    q: "How fast will my Summer Blowout order be delivered?",
-    a: "Blowout orders are dispatched via Express Courier within 24–48 hours with standard delivery within 3–5 business days across India.",
+    q: "How fast will my order arrive?",
+    a: "Orders are dispatched within 24–48 hours, with standard delivery in 3–5 business days across India.",
   },
 ];
+
+// Rolling 3-day countdown so the timer never hits zero
+const nextDeadline = () => {
+  const cycle = 3 * 24 * 3600 * 1000;
+  return Math.ceil(Date.now() / cycle) * cycle;
+};
+
+const useCountdown = () => {
+  const [left, setLeft] = useState(() => nextDeadline() - Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setLeft(nextDeadline() - Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const s = Math.max(0, Math.floor(left / 1000));
+  return {
+    d: Math.floor(s / 86400),
+    h: Math.floor((s % 86400) / 3600),
+    m: Math.floor((s % 3600) / 60),
+    s: s % 60,
+  };
+};
 
 const Sale = () => {
   const { products, loading } = useProducts();
   const { addToast } = useToast();
   const [filters, setFilters] = useState(initialFilters);
-  const [copiedCode, setCopiedCode] = useState(null);
-  const [activeTab, setActiveTab] = useState("all");
-  const [openFaqIndex, setOpenFaqIndex] = useState(null);
+  const [tab, setTab] = useState("all");
+  const [copied, setCopied] = useState("");
+  const [openFaq, setOpenFaq] = useState(0);
+  const time = useCountdown();
 
-  // Live Flash Sale Countdown Timer
-  const [timeLeft, setTimeLeft] = useState({
-    days: 2,
-    hours: 14,
-    minutes: 38,
-    seconds: 45,
-  });
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev.seconds > 0) {
-          return { ...prev, seconds: prev.seconds - 1 };
-        } else if (prev.minutes > 0) {
-          return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
-        } else if (prev.hours > 0) {
-          return { ...prev, hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        } else if (prev.days > 0) {
-          return { ...prev, days: prev.days - 1, hours: 23, minutes: 59, seconds: 59 };
-        }
-        return { days: 2, hours: 12, minutes: 30, seconds: 0 };
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  // Filter base sale products from full inventory with fallback
-  const baseSaleProducts = useMemo(() => {
-    if (!products || products.length === 0) return [];
-    const saleList = products.filter((p) => {
-      const hasSaleVariant = p.variants?.some((v) => v.isSale || (v.salePrice && v.salePrice > 0));
-      return hasSaleVariant || p.isSale;
-    });
-    // Fallback: If no products have isSale flag set yet in DB, show all catalog drops as eligible deals
-    return saleList.length > 0 ? saleList : products;
+  const base = useMemo(() => {
+    const sale = products.filter(
+      (p) => p.isSale || p.variants?.some((v) => v.isSale || Number(v.salePrice) > 0),
+    );
+    return sale.length > 0 ? sale : products;
   }, [products]);
 
-  const handleFilterChange = (newFilters) => {
-    setFilters(newFilters);
+  const filtered = useMemo(() => applyProductFilters(base, filters), [base, filters]);
+
+  const pickTab = (t) => {
+    setTab(t.id);
+    setFilters((prev) => ({ ...prev, ...t.patch }));
   };
 
-  const handleResetFilters = () => {
-    setFilters(initialFilters);
-    setActiveTab("all");
-  };
-
-  // Quick Curated Deal Filter Tabs
-  const handleQuickTabSelect = (tabKey) => {
-    setActiveTab(tabKey);
-    if (tabKey === "all") {
-      setFilters((prev) => ({ ...prev, category: "all", priceRange: "all", onSaleOnly: true }));
-    } else if (tabKey === "under999") {
-      setFilters((prev) => ({ ...prev, category: "all", priceRange: "under-999" }));
-    } else if (tabKey === "tees") {
-      setFilters((prev) => ({ ...prev, category: "oversized-tees", priceRange: "all" }));
-    } else if (tabKey === "cargos") {
-      setFilters((prev) => ({ ...prev, category: "cargos", priceRange: "all" }));
-    } else if (tabKey === "hoodies") {
-      setFilters((prev) => ({ ...prev, category: "hoodies", priceRange: "all" }));
-    } else if (tabKey === "steals") {
-      setFilters((prev) => ({ ...prev, sortBy: "discount-desc" }));
-    }
-  };
-
-  const filteredProducts = useMemo(() => {
-    return applyProductFilters(baseSaleProducts, { ...filters, onSaleOnly: false });
-  }, [baseSaleProducts, filters]);
-
-  // Copy Coupon Code Handler
-  const handleCopyCoupon = (code) => {
+  const copy = async (code) => {
     try {
-      navigator.clipboard.writeText(code);
-      setCopiedCode(code);
-      if (addToast) {
-        addToast(`Coupon code ${code} copied to clipboard!`, "success", "copy");
-      }
-      setTimeout(() => {
-        setCopiedCode((curr) => (curr === code ? null : curr));
-      }, 3000);
+      await navigator.clipboard.writeText(code);
     } catch {
-      // Fallback
-      setCopiedCode(code);
-      setTimeout(() => setCopiedCode(null), 3000);
+      /* clipboard may be blocked in embedded previews */
     }
+    setCopied(code);
+    addToast(`Code ${code} copied — paste it in your bag`, "success");
+    setTimeout(() => setCopied(""), 2000);
+  };
+
+  const reset = () => {
+    setFilters(initialFilters);
+    setTab("all");
   };
 
   return (
-    <div className="relative w-full min-h-screen bg-[#0E0E10] text-neutral-100 flex flex-col selection:bg-red-500 selection:text-white">
-      {/* Dynamic Animated Marquee Banner */}
-      <div className="w-full bg-gradient-to-r from-red-600 via-orange-600 to-red-600 text-white text-[11px] md:text-xs font-black uppercase tracking-widest py-2.5 px-4 overflow-hidden border-b border-red-500/30">
-        <div className="flex items-center justify-center gap-6 whitespace-nowrap animate-marquee">
-          <span className="flex items-center gap-1.5">
-            <Flame size={14} className="fill-white animate-pulse" /> SUMMER BLOWOUT LIVE — UP TO 60% OFF
-          </span>
-          <span className="text-white/60">•</span>
-          <span className="flex items-center gap-1.5">
-            <Zap size={14} className="fill-yellow-300 text-yellow-300" /> USE CODE 'SUMMER20' FOR EXTRA 20% OFF
-          </span>
-          <span className="text-white/60">•</span>
-          <span className="flex items-center gap-1.5">
-            <Truck size={14} /> FREE EXPRESS DISPATCH ON ORDERS ₹1,499+
-          </span>
-          <span className="text-white/60">•</span>
-          <span className="flex items-center gap-1.5">
-            <RotateCcw size={14} /> 14-DAY DOORSTEP EXCHANGES
-          </span>
-        </div>
-      </div>
-
-      {/* Hero Section with Streetwear Glow */}
-      <section className="relative overflow-hidden pt-6 pb-12 md:pt-10 md:pb-16 border-b border-neutral-800">
-        {/* Ambient Neon Background Glows */}
-        <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-[radial-gradient(ellipse_at_top,rgba(239,68,68,0.18),transparent_70%)]" />
-        <div className="pointer-events-none absolute -top-24 right-10 w-72 h-72 rounded-full bg-orange-600/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-10 left-10 w-80 h-80 rounded-full bg-red-600/10 blur-3xl" />
-
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 w-full">
-          {/* Navigation & Back button */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="inline-flex items-center gap-2">
-              <BackButton size="sm" className="bg-neutral-900 border-neutral-800 text-neutral-300 hover:text-white hover:bg-neutral-800" />
-              <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider hidden sm:inline">
-                Home / Clearance Hub
+    <div className="w-full">
+      <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-[36px] bg-brand px-6 py-10 text-white sm:px-10 sm:py-14">
+          <div className="relative z-10 grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold">
+                <Flame size={13} /> Sale is live
               </span>
-            </div>
-
-            <div className="flex items-center gap-2 bg-neutral-900/90 border border-neutral-800 rounded-none px-3.5 py-1.5 backdrop-blur-md">
-              <span className="flex h-2 w-2 rounded-full bg-red-500 animate-ping" />
-              <span className="text-[11px] font-black uppercase tracking-wider text-red-400">
-                Live Archival Drop
-              </span>
-            </div>
-          </div>
-
-          {/* Main Hero Header */}
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-none border border-red-500/30 bg-red-950/40 text-red-400 text-xs font-black uppercase tracking-widest shadow-inner">
-              <Flame size={15} className="text-red-500 fill-red-500 animate-bounce" />
-              Limited Archival Inventory
-            </div>
-
-            <h1
-              className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tight text-white leading-tight break-words max-w-full"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              Summer{" "}
-              <span className="text-outline-red ml-1">
-                Blowout
-              </span>
-            </h1>
-
-            <p className="text-neutral-400 text-sm sm:text-base md:text-lg max-w-2xl mx-auto font-normal leading-relaxed">
-              Grab heavily discounted drops on heavyweight 280+ GSM cotton tees, baggy cargos, and archival fits. Once sold out, they will not restock.
-            </p>
-
-            {/* Flash Sale Live Countdown Timer */}
-            <div className="pt-3 flex flex-col items-center">
-              <p className="text-[11px] font-black uppercase tracking-widest text-neutral-400 flex items-center gap-1.5 mb-3">
-                <Clock size={14} className="text-red-500" /> Flash Deals Expire In
+              <h1 className="mt-5 font-display text-6xl font-extrabold leading-[0.85] tracking-[-0.05em] sm:text-8xl">
+                Mark
+                <br />
+                <span className="italic text-butter">downs.</span>
+              </h1>
+              <p className="mt-5 max-w-md text-sm text-white/80 sm:text-base">
+                Past drops and last sizes at their lowest prices. Same heavyweight quality — once
+                they’re gone, they’re gone.
               </p>
-              
-              <div className="flex items-center gap-2 sm:gap-3 font-mono">
-                {/* Days */}
-                <div className="flex flex-col items-center bg-neutral-900/90 border border-neutral-800 px-3 py-2 sm:px-4 sm:py-3 rounded-none min-w-[58px] sm:min-w-[68px] shadow-sm">
-                  <span className="text-xl sm:text-2xl font-black text-white">
-                    {String(timeLeft.days).padStart(2, "0")}
-                  </span>
-                  <span className="text-[9px] sm:text-[10px] font-bold text-neutral-500 uppercase tracking-wider">Days</span>
-                </div>
-                <span className="text-xl font-bold text-neutral-600">:</span>
-
-                {/* Hours */}
-                <div className="flex flex-col items-center bg-neutral-900/90 border border-neutral-800 px-3 py-2 sm:px-4 sm:py-3 rounded-none min-w-[58px] sm:min-w-[68px] shadow-sm">
-                  <span className="text-xl sm:text-2xl font-black text-white">
-                    {String(timeLeft.hours).padStart(2, "0")}
-                  </span>
-                  <span className="text-[9px] sm:text-[10px] font-bold text-neutral-500 uppercase tracking-wider">Hours</span>
-                </div>
-                <span className="text-xl font-bold text-neutral-600">:</span>
-
-                {/* Minutes */}
-                <div className="flex flex-col items-center bg-neutral-900/90 border border-neutral-800 px-3 py-2 sm:px-4 sm:py-3 rounded-none min-w-[58px] sm:min-w-[68px] shadow-sm">
-                  <span className="text-xl sm:text-2xl font-black text-white">
-                    {String(timeLeft.minutes).padStart(2, "0")}
-                  </span>
-                  <span className="text-[9px] sm:text-[10px] font-bold text-neutral-500 uppercase tracking-wider">Mins</span>
-                </div>
-                <span className="text-xl font-bold text-neutral-600">:</span>
-
-                {/* Seconds */}
-                <div className="flex flex-col items-center bg-red-950/50 border border-red-800/80 px-3 py-2 sm:px-4 sm:py-3 rounded-none min-w-[58px] sm:min-w-[68px] shadow-sm">
-                  <span className="text-xl sm:text-2xl font-black text-red-400 animate-pulse">
-                    {String(timeLeft.seconds).padStart(2, "0")}
-                  </span>
-                  <span className="text-[9px] sm:text-[10px] font-bold text-red-400 uppercase tracking-wider">Secs</span>
-                </div>
+            </div>
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-white/70">
+                This round ends in
+              </p>
+              <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                {[
+                  ["Days", time.d],
+                  ["Hrs", time.h],
+                  ["Min", time.m],
+                  ["Sec", time.s],
+                ].map(([label, v]) => (
+                  <div
+                    key={label}
+                    className="rounded-2xl bg-white/15 py-4 text-center backdrop-blur"
+                  >
+                    <p className="font-display text-3xl font-extrabold tabular-nums sm:text-5xl">
+                      {String(v).padStart(2, "0")}
+                    </p>
+                    <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-white/70">
+                      {label}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Interactive Coupon Code Cards Section */}
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
-            {COUPONS.map((coupon) => {
-              const isCopied = copiedCode === coupon.code;
-              return (
-                <div
-                  key={coupon.code}
-                  className="relative group overflow-hidden rounded-none bg-neutral-900/80 border border-neutral-800 hover:border-red-500/50 p-4 sm:p-5 transition-all duration-300 shadow-sm"
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-none ${coupon.badgeColor}`}>
-                      {coupon.tag}
-                    </span>
-                    <span className="text-[11px] font-bold text-neutral-400">
-                      {coupon.condition}
-                    </span>
-                  </div>
-
-                  <h4 className="text-lg font-black uppercase text-white tracking-tight">
-                    {coupon.discount}
-                  </h4>
-
-                  <div className="mt-3 flex items-center justify-between gap-2 p-2 rounded-none bg-black/60 border border-neutral-800 border-dashed">
-                    <span className="font-mono text-sm font-black tracking-widest text-red-400 pl-2">
-                      {coupon.code}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyCoupon(coupon.code)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                        isCopied
-                          ? "bg-emerald-600 text-white"
-                          : "bg-white text-black hover:bg-red-500 hover:text-white"
-                      }`}
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check size={13} strokeWidth={3} /> Copied!
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={13} /> Copy Code
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+        <div className="mt-3 grid gap-3 md:grid-cols-3">
+          {COUPONS.map((c) => (
+            <div
+              key={c.code}
+              className={`flex items-center justify-between gap-4 rounded-[24px] ${c.tone} p-5`}
+            >
+              <div>
+                <p className="font-display text-xl font-extrabold leading-tight">{c.discount}</p>
+                <p className="text-xs font-semibold text-ink/60">{c.condition}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => copy(c.code)}
+                className="inline-flex shrink-0 items-center gap-2 rounded-full border-2 border-dashed border-ink/30 bg-white px-4 py-2 text-sm font-bold transition hover:border-ink"
+              >
+                {c.code}{" "}
+                {copied === c.code ? (
+                  <Check size={15} className="text-green-600" />
+                ) : (
+                  <Copy size={15} />
+                )}
+              </button>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Main Catalog Area */}
-      <section className="relative z-10 mx-auto max-w-7xl px-3 py-8 sm:px-6 lg:px-8 w-full flex-grow">
-        {/* Curated Deal Quick Filters Pills */}
-        <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-          {[
-            { key: "all", label: "All Blowout Deals", count: baseSaleProducts.length },
-            { key: "under999", label: "Under ₹999 Steals" },
-            { key: "tees", label: "Oversized Tees" },
-            { key: "cargos", label: "Baggy Cargos" },
-            { key: "hoodies", label: "Heavyweight Hoodies" },
-            { key: "steals", label: "50%+ Off Mega Deals" },
-          ].map((tab) => {
-            const isSelected = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => handleQuickTabSelect(tab.key)}
-                className={`whitespace-nowrap px-4 py-2 rounded-none text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-red-600 text-white shadow-xs"
-                    : "bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white hover:border-neutral-700"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+      <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 hide-scrollbar sm:mx-0 sm:px-0">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => pickTab(t)}
+              className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-bold transition ${
+                tab === t.id
+                  ? "bg-brand text-white"
+                  : "bg-white text-ink hover:bg-ink hover:text-white"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
-
-        {/* Global Filter Toolbar with Dark Theme Styling */}
-        <div className="mb-8 p-1 rounded-none bg-neutral-900/80 border border-neutral-800 shadow-xs">
+        <div className="mb-8">
           <ProductFilters
             filters={filters}
-            onFilterChange={handleFilterChange}
-            onResetFilters={handleResetFilters}
-            totalResults={filteredProducts.length}
-            showCategoryTabs={true}
+            onFilterChange={setFilters}
+            onResetFilters={reset}
+            totalResults={filtered.length}
+            showCategoryTabs={false}
           />
         </div>
-
-        {/* Products Grid */}
-        {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1 sm:gap-4">
-            <ProductSkeleton count={8} />
-          </div>
-        ) : filteredProducts.length === 0 ? (
-          <Card className="flex flex-col items-center justify-center py-16 text-center rounded-none bg-neutral-900 border border-neutral-800 p-8 shadow-xs">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-none bg-red-950/60 text-red-400 border border-red-800/40">
-              <Flame size={28} />
-            </div>
-            <h3
-              className="text-xl font-black text-white uppercase tracking-tight"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              No deals found matching your selected filters
-            </h3>
-            <p className="mt-2 max-w-sm text-xs text-neutral-400 font-medium">
-              Try adjusting your active size, price, or category filter to discover more Summer Blowout steals.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3 justify-center">
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="px-5 py-2.5 rounded-none border border-neutral-700 text-xs font-black uppercase text-white hover:bg-neutral-800 transition cursor-pointer"
-              >
-                Reset All Filters
-              </button>
-              <Link
-                to="/new-arrivals"
-                className="inline-flex items-center justify-center px-6 py-2.5 rounded-none bg-red-600 text-white font-black text-xs uppercase tracking-wider hover:bg-red-500 transition shadow-xs"
-              >
-                Shop Fresh Drops
-              </Link>
-            </div>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1 sm:gap-4">
-            {filteredProducts.map((product) => (
-              <div
-                key={product._id}
-                className="transition-transform duration-300 hover:-translate-y-1"
-              >
-                <ProductCard product={product} dark={true} />
-              </div>
-            ))}
-          </div>
-        )}
+        <ProductGrid
+          products={filtered}
+          loading={loading}
+          onReset={reset}
+          emptyTitle="No deals in that filter"
+        />
       </section>
 
-      {/* Streetwear Quality Guarantee Section */}
-      <section className="border-t border-neutral-800 bg-neutral-950 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="flex items-start gap-4 p-4 rounded-none bg-neutral-900/50 border border-neutral-800/80">
-            <div className="p-2.5 rounded-none bg-red-950/60 text-red-400 border border-red-800/30 shrink-0">
-              <Layers size={22} />
-            </div>
-            <div>
-              <h5 className="text-xs font-black uppercase tracking-wider text-white">280+ GSM Combed Cotton</h5>
-              <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                Heavyweight luxury drape built for high durability and drop-shoulder streetwear fit.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4 p-4 rounded-none bg-neutral-900/50 border border-neutral-800/80">
-            <div className="p-2.5 rounded-none bg-red-950/60 text-red-400 border border-red-800/30 shrink-0">
-              <Truck size={22} />
-            </div>
-            <div>
-              <h5 className="text-xs font-black uppercase tracking-wider text-white">24-48h Express Dispatch</h5>
-              <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                Fast priority handling with live tracking straight to your doorstep across India.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4 p-4 rounded-none bg-neutral-900/50 border border-neutral-800/80">
-            <div className="p-2.5 rounded-none bg-red-950/60 text-red-400 border border-red-800/30 shrink-0">
-              <RotateCcw size={22} />
-            </div>
-            <div>
-              <h5 className="text-xs font-black uppercase tracking-wider text-white">14-Day Exchanges</h5>
-              <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                Hassle-free doorstep exchanges and returns for total peace of mind on clearance items.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4 p-4 rounded-none bg-neutral-900/50 border border-neutral-800/80">
-            <div className="p-2.5 rounded-none bg-red-950/60 text-red-400 border border-red-800/30 shrink-0">
-              <ShieldCheck size={22} />
-            </div>
-            <div>
-              <h5 className="text-xs font-black uppercase tracking-wider text-white">100% Original Brand</h5>
-              <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                Authentic certified Gen Z streetwear with original neck tags and verified branding.
-              </p>
-            </div>
-          </div>
+      <section className="mx-auto grid w-full max-w-7xl gap-8 px-4 pb-8 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:px-8">
+        <div>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-muted">
+            Good to know
+          </p>
+          <h2 className="font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-5xl">
+            Sale <span className="text-outline-primary">FAQs</span>
+          </h2>
         </div>
-      </section>
-
-      {/* Summer Blowout FAQ Accordion */}
-      <section className="border-t border-neutral-800/80 bg-[#0E0E10] py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-8">
-            <h3
-              className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              Summer Blowout <span className="text-outline-red ml-1">FAQ</span>
-            </h3>
-            <p className="text-xs text-neutral-400 mt-2 font-medium">
-              Everything you need to know about discounts, dispatch, and coupons.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {FAQS.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div
-                  key={idx}
-                  className="rounded-none bg-neutral-900/70 border border-neutral-800 overflow-hidden transition-colors"
+        <div className="divide-y divide-line rounded-[28px] border border-line bg-white px-6">
+          {FAQS.map((f, i) => {
+            const open = openFaq === i;
+            return (
+              <div key={f.q}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setOpenFaq(open ? -1 : i)}
+                  className="flex w-full items-center justify-between gap-4 py-5 text-left text-[15px] font-bold"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-4 sm:p-5 flex items-center justify-between text-left gap-4 cursor-pointer"
-                  >
-                    <span className="text-xs sm:text-sm font-bold uppercase text-white tracking-wide">
-                      {faq.q}
-                    </span>
-                    <span className="text-neutral-400 shrink-0">
-                      {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                    </span>
-                  </button>
-
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs text-neutral-400 font-normal leading-relaxed border-t border-neutral-800/60 pt-3">
-                          {faq.a}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
+                  {f.q}
+                  <ChevronDown
+                    size={18}
+                    className={`shrink-0 transition ${open ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {open && <p className="-mt-1 pb-5 text-sm leading-relaxed text-muted">{f.a}</p>}
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>

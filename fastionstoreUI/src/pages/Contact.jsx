@@ -1,11 +1,67 @@
 import React, { useState } from "react";
-import { 
-  MapPin, Mail, Send, MessageSquare, Clock, 
-  ChevronDown, Check, RotateCcw, 
-  Zap, ArrowRight, HelpCircle
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Minus,
+  Plus,
+  RotateCcw,
+  Send,
 } from "lucide-react";
-import { BackButton } from "../components/ui";
 import { useToast } from "../context/ToastContext";
+
+const TOPICS = [
+  "Order Tracking & Dispatch",
+  "14-Day Size Exchange",
+  "Product Fit & GSM Advice",
+  "Payment & COD Query",
+  "Wholesale & Collaborations",
+];
+
+const CHANNELS = [
+  {
+    icon: MessageCircle,
+    label: "WhatsApp",
+    value: "+91 98765 43210",
+    note: "Fastest — under 5 min",
+    href: "https://wa.me/919876543210",
+    tone: "bg-mint",
+  },
+  {
+    icon: Mail,
+    label: "Email",
+    value: "support@genzstore.com",
+    note: "Replies within 2 hours",
+    href: "mailto:support@genzstore.com",
+    tone: "bg-cloud",
+  },
+  {
+    icon: MapPin,
+    label: "Studio",
+    value: "Bandra West, Mumbai",
+    note: "Linking Road, 400050",
+    tone: "bg-butter",
+  },
+  {
+    icon: RotateCcw,
+    label: "Exchanges",
+    value: "14-day doorstep pickup",
+    note: "Zero restocking fees",
+    tone: "bg-blush",
+  },
+];
+
+const HOURS = [
+  ["Monday – Saturday", "10:00 AM – 9:00 PM"],
+  ["Sunday", "11:00 AM – 6:00 PM"],
+  ["Same-day dispatch cutoff", "2:00 PM"],
+];
+
+const field =
+  "w-full rounded-2xl border border-line bg-canvas px-4 py-3 text-sm font-semibold placeholder:font-medium placeholder:text-muted/80 focus:border-ink focus:bg-white focus:outline-none";
 
 const faqs = [
   {
@@ -52,7 +108,7 @@ const Contact = () => {
 
     setTimeout(() => {
       setLoading(false);
-      addToast("Inquiry logged! Our streetwear concierge will reply within 2 business hours.", "success");
+      addToast("Message sent — we’ll reply within 2 business hours.", "success");
       setFormData({
         name: "",
         email: "",
@@ -64,334 +120,273 @@ const Contact = () => {
   };
 
   return (
-    <div className="relative w-full min-h-screen bg-[#F4F4F0] py-8 sm:py-14 px-4 sm:px-6 lg:px-8 pb-24 overflow-hidden">
-      {/* Background Subtle Grid Accent */}
-      <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.025]">
-        <div className="h-full w-full bg-[radial-gradient(circle_at_1px_1px,#000_1px,transparent_0)] bg-[length:32px_32px]" />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto space-y-12">
-        
-        {/* Top Header & Breadcrumb */}
-        <div className="flex flex-col items-start gap-4">
-          <BackButton fallbackPath="/" className="rounded-none border-neutral-300 hover:border-black" />
-          
-          <div className="w-full text-center max-w-3xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-none bg-neutral-950 text-white px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-widest shadow-xs">
+    <div className="pb-8">
+      {/* Header */}
+      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-[36px] bg-mint px-6 py-12 sm:px-10 sm:py-16">
+          <span className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/40" />
+          <span className="pointer-events-none absolute -bottom-32 right-48 hidden h-64 w-64 rounded-full bg-white/30 md:block" />
+          <div className="relative max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-bold backdrop-blur">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--color-primary)] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--color-primary)]"></span>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-green-600" />
               </span>
-              <span>CLIENT CONCIERGE DESK</span>
-            </div>
-            
-            <h1
-              className="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight text-neutral-950 leading-tight"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              GET IN <span className="text-outline-primary ml-1">TOUCH</span>
+              Crew online now
+            </span>
+            <h1 className="mt-5 font-display text-5xl font-extrabold leading-[0.92] tracking-[-0.045em] sm:text-7xl">
+              Get in <span className="text-outline-primary">touch</span>
             </h1>
-
-            <p className="text-xs sm:text-sm text-neutral-600 font-mono max-w-xl mx-auto leading-relaxed">
-              Have questions regarding an exclusive drop, size advice, or reverse exchange? Our Mumbai crew responds in real time.
+            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink/70 sm:text-base">
+              Questions about a drop, sizing or an exchange? Our Mumbai crew replies fast — usually
+              within a couple of hours.
             </p>
           </div>
         </div>
 
-        {/* 4 Direct Contact Bento Channels */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* WhatsApp VIP */}
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {CHANNELS.map(({ icon: Icon, label, value, note, href, tone }) => {
+            const inner = (
+              <>
+                <div className="flex items-center justify-between">
+                  <span className={`grid h-12 w-12 place-items-center rounded-full ${tone}`}>
+                    <Icon size={20} />
+                  </span>
+                  {href && (
+                    <ArrowRight
+                      size={18}
+                      className="-rotate-45 text-muted transition group-hover:rotate-0 group-hover:text-ink"
+                    />
+                  )}
+                </div>
+                <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-muted">
+                  {label}
+                </p>
+                <p className="mt-1 truncate font-display text-lg font-extrabold tracking-[-0.02em]">
+                  {value}
+                </p>
+                <p className="text-sm text-muted">{note}</p>
+              </>
+            );
+            return href ? (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel="noreferrer"
+                className="group rounded-[28px] bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-20px_rgba(20,20,20,0.25)]"
+              >
+                {inner}
+              </a>
+            ) : (
+              <div key={label} className="rounded-[28px] bg-white p-5">
+                {inner}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Form + info */}
+      <section className="mx-auto grid max-w-7xl items-start gap-3 px-4 pt-3 sm:px-6 lg:grid-cols-[1.5fr_1fr] lg:px-8">
+        <div className="rounded-[32px] bg-white p-6 sm:p-10">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Write to us</p>
+          <h2 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
+            Send a message
+          </h2>
+          <p className="mt-1 text-sm text-muted">Add your order ID if it’s about an order.</p>
+
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-bold">Name *</span>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Kabir Sen"
+                  className={field}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-bold">Email *</span>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="kabir@example.com"
+                  className={field}
+                />
+              </label>
+            </div>
+
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-bold">
+                Order ID <span className="font-medium text-muted">(optional)</span>
+              </span>
+              <input
+                type="text"
+                name="orderId"
+                value={formData.orderId}
+                onChange={handleChange}
+                placeholder="e.g. GNZ-89240"
+                className={field}
+              />
+            </label>
+
+            <fieldset>
+              <legend className="mb-2 text-sm font-bold">What’s it about?</legend>
+              <div className="flex flex-wrap gap-2">
+                {TOPICS.map((t) => {
+                  const on = formData.subject === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setFormData({ ...formData, subject: t })}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                        on
+                          ? "border-ink bg-ink text-white"
+                          : "border-line bg-white hover:border-ink/40"
+                      }`}
+                    >
+                      {on && <Check size={14} />}
+                      {t}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-bold">Message *</span>
+              <textarea
+                name="message"
+                required
+                rows={5}
+                value={formData.message}
+                onChange={handleChange}
+                placeholder="Tell us what you need — sizes, colours, order details…"
+                className={`${field} resize-none`}
+              />
+            </label>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-ink py-2 pl-6 pr-2 text-sm font-bold text-white transition hover:bg-brand disabled:opacity-60 sm:w-auto"
+            >
+              {loading ? "Sending…" : "Send message"}
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-ink">
+                <Send size={15} />
+              </span>
+            </button>
+          </form>
+        </div>
+
+        <div className="space-y-3">
+          <div className="rounded-[32px] bg-ink p-6 text-white sm:p-8">
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex items-center gap-2 font-display text-xl font-extrabold tracking-[-0.02em]">
+                <Clock size={18} className="text-brand" /> Studio hours
+              </p>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold">
+                IST
+              </span>
+            </div>
+            <dl className="mt-6 space-y-3 text-sm">
+              {HOURS.map(([d, h]) => (
+                <div
+                  key={d}
+                  className="flex items-center justify-between gap-3 border-b border-white/10 pb-3 last:border-0 last:pb-0"
+                >
+                  <dt className="text-white/60">{d}</dt>
+                  <dd className="font-bold">{h}</dd>
+                </div>
+              ))}
+            </dl>
+            <ul className="mt-6 space-y-2 rounded-[20px] bg-white/[0.06] p-4 text-sm text-white/75">
+              {[
+                "Same-day dispatch on in-stock drops",
+                "Doorstep pickup across 26,000+ pincodes",
+                "Free size swaps, no restocking fee",
+              ].map((t) => (
+                <li key={t} className="flex items-center gap-2.5">
+                  <Check size={14} className="shrink-0 text-brand" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <a
             href="https://wa.me/919876543210"
             target="_blank"
             rel="noreferrer"
-            className="flex items-start gap-4 p-5 rounded-none bg-white border border-neutral-300 shadow-2xs hover:border-neutral-950 hover:shadow-xs transition-all group cursor-pointer"
+            className="group flex items-center gap-4 rounded-[32px] bg-butter p-6 transition hover:-translate-y-0.5"
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-              <MessageSquare size={19} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-mono font-black uppercase tracking-wider text-neutral-400">INSTANT CHAT</p>
-              <p className="text-sm font-black font-mono text-neutral-950 mt-0.5">WhatsApp VIP</p>
-              <p className="text-xs font-mono text-neutral-600 mt-1 truncate">+91 98765 43210</p>
-            </div>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ink text-white">
+              <MessageCircle size={22} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-xl font-extrabold tracking-[-0.02em]">
+                Need help right now?
+              </span>
+              <span className="block text-sm text-ink/70">
+                WhatsApp us for sizing or tracking — replies in minutes.
+              </span>
+            </span>
+            <ArrowRight size={20} className="shrink-0 transition group-hover:translate-x-1" />
           </a>
-
-          {/* Email Concierge */}
-          <a
-            href="mailto:support@genzstore.com"
-            className="flex items-start gap-4 p-5 rounded-none bg-white border border-neutral-300 shadow-2xs hover:border-neutral-950 hover:shadow-xs transition-all group cursor-pointer"
-          >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white transition-colors">
-              <Mail size={19} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-mono font-black uppercase tracking-wider text-neutral-400">EMAIL SUPPORT</p>
-              <p className="text-sm font-black font-mono text-neutral-950 mt-0.5">Concierge Desk</p>
-              <p className="text-xs font-mono text-neutral-600 mt-1 truncate">support@genzstore.com</p>
-            </div>
-          </a>
-
-          {/* Studio Flagship */}
-          <div className="flex items-start gap-4 p-5 rounded-none bg-white border border-neutral-300 shadow-2xs">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-amber-50 text-amber-600">
-              <MapPin size={19} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-mono font-black uppercase tracking-wider text-neutral-400">STUDIO ARCHIVE</p>
-              <p className="text-sm font-black font-mono text-neutral-950 mt-0.5">Bandra West, Mumbai</p>
-              <p className="text-xs font-mono text-neutral-600 mt-1 truncate">Linking Road, 400050</p>
-            </div>
-          </div>
-
-          {/* 14-Day Exchange Desk */}
-          <div className="flex items-start gap-4 p-5 rounded-none bg-white border border-neutral-300 shadow-2xs">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
-              <RotateCcw size={19} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-mono font-black uppercase tracking-wider text-neutral-400">REVERSE DISPATCH</p>
-              <p className="text-sm font-black font-mono text-neutral-950 mt-0.5">14-Day Exchanges</p>
-              <p className="text-xs font-mono text-neutral-600 mt-1 truncate">Doorstep Pickup Service</p>
-            </div>
-          </div>
         </div>
+      </section>
 
-        {/* Main Section: Interactive Form + Studio Logistics */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Inquiry Form (7 Columns) */}
-          <div className="lg:col-span-7 bg-white rounded-none p-6 sm:p-10 border border-neutral-300 shadow-xs space-y-6">
-            <div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-primary)]">DIRECT DISPATCH INQUIRY</span>
-              <h2
-                className="text-xl sm:text-2xl md:text-3xl font-black uppercase text-neutral-950 tracking-tight mt-1"
-                style={{ fontFamily: "var(--font-heading)" }}
-              >
-                Send Us A Message
-              </h2>
-              <p className="text-xs font-mono text-neutral-500 mt-1">
-                Fill in your order information below. Our team responds within 2 hours.
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-neutral-800 mb-1.5">
-                    Your Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    name="name"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Kabir Sen"
-                    className="w-full rounded-none border border-neutral-300 bg-neutral-50 px-4 py-3 text-xs font-mono font-bold text-neutral-900 focus:border-neutral-950 focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-neutral-800 mb-1.5">
-                    Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="kabir@example.com"
-                    className="w-full rounded-none border border-neutral-300 bg-neutral-50 px-4 py-3 text-xs font-mono font-bold text-neutral-900 focus:border-neutral-950 focus:bg-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-neutral-800 mb-1.5">
-                    Order ID (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    name="orderId"
-                    value={formData.orderId}
-                    onChange={handleChange}
-                    placeholder="e.g. GNZ-89240"
-                    className="w-full rounded-none border border-neutral-300 bg-neutral-50 px-4 py-3 text-xs font-mono font-bold text-neutral-900 focus:border-neutral-950 focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-neutral-800 mb-1.5">
-                    Subject Topic
-                  </label>
-                  <select
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    className="w-full rounded-none border border-neutral-300 bg-neutral-50 px-4 py-3 text-xs font-mono font-bold text-neutral-900 focus:border-neutral-950 focus:bg-white focus:outline-none cursor-pointer"
+      {/* FAQ */}
+      <section className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.6fr] lg:px-8">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">FAQ</p>
+          <h2 className="mt-2 font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-5xl">
+            Quick <span className="text-outline-primary">answers</span>
+          </h2>
+          <p className="mt-3 max-w-sm text-sm text-muted">
+            Dispatch, fabric, exchanges and care — the stuff people ask us most.
+          </p>
+        </div>
+        <div className="space-y-2">
+          {faqs.map((faq, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div key={faq.q} className="rounded-[24px] bg-white">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  className="flex w-full items-center justify-between gap-4 p-5 text-left"
+                >
+                  <span className="text-[15px] font-bold leading-snug">{faq.q}</span>
+                  <span
+                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition ${
+                      isOpen ? "bg-brand text-white" : "bg-canvas"
+                    }`}
                   >
-                    <option>Order Tracking & Dispatch</option>
-                    <option>14-Day Size Exchange</option>
-                    <option>Product Fit & GSM Advice</option>
-                    <option>Payment & COD Query</option>
-                    <option>Wholesale & Collaborations</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-mono font-bold uppercase tracking-wider text-neutral-800 mb-1.5">
-                  Message Description *
-                </label>
-                <textarea
-                  name="message"
-                  required
-                  rows={5}
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Detail your inquiry or size exchange specifications..."
-                  className="w-full rounded-none border border-neutral-300 bg-neutral-50 px-4 py-3 text-xs font-mono text-neutral-900 focus:border-neutral-950 focus:bg-white focus:outline-none resize-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full h-12 rounded-none bg-neutral-950 hover:bg-black text-white text-xs font-mono font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-50"
-              >
-                {loading ? (
-                  <span>TRANSMITTING MESSAGE...</span>
-                ) : (
-                  <>
-                    <Send size={14} />
-                    <span>TRANSMIT INQUIRY</span>
-                  </>
+                    {isOpen ? <Minus size={15} /> : <Plus size={15} />}
+                  </span>
+                </button>
+                {isOpen && (
+                  <p className="-mt-1 px-5 pb-5 pr-14 text-sm leading-relaxed text-muted">
+                    {faq.a}
+                  </p>
                 )}
-              </button>
-            </form>
-          </div>
-
-          {/* Logistics & Studio Desk (5 Columns) */}
-          <div className="lg:col-span-5 space-y-5">
-            {/* Operating Hours Card */}
-            <div className="bg-[#0D0D11] text-white rounded-none p-6 sm:p-8 border border-neutral-800 space-y-5">
-              <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
-                <div className="flex items-center gap-2">
-                  <Clock size={16} className="text-[var(--color-primary)]" />
-                  <span className="text-xs font-mono font-black uppercase tracking-wider">Studio Operating Hours</span>
-                </div>
-                <span className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 font-bold">
-                  <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>Active Now</span>
-                </span>
               </div>
-
-              <div className="space-y-3 font-mono text-xs">
-                <div className="flex justify-between items-center text-neutral-300">
-                  <span>Monday - Saturday</span>
-                  <span className="font-bold text-white">10:00 AM - 9:00 PM IST</span>
-                </div>
-                <div className="flex justify-between items-center text-neutral-300">
-                  <span>Sunday Desk</span>
-                  <span className="font-bold text-white">11:00 AM - 6:00 PM IST</span>
-                </div>
-                <div className="flex justify-between items-center text-neutral-300">
-                  <span>Dispatch Cutoff</span>
-                  <span className="font-bold text-[var(--color-primary)]">2:00 PM Daily</span>
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-neutral-800 space-y-2 text-[11px] font-mono text-neutral-400">
-                <p className="flex items-center gap-2">
-                  <Check size={13} className="text-emerald-400 shrink-0" />
-                  <span>Same-day dispatch for in-stock drops</span>
-                </p>
-                <p className="flex items-center gap-2">
-                  <Check size={13} className="text-emerald-400 shrink-0" />
-                  <span>Reverse doorstep pickup across 26,000+ pincodes</span>
-                </p>
-                <p className="flex items-center gap-2">
-                  <Check size={13} className="text-emerald-400 shrink-0" />
-                  <span>Zero restocking fees on size swaps</span>
-                </p>
-              </div>
-            </div>
-
-            {/* Quick WhatsApp Card */}
-            <div className="bg-emerald-950/20 border border-emerald-900/40 p-6 rounded-none space-y-3">
-              <div className="flex items-center gap-2">
-                <Zap size={16} className="text-emerald-500" />
-                <span className="text-xs font-mono font-black uppercase tracking-wider text-emerald-400">Fastest Resolution Channel</span>
-              </div>
-              <p className="text-xs font-mono text-neutral-700 leading-relaxed">
-                Need instantaneous order tracking or sizing assistance before checking out? Ping our WhatsApp line directly for under-5-minute response times.
-              </p>
-              <a
-                href="https://wa.me/919876543210"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-mono font-black uppercase tracking-wider text-emerald-700 hover:text-emerald-800 transition-colors"
-              >
-                <span>Launch WhatsApp Hotline</span>
-                <ArrowRight size={13} />
-              </a>
-            </div>
-          </div>
-
+            );
+          })}
         </div>
-
-        {/* Streetwear FAQ Accordion Module */}
-        <div className="bg-white rounded-none p-6 sm:p-10 border border-neutral-300 shadow-xs space-y-6">
-          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-primary)]">
-            <HelpCircle size={15} />
-            <span>KNOWLEDGE BASE & FAQS</span>
-          </div>
-
-          <div>
-            <h2
-              className="text-xl sm:text-2xl md:text-3xl font-black uppercase text-neutral-950 tracking-tight"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              Frequently Asked Questions
-            </h2>
-            <p className="text-xs font-mono text-neutral-500 mt-1">
-              Quick answers regarding dispatch, fabric density, reverse pickups, and care.
-            </p>
-          </div>
-
-          <div className="divide-y divide-neutral-200 border-t border-neutral-200">
-            {faqs.map((faq, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div key={idx} className="py-4">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full flex items-center justify-between text-left gap-4 cursor-pointer"
-                  >
-                    <span className="text-xs sm:text-sm font-mono font-black uppercase text-neutral-950">
-                      {faq.q}
-                    </span>
-                    <span className={`p-1 rounded-none border border-neutral-300 text-neutral-700 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 bg-neutral-950 text-white border-neutral-950" : "bg-neutral-50"}`}>
-                      <ChevronDown size={14} />
-                    </span>
-                  </button>
-
-                  {isOpen && (
-                    <div className="pt-3 text-xs font-mono text-neutral-600 leading-relaxed pr-6 animate-in fade-in">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-      </div>
+      </section>
     </div>
   );
 };

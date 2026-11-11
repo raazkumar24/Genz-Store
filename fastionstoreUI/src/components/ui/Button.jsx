@@ -40,21 +40,21 @@ const Button = ({
     success:
       "bg-emerald-600 text-white hover:bg-emerald-700 shadow-md shadow-emerald-500/20 focus:ring-emerald-500",
     white:
-      "bg-white text-[var(--color-text)] hover:bg-neutral-100 border border-[var(--color-border)] shadow-xs focus:ring-neutral-300",
+      "bg-white text-[var(--color-text)] hover:bg-canvas border border-[var(--color-border)] shadow-xs focus:ring-neutral-300",
     bentoLime:
       "bg-[#D8F535] text-[#0E0F12] hover:bg-[#C9E728] shadow-md shadow-lime-500/10 focus:ring-lime-400 font-extrabold tracking-tight",
     bentoDark:
       "bg-[#0E0F12] text-white hover:bg-neutral-800 shadow-md shadow-black/15 focus:ring-neutral-900 font-extrabold tracking-tight",
     bentoWhite:
-      "bg-white text-[#0E0F12] hover:bg-neutral-50 border border-neutral-200/80 shadow-xs focus:ring-neutral-300 font-extrabold tracking-tight",
+      "bg-white text-[#0E0F12] hover:bg-canvas border border-line shadow-xs focus:ring-neutral-300 font-extrabold tracking-tight",
   };
 
   const sizes = {
-    xs: "px-3 py-1.5 text-[11px] rounded-none gap-1.5",
-    sm: "px-4 py-2 text-xs rounded-none gap-1.5",
-    md: "px-6 py-2.5 text-xs md:text-sm rounded-none gap-2",
-    lg: "px-8 py-3.5 text-sm md:text-base rounded-none gap-2.5",
-    xl: "px-10 py-4 text-base md:text-lg rounded-none gap-3",
+    xs: "px-3 py-1.5 text-[11px] rounded-2xl gap-1.5",
+    sm: "px-4 py-2 text-xs rounded-2xl gap-1.5",
+    md: "px-6 py-2.5 text-xs md:text-sm rounded-2xl gap-2",
+    lg: "px-8 py-3.5 text-sm md:text-base rounded-2xl gap-2.5",
+    xl: "px-10 py-4 text-base md:text-lg rounded-2xl gap-3",
   };
 
   const iconSizes = {

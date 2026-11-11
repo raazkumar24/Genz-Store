@@ -1,0 +1,269 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,300..900;1,62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap');
+@import "tailwindcss";
+
+/*
+  GENZ — print-shop / zine system
+  Paper background, ink black, one loud accent (cinnabar).
+  Lilac + volt are reserved for big colour fields (hero, promo blocks), never for chrome.
+*/
+:root {
+  --color-bg: #F1EEE6;            /* uncoated paper */
+  --color-bg-secondary: #FBFAF6;
+  --color-surface: #E8E4D9;
+  --color-surface-hover: #DED9CC;
+  --color-dark: #111110;
+  --color-dark-surface: #1B1B19;
+
+  --color-primary: #E34234;       /* cinnabar */
+  --color-primary-hover: #C9311F;
+  --color-primary-light: #FBE3DE;
+
+  --color-volt: #D4FF3F;
+  --color-volt-hover: #BDE829;
+  --color-volt-light: #F4FCD6;
+
+  --color-lilac: #C9B4EA;
+  --color-lilac-hover: #B59BDE;
+  --color-lilac-light: #F1EAFB;
+
+  --color-text: #111110;
+  --color-text-muted: #5F5B52;
+  --color-text-subtle: #8F8A7E;
+
+  --color-accent: #1F3BFF;
+  --color-accent-hover: #1630D6;
+
+  --color-border: #D9D4C7;
+  --color-border-subtle: #E5E1D6;
+  --color-success: #1E8A4C;
+  --color-error: #E34234;
+  --color-white: #FFFFFF;
+
+  --font-display: 'Anton', 'Archivo', Impact, sans-serif;
+  --font-heading: 'Archivo', system-ui, sans-serif;
+  --font-body: 'Archivo', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-condensed: 'Anton', Impact, sans-serif;
+  --font-serif-italic: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Archivo', system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+@theme {
+  --font-display: 'Anton', 'Archivo', Impact, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --color-paper: #F1EEE6;
+  --color-ink: #111110;
+  --color-cinnabar: #E34234;
+  --color-lilac: #C9B4EA;
+  --color-volt: #D4FF3F;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-variation-settings: "wdth" 100;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-stretch: 102%;
+    font-variation-settings: "wdth" 102;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+}
+
+/* Streetwear architecture: hard edges everywhere except true circles (swatches, counters, dots). */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+.swatch-dot,
+.color-dot,
+[data-swatch="true"],
+.badge-count,
+.cart-count,
+.wishlist-count,
+.count-badge,
+.status-dot,
+.live-dot,
+.indicator-dot,
+.badge-dot,
+.dot,
+.rounded-full,
+.animate-spin {
+  border-radius: 9999px !important;
+}
+
+/* ---------- Scrollbars ---------- */
+.hide-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.hide-scrollbar,
+.scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+::-webkit-scrollbar-thumb { background: #C9C3B4; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text); }
+
+/* ---------- Type utilities ---------- */
+.font-poster {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.font-wide {
+  font-family: var(--font-heading);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+}
+
+.font-editorial {
+  font-family: var(--font-serif-italic);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+/* Legacy accent classes (used across inner pages) now render as an editorial serif accent. */
+.text-outline-primary,
+.text-outline-red,
+.text-outline-volt,
+.text-outline-lilac,
+.text-outline-dark,
+.text-outline-black,
+.text-outline-white {
+  display: inline-block;
+  font-family: var(--font-serif-italic) !important;
+  font-style: italic;
+  font-weight: 400 !important;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.text-outline-primary, .text-outline-red { color: var(--color-primary) !important; }
+.text-outline-volt { color: var(--color-volt) !important; }
+.text-outline-lilac { color: var(--color-lilac) !important; }
+.text-outline-dark, .text-outline-black { color: var(--color-text) !important; }
+.text-outline-white { color: #fff !important; }
+
+.text-volt { color: var(--color-volt) !important; }
+.bg-volt { background-color: var(--color-volt) !important; }
+.border-volt { border-color: var(--color-volt) !important; }
+.text-lilac { color: var(--color-lilac) !important; }
+.bg-lilac { background-color: var(--color-lilac) !important; }
+.border-lilac { border-color: var(--color-lilac) !important; }
+.text-cinnabar { color: var(--color-primary) !important; }
+.bg-cinnabar { background-color: var(--color-primary) !important; }
+.border-cinnabar { border-color: var(--color-primary) !important; }
+
+/* ---------- Surfaces (kept for inner pages, toned down) ---------- */
+.glass-panel {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+}
+.glass-panel-dark {
+  background: var(--color-dark);
+  border: 1px solid #2a2a27;
+}
+.bento-card {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  transition: border-color 0.2s ease;
+}
+.bento-card:hover { border-color: var(--color-text); }
+.bento-card-subtle {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.bento-arrow-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background-color: var(--color-text);
+  color: #fff;
+  transition: background-color 0.2s ease;
+}
+.bento-arrow-badge:hover { background-color: var(--color-primary); }
+
+/* Hard offset shadow — used sparingly for "printed sticker" elements */
+.shadow-print { box-shadow: 4px 4px 0 0 var(--color-text); }
+.shadow-print-sm { box-shadow: 2px 2px 0 0 var(--color-text); }
+
+/* Animated underline for text links */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s var(--ease-out-expo);
+}
+.link-underline:hover,
+.link-underline[aria-current="page"] { background-size: 100% 1.5px; }
+
+/* ---------- Keyframes kept for legacy usage ---------- */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+  display: flex;
+  width: max-content;
+}
+.animate-marquee:hover { animation-play-state: paused; }
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.animate-float { animation: float-gentle 5s ease-in-out infinite; }
+.animate-pulse-subtle { animation: none; }
+
+@keyframes slide-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.btn-primary { background-color: var(--color-text); color: #fff; }
+.btn-primary:hover { background-color: var(--color-primary); }
+
+.texture-bg { background: var(--color-bg); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

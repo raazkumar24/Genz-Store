@@ -150,7 +150,7 @@ const SearchModal = ({ isOpen, onClose }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-md"
+            className="fixed inset-0 bg-ink/60 backdrop-blur-md"
           />
 
           {/* Search Card Container */}
@@ -159,12 +159,12 @@ const SearchModal = ({ isOpen, onClose }) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 mx-auto w-full max-w-3xl bg-white shadow-2xl md:mt-12 md:rounded-none border border-neutral-200/80 overflow-hidden flex flex-col max-h-[92vh]"
+            className="relative z-10 mx-auto w-full max-w-3xl bg-white shadow-2xl md:mt-12 md:rounded-2xl border border-line overflow-hidden flex flex-col max-h-[92vh]"
           >
             {/* Search Input Bar */}
-            <div className="p-4 sm:p-5 border-b border-neutral-100 bg-white">
+            <div className="p-4 sm:p-5 border-b border-line bg-white">
               <form onSubmit={handleFormSubmit} className="relative flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-neutral-100 text-neutral-800">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-canvas text-neutral-800">
                   <Search size={20} strokeWidth={2.5} />
                 </div>
 
@@ -174,14 +174,14 @@ const SearchModal = ({ isOpen, onClose }) => {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search oversized tees, hoodies, cargos, wash..."
-                  className="w-full bg-transparent text-base sm:text-lg font-bold text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+                  className="w-full bg-transparent text-base sm:text-lg font-bold text-ink placeholder:text-neutral-400 focus:outline-none"
                 />
 
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery('')}
-                    className="flex h-8 w-8 items-center justify-center rounded-none bg-neutral-100 text-neutral-500 hover:bg-neutral-200 hover:text-neutral-900 transition-colors"
+                    className="flex h-8 w-8 items-center justify-center rounded-2xl bg-canvas text-muted hover:bg-neutral-200 hover:text-ink transition-colors"
                   >
                     <X size={16} strokeWidth={2.5} />
                   </button>
@@ -190,7 +190,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-none border border-neutral-200 px-3 py-2 text-xs font-black uppercase tracking-wider text-neutral-600 hover:bg-neutral-100 transition-colors"
+                  className="rounded-2xl border border-line px-3 py-2 text-xs font-extrabold uppercase tracking-wider text-neutral-600 hover:bg-canvas transition-colors"
                 >
                   ESC
                 </button>
@@ -203,13 +203,13 @@ const SearchModal = ({ isOpen, onClose }) => {
               {query.trim() && (
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-black uppercase tracking-wider text-neutral-400">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-neutral-400">
                       Live Product Drops ({liveResults.length})
                     </span>
                     {liveResults.length > 0 && (
                       <button
                         onClick={() => handleSelectSearch(query)}
-                        className="flex items-center gap-1 text-xs font-black uppercase text-[var(--color-primary)] hover:underline"
+                        className="flex items-center gap-1 text-xs font-extrabold uppercase text-[var(--color-primary)] hover:underline"
                       >
                         View All Matches <ArrowRight size={13} />
                       </button>
@@ -217,9 +217,9 @@ const SearchModal = ({ isOpen, onClose }) => {
                   </div>
 
                   {liveResults.length === 0 ? (
-                    <div className="py-8 text-center bg-neutral-50 rounded-none border border-neutral-100">
+                    <div className="py-8 text-center bg-canvas rounded-2xl border border-line">
                       <p className="text-sm font-bold text-neutral-800">No products found for "{query}"</p>
-                      <p className="text-xs text-neutral-500 mt-1">
+                      <p className="text-xs text-muted mt-1">
                         Try searching for "Oversized", "Hoodie", "Cargo", "Cotton", or "Black"
                       </p>
                     </div>
@@ -233,9 +233,9 @@ const SearchModal = ({ isOpen, onClose }) => {
                             onClose();
                             navigate(`/products/${product._id}`);
                           }}
-                          className="flex items-center gap-3 p-2.5 rounded-none border border-neutral-100 hover:border-neutral-300 bg-white hover:bg-neutral-50/80 transition-all cursor-pointer group"
+                          className="flex items-center gap-3 p-2.5 rounded-2xl border border-line hover:border-neutral-300 bg-white hover:bg-canvas/80 transition-all cursor-pointer group"
                         >
-                          <div className="h-16 w-14 rounded-none overflow-hidden bg-neutral-100 shrink-0">
+                          <div className="h-16 w-14 rounded-2xl overflow-hidden bg-canvas shrink-0">
                             <img
                               src={product.activeImage}
                               alt={product.name}
@@ -246,14 +246,14 @@ const SearchModal = ({ isOpen, onClose }) => {
                             />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-neutral-400 block truncate">
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400 block truncate">
                               {product.gender || 'Streetwear'} • {product.colorCount > 1 ? `${product.colorCount} Colors` : 'In Stock'}
                             </span>
-                            <h4 className="text-xs font-bold text-neutral-900 uppercase truncate group-hover:text-[var(--color-primary)] transition-colors">
+                            <h4 className="text-xs font-bold text-ink uppercase truncate group-hover:text-[var(--color-primary)] transition-colors">
                               {product.name}
                             </h4>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="text-xs font-extrabold text-neutral-900">
+                              <span className="text-xs font-extrabold text-ink">
                                 ₹{product.activePrice}
                               </span>
                               {product.isSale && product.originalPrice > product.activePrice && (
@@ -263,7 +263,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                               )}
                             </div>
                           </div>
-                          <ArrowUpRight size={16} className="text-neutral-400 group-hover:text-neutral-900 transition-colors shrink-0 mr-1" />
+                          <ArrowUpRight size={16} className="text-neutral-400 group-hover:text-ink transition-colors shrink-0 mr-1" />
                         </div>
                       ))}
                     </div>
@@ -275,7 +275,7 @@ const SearchModal = ({ isOpen, onClose }) => {
               {recentSearches.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
-                    <span className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-neutral-400">
+                    <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-neutral-400">
                       <Clock size={13} /> Recent Searches
                     </span>
                     <button
@@ -290,7 +290,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                       <button
                         key={index}
                         onClick={() => handleSelectSearch(term)}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-none bg-neutral-100 hover:bg-neutral-900 hover:text-white text-xs font-bold text-neutral-700 transition-colors"
+                        className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-canvas hover:bg-ink hover:text-white text-xs font-bold text-neutral-700 transition-colors"
                       >
                         <Clock size={12} className="opacity-50" />
                         {term}
@@ -302,7 +302,7 @@ const SearchModal = ({ isOpen, onClose }) => {
 
               {/* Trending & Popular Searches */}
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-neutral-400 mb-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-neutral-400 mb-2.5">
                   <TrendingUp size={13} className="text-[var(--color-primary)]" /> Trending Streetwear Fits
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -310,9 +310,9 @@ const SearchModal = ({ isOpen, onClose }) => {
                     <button
                       key={idx}
                       onClick={() => handleSelectSearch(tag)}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-none border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white text-xs font-bold text-neutral-800 transition-all shadow-2xs cursor-pointer"
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl border border-line hover:border-neutral-900 hover:bg-ink hover:text-white text-xs font-bold text-neutral-800 transition-all shadow-2xs cursor-pointer"
                     >
-                      <span className="h-1.5 w-1.5 rounded-none bg-[var(--color-primary)]"></span>
+                      <span className="h-1.5 w-1.5 rounded-2xl bg-[var(--color-primary)]"></span>
                       {tag}
                     </button>
                   ))}
@@ -320,8 +320,8 @@ const SearchModal = ({ isOpen, onClose }) => {
               </div>
 
               {/* Quick Category Jump */}
-              <div className="pt-3 border-t border-neutral-100">
-                <span className="text-xs font-black uppercase tracking-wider text-neutral-400 block mb-2">
+              <div className="pt-3 border-t border-line">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-neutral-400 block mb-2">
                   Explore Curated Drops
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -337,12 +337,12 @@ const SearchModal = ({ isOpen, onClose }) => {
                         onClose();
                         navigate(item.link);
                       }}
-                      className="p-3 text-left rounded-none bg-neutral-50 hover:bg-neutral-100 border border-neutral-100 transition-colors cursor-pointer"
+                      className="p-3 text-left rounded-2xl bg-canvas hover:bg-canvas border border-line transition-colors cursor-pointer"
                     >
-                      <span className="text-xs font-extrabold uppercase text-neutral-900 block truncate">
+                      <span className="text-xs font-extrabold uppercase text-ink block truncate">
                         {item.label}
                       </span>
-                      <span className="text-[10px] text-neutral-500 font-medium">Browse Drop →</span>
+                      <span className="text-[10px] text-muted font-medium">Browse Drop →</span>
                     </button>
                   ))}
                 </div>

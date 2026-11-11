@@ -1,24 +1,49 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Package,
-  LogOut,
-  Menu,
-  X,
-  PlusCircle,
-  Layers,
-  ExternalLink,
-  ShieldCheck,
   AlertTriangle,
-  Flame,
+  ArrowUpRight,
   Bell,
   CheckCircle2,
+  Flame,
+  Layers,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  Plus,
   Trash2,
+  X,
 } from "lucide-react";
 import { clearAuth, getUser } from "../utils/auth";
 import { useProducts } from "../context/ProductContext";
 import { useToast } from "../context/ToastContext";
+
+const NAV = [
+  { to: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
+  { to: "/admin/products", label: "Products", icon: Package, countKey: "products" },
+  { to: "/admin/products/new", label: "Add product", icon: Plus },
+  { to: "/admin/collections", label: "Collections", icon: Layers },
+  { to: "/admin/hero-showcase", label: "Hero studio", icon: Flame },
+];
+
+const PAGE_META = [
+  { match: "/admin/products/new", eyebrow: "Catalog", title: "New", accent: "drop" },
+  { match: "/admin/products/edit", eyebrow: "Catalog", title: "Edit", accent: "product" },
+  { match: "/admin/products", eyebrow: "Catalog", title: "Product", accent: "inventory" },
+  {
+    match: "/admin/collections",
+    eyebrow: "Merchandising",
+    title: "Collections &",
+    accent: "banners",
+  },
+  { match: "/admin/hero-showcase", eyebrow: "Storefront", title: "Hero", accent: "studio" },
+];
+
+const notifTone = {
+  success: "bg-mint text-green-900",
+  error: "bg-blush text-red-900",
+};
 
 const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -28,271 +53,223 @@ const AdminLayout = () => {
   const { notifications = [], clearNotifications } = useToast();
   const currentUser = getUser();
 
-  // Compute live counts
-  const lowStockCount = useMemo(() => {
-    return (products || []).filter((p) => {
-      const total = (p.variants || []).reduce((sum, v) => sum + (v.stock || 0), 0);
-      return total <= 5;
-    }).length;
-  }, [products]);
+  const lowStockCount = useMemo(
+    () =>
+      (products || []).filter(
+        (p) => (p.variants || []).reduce((sum, v) => sum + (v.stock || 0), 0) <= 5,
+      ).length,
+    [products],
+  );
+
+  // Close drawers on navigation
+  useEffect(() => {
+    setIsSidebarOpen(false);
+    setIsNotifOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = () => {
     clearAuth();
     window.location.href = "/login";
   };
 
-  const getLinkClass = ({ isActive }) =>
-    `flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-all border ${
-      isActive
-        ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-sm shadow-blue-500/20"
-        : "bg-transparent text-gray-600 border-transparent hover:bg-gray-100/80 hover:text-gray-900"
-    }`;
-
-  // Page title mapping based on pathname
-  const getPageTitle = () => {
-    const p = location.pathname;
-    if (p.includes("/admin/products/new")) return "Add New Product Drop";
-    if (p.includes("/admin/products/edit")) return "Edit Product Details";
-    if (p.includes("/admin/products")) return "Product Inventory";
-    if (p.includes("/admin/collections")) return "Collections & Banners";
-    if (p.includes("/admin/hero-showcase")) return "Hero & Lookbook Studio";
-    return "Store Overview";
+  const meta = PAGE_META.find((m) => location.pathname.includes(m.match)) || {
+    eyebrow: "Dashboard",
+    title: "Store",
+    accent: "overview",
   };
 
+  const firstName = currentUser?.name?.split(" ")[0] || "Admin";
+
   return (
-    <div
-      className="flex h-screen overflow-hidden bg-[#F8FAFC]"
-      style={{ fontFamily: "var(--font-body)" }}
-    >
-      {/* Mobile Sidebar Overlay */}
+    <div className="flex h-screen overflow-hidden bg-canvas font-sans text-ink">
+      {/* Mobile overlay */}
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden transition-opacity animate-in fade-in"
+          className="fixed inset-0 z-40 bg-ink/50 backdrop-blur-sm md:hidden"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar Navigation */}
+      {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 transform bg-white border-r border-gray-200 shadow-xl md:shadow-none transition-transform duration-300 md:relative md:translate-x-0 flex flex-col ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] shrink-0 flex-col p-3 transition-transform duration-300 md:relative md:translate-x-0 ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Sidebar Header with Brand/Logo */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-white">
-          <div className="flex items-center gap-3">
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h2
-                  className="text-lg font-black tracking-tight text-gray-900 uppercase"
-                  style={{ fontFamily: "var(--font-heading)" }}
-                >
-                  FASTION
-                </h2>
-                <span className="px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider bg-gray-900 text-white rounded">
-                  ADMIN
-                </span>
-              </div>
-              <p className="text-[11px] font-semibold text-gray-400">
-                Management Console
+        <div className="flex h-full flex-col overflow-hidden rounded-[28px] bg-ink text-white">
+          {/* Brand */}
+          <div className="flex items-center justify-between px-6 pb-4 pt-6">
+            <NavLink to="/admin/dashboard" className="inline-flex items-baseline gap-1.5">
+              <span className="font-display text-[26px] font-extrabold leading-none tracking-[-0.06em]">
+                <span className="text-brand">Gen</span>Z
+              </span>
+              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white/70">
+                Admin
+              </span>
+            </NavLink>
+            <button
+              type="button"
+              aria-label="Close menu"
+              className="grid h-9 w-9 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white md:hidden"
+              onClick={() => setIsSidebarOpen(false)}
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          {/* Nav */}
+          <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+            <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">
+              Manage
+            </p>
+            {NAV.map(({ to, label, icon: Icon, countKey }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end
+                className={({ isActive }) =>
+                  `group flex items-center justify-between rounded-full py-2.5 pl-2.5 pr-3 text-sm font-semibold transition ${
+                    isActive
+                      ? "bg-white text-ink"
+                      : "text-white/70 hover:bg-white/[0.07] hover:text-white"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className="flex items-center gap-3">
+                      <span
+                        className={`grid h-8 w-8 place-items-center rounded-full transition ${
+                          isActive
+                            ? "bg-brand text-white"
+                            : "bg-white/[0.06] group-hover:bg-white/10"
+                        }`}
+                      >
+                        <Icon size={16} strokeWidth={2.2} />
+                      </span>
+                      {label}
+                    </span>
+                    {countKey && (
+                      <span className="flex items-center gap-1.5">
+                        {lowStockCount > 0 && (
+                          <span
+                            title={`${lowStockCount} items need restock`}
+                            className="h-2 w-2 rounded-full bg-butter"
+                          />
+                        )}
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                            isActive ? "bg-canvas text-ink" : "bg-white/10 text-white/80"
+                          }`}
+                        >
+                          {products?.length || 0}
+                        </span>
+                      </span>
+                    )}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Promo-style storefront card */}
+          <div className="px-3">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative block overflow-hidden rounded-[22px] bg-brand p-4"
+            >
+              <span className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/15" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/75">
+                Live store
+              </p>
+              <p className="mt-1 font-display text-lg font-extrabold leading-tight">
+                See what shoppers see
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-ink">
+                Open storefront
+                <ArrowUpRight
+                  size={14}
+                  className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </span>
+            </a>
+          </div>
+
+          {/* User */}
+          <div className="m-3 flex items-center gap-3 rounded-full bg-white/[0.06] p-1.5 pr-2">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-butter font-display text-sm font-extrabold text-ink">
+              {currentUser?.name?.[0]?.toUpperCase() || "A"}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold">{currentUser?.name || "Store admin"}</p>
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white/50">
+                <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
+                Full access
               </p>
             </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Sign out"
+              title="Sign out"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/60 transition hover:bg-brand hover:text-white"
+            >
+              <LogOut size={16} />
+            </button>
           </div>
-          <button
-            className="md:hidden flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
-            onClick={() => setIsSidebarOpen(false)}
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {/* Admin User Mini Card */}
-        <div className="px-5 py-4 mx-4 mt-4 rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200/80 flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-[var(--color-primary)] text-white flex items-center justify-center font-bold text-sm shadow-sm">
-            {currentUser?.name?.[0]?.toUpperCase() || "A"}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-gray-900 truncate">
-              {currentUser?.name || "System Admin"}
-            </p>
-            <div className="flex items-center gap-1 text-[10px] text-green-600 font-semibold">
-              <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
-              Super Admin Access
-            </div>
-          </div>
-        </div>
-
-        {/* Sidebar Links */}
-        <div className="flex-1 overflow-y-auto py-5 px-4 space-y-1.5 bg-white">
-          <p className="px-4 text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest">
-            Main Menu
-          </p>
-
-          <NavLink
-            to="/admin/dashboard"
-            onClick={() => setIsSidebarOpen(false)}
-            className={getLinkClass}
-            end
-          >
-            <div className="flex items-center gap-3">
-              <LayoutDashboard size={19} strokeWidth={2.2} />
-              <span>Dashboard</span>
-            </div>
-          </NavLink>
-
-          <NavLink
-            to="/admin/products"
-            onClick={() => setIsSidebarOpen(false)}
-            className={getLinkClass}
-            end
-          >
-            <div className="flex items-center gap-3">
-              <Package size={19} strokeWidth={2.2} />
-              <span>Products</span>
-            </div>
-            <div className="flex items-center gap-1">
-              {lowStockCount > 0 && (
-                <span
-                  title={`${lowStockCount} items need restock`}
-                  className="flex h-5 px-1.5 items-center justify-center rounded-full bg-amber-500 text-white text-[10px] font-bold"
-                >
-                  !
-                </span>
-              )}
-              <span className="flex h-5 px-2 items-center justify-center rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold group-[.active]:bg-white/20 group-[.active]:text-white">
-                {products?.length || 0}
-              </span>
-            </div>
-          </NavLink>
-
-          <NavLink
-            to="/admin/products/new"
-            onClick={() => setIsSidebarOpen(false)}
-            className={getLinkClass}
-            end
-          >
-            <div className="flex items-center gap-3">
-              <PlusCircle size={19} strokeWidth={2.2} />
-              <span>Add New Drop</span>
-            </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">
-              New
-            </span>
-          </NavLink>
-
-          <NavLink
-            to="/admin/collections"
-            onClick={() => setIsSidebarOpen(false)}
-            className={getLinkClass}
-            end
-          >
-            <div className="flex items-center gap-3">
-              <Layers size={19} strokeWidth={2.2} />
-              <span>Collections</span>
-            </div>
-          </NavLink>
-
-          <NavLink
-            to="/admin/hero-showcase"
-            onClick={() => setIsSidebarOpen(false)}
-            className={getLinkClass}
-            end
-          >
-            <div className="flex items-center gap-3">
-              <Flame size={19} strokeWidth={2.2} className="text-amber-500" />
-              <span>Hero & Lookbook</span>
-            </div>
-            <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-50 text-amber-600 border border-amber-200">
-              Studio
-            </span>
-          </NavLink>
-        </div>
-
-        {/* Sidebar Footer */}
-        <div className="p-4 border-t border-gray-100 bg-white space-y-2">
-          <NavLink
-            to="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-100 transition-colors uppercase tracking-wider"
-          >
-            <ExternalLink size={14} />
-            Open Storefront
-          </NavLink>
-
-          <button
-            onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-600 transition-colors hover:bg-red-100 uppercase tracking-wider"
-          >
-            <LogOut size={15} strokeWidth={2.2} />
-            Sign Out
-          </button>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden bg-[#F8FAFC] relative min-w-0">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 z-0 opacity-[0.025] pointer-events-none">
-          <div className="h-full w-full bg-[radial-gradient(circle_at_2px_2px,black_1px,transparent_0)] bg-[length:32px_32px]" />
-        </div>
-
-        {/* Topbar */}
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-gray-200 bg-white/95 backdrop-blur-md px-3.5 sm:px-6 md:px-10 relative z-50 shadow-xs">
-          <div className="flex items-center gap-3 sm:gap-4">
-            {/* Hamburger Menu for Mobile */}
+      {/* Main */}
+      <main className="relative flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="relative z-30 flex shrink-0 items-center justify-between gap-3 px-4 pb-2 pt-4 sm:px-6 md:px-8 md:pt-6">
+          <div className="flex min-w-0 items-center gap-3">
             <button
-              className="md:hidden flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors"
+              type="button"
+              aria-label="Open menu"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-white md:hidden"
               onClick={() => setIsSidebarOpen(true)}
             >
-              <Menu size={20} strokeWidth={2} />
+              <Menu size={18} />
             </button>
-            <div>
-              <h1
-                className="text-base sm:text-lg font-black tracking-tight text-gray-900"
-                style={{ fontFamily: "var(--font-heading)" }}
-              >
-                {getPageTitle()}
-              </h1>
-              <p className="text-[11px] text-gray-400 hidden sm:block">
-                Store inventory, analytics & catalog manager
+            <div className="min-w-0">
+              <p className="hidden text-xs font-bold uppercase tracking-[0.16em] text-muted sm:block">
+                {meta.eyebrow} · Hey {firstName}
               </p>
+              <h1 className="truncate font-display text-2xl font-extrabold tracking-[-0.04em] sm:text-4xl">
+                {meta.title} <span className="text-outline-primary">{meta.accent}</span>
+              </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Live Indicator */}
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
-              <span>Catalog Active</span>
-            </div>
-
+          <div className="flex shrink-0 items-center gap-2">
             {lowStockCount > 0 && (
               <NavLink
                 to="/admin/products"
-                className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition-colors"
+                className="hidden items-center gap-1.5 rounded-full bg-butter px-3.5 py-2 text-xs font-bold text-ink transition hover:brightness-95 lg:inline-flex"
               >
-                <AlertTriangle size={14} className="text-amber-600" />
-                <span>{lowStockCount} Low Stock</span>
+                <AlertTriangle size={14} />
+                {lowStockCount} low stock
               </NavLink>
             )}
 
-            {/* Notification Bell Dropdown */}
+            {/* Notifications */}
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setIsNotifOpen((prev) => !prev)}
-                className={`relative flex h-9 w-9 items-center justify-center rounded-xl border transition-all cursor-pointer ${
-                  isNotifOpen
-                    ? "bg-neutral-900 text-white border-neutral-900 shadow-sm"
-                    : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:border-gray-300"
-                }`}
-                title="Notifications"
+                onClick={() => setIsNotifOpen((v) => !v)}
                 aria-label="View notifications"
+                className={`relative grid h-11 w-11 place-items-center rounded-full border transition ${
+                  isNotifOpen
+                    ? "border-ink bg-ink text-white"
+                    : "border-line bg-white hover:border-ink/30"
+                }`}
               >
-                <Bell size={16} />
+                <Bell size={17} />
                 {notifications.length > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center badge-count rounded-full bg-[var(--color-primary)] px-1 text-[9px] font-black text-white ring-2 ring-white shadow-xs">
+                  <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-white ring-2 ring-canvas">
                     {notifications.length > 9 ? "9+" : notifications.length}
                   </span>
                 )}
@@ -300,71 +277,57 @@ const AdminLayout = () => {
 
               {isNotifOpen && (
                 <>
-                  <div
-                    className="fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px]"
-                    onClick={() => setIsNotifOpen(false)}
-                  />
-                  <div className="fixed inset-x-3 top-16 z-50 max-h-[80vh] flex flex-col sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 rounded-2xl bg-white border border-gray-200 shadow-2xl p-4 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <div className="flex items-center justify-between pb-3 border-b border-gray-100 shrink-0">
-                      <div className="flex items-center gap-2">
-                        <span className="p-1 rounded-lg bg-blue-50 text-[var(--color-primary)]">
-                          <Bell size={14} />
-                        </span>
-                        <h4 className="text-xs font-black uppercase tracking-wider text-gray-900">
-                          Activity & Alerts
-                        </h4>
-                      </div>
-                      <div className="flex items-center gap-2">
+                  <div className="fixed inset-0 z-40" onClick={() => setIsNotifOpen(false)} />
+                  <div className="fixed inset-x-3 top-20 z-50 flex max-h-[75vh] flex-col rounded-[24px] border border-line bg-white p-2 shadow-[0_24px_60px_-20px_rgba(20,20,20,0.35)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
+                    <div className="flex items-center justify-between px-3 py-2">
+                      <p className="font-display text-lg font-extrabold tracking-tight">Activity</p>
+                      <div className="flex items-center gap-1">
                         {notifications.length > 0 && (
                           <button
                             type="button"
                             onClick={clearNotifications}
-                            className="text-[11px] font-bold text-gray-400 hover:text-red-500 transition-colors cursor-pointer flex items-center gap-1 px-1.5 py-1 rounded"
+                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-muted hover:bg-canvas hover:text-brand"
                           >
-                            <Trash2 size={12} />
-                            <span>Clear</span>
+                            <Trash2 size={12} /> Clear
                           </button>
                         )}
                         <button
                           type="button"
-                          onClick={() => setIsNotifOpen(false)}
-                          className="sm:hidden p-1 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
                           aria-label="Close notifications"
+                          onClick={() => setIsNotifOpen(false)}
+                          className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-canvas"
                         >
-                          <X size={16} />
+                          <X size={15} />
                         </button>
                       </div>
                     </div>
-
-                    <div className="max-h-[60vh] sm:max-h-72 overflow-y-auto space-y-2 pt-3 divide-y divide-gray-50 flex-1">
+                    <div className="flex-1 space-y-1 overflow-y-auto">
                       {notifications.length === 0 ? (
-                        <div className="text-center py-6 text-gray-400 space-y-1">
-                          <CheckCircle2 size={24} className="mx-auto text-gray-300 mb-1" />
-                          <p className="text-xs font-bold text-gray-600">All caught up!</p>
-                          <p className="text-[11px]">Product updates and alerts will appear here.</p>
+                        <div className="px-4 py-8 text-center">
+                          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-mint">
+                            <CheckCircle2 size={20} />
+                          </span>
+                          <p className="mt-3 text-sm font-bold">All caught up</p>
+                          <p className="text-xs text-muted">
+                            Product updates and alerts land here.
+                          </p>
                         </div>
                       ) : (
                         notifications.map((n) => (
-                          <div key={n.id} className="pt-2 first:pt-0">
-                            <div className="flex items-start justify-between gap-2">
+                          <div key={n.id} className="rounded-2xl px-3 py-2.5 hover:bg-canvas">
+                            <div className="flex items-center justify-between gap-2">
                               <span
-                                className={`text-[10px] font-black uppercase px-1.5 py-0.5 rounded ${
-                                  n.type === "success"
-                                    ? "bg-emerald-50 text-emerald-700"
-                                    : n.type === "error"
-                                    ? "bg-red-50 text-red-700"
-                                    : "bg-blue-50 text-blue-700"
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                  notifTone[n.type] || "bg-cloud text-ink"
                                 }`}
                               >
                                 {n.title || n.type}
                               </span>
-                              <span className="text-[10px] text-gray-400 font-medium shrink-0">
+                              <span className="shrink-0 text-[11px] font-medium text-muted">
                                 {n.timestamp}
                               </span>
                             </div>
-                            <p className="mt-1 text-xs text-gray-800 font-semibold leading-snug">
-                              {n.message}
-                            </p>
+                            <p className="mt-1.5 text-sm font-semibold leading-snug">{n.message}</p>
                           </div>
                         ))
                       )}
@@ -375,18 +338,18 @@ const AdminLayout = () => {
             </div>
 
             <NavLink
-              to="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gray-900 px-3 sm:px-4 py-2 text-xs font-bold text-white transition-all hover:bg-gray-800 shadow-sm shrink-0"
+              to="/admin/products/new"
+              className="hidden items-center gap-2 rounded-full bg-ink py-1.5 pl-4 pr-1.5 text-sm font-bold text-white transition hover:bg-brand sm:inline-flex"
             >
-              <ShieldCheck size={14} />
-              <span className="hidden sm:inline">Storefront</span>
-              <span className="sm:hidden">Store</span>
+              New drop
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-ink">
+                <Plus size={16} />
+              </span>
             </NavLink>
           </div>
         </header>
 
-        {/* Scrollable Page Content */}
-        <div className="flex-1 overflow-auto p-4 sm:p-6 md:p-8 lg:p-10 relative z-0">
+        <div className="relative z-0 flex-1 overflow-auto px-4 pb-10 pt-4 sm:px-6 md:px-8">
           <div className="mx-auto max-w-7xl">
             <Outlet />
           </div>

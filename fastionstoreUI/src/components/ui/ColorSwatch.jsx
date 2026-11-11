@@ -62,7 +62,7 @@ export const ColorSwatch = ({
       {isActive && (
         <span
           className={`h-1.5 w-1.5 rounded-full ${
-            isLight ? "bg-neutral-950" : "bg-white"
+            isLight ? "bg-ink" : "bg-white"
           }`}
         />
       )}

@@ -15,10 +15,10 @@ export const Card = ({
   ...props
 }) => {
   const variantStyles = {
-    default: "bg-white border border-neutral-200/80 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.03)]",
-    subtle: "bg-[#F5F6F1] border border-neutral-200/60 shadow-none",
+    default: "bg-white border border-line shadow-[0_4px_20px_-2px_rgba(0,0,0,0.03)]",
+    subtle: "bg-canvas border border-line shadow-none",
     dark: "bg-[#0E0F12] text-white border border-neutral-800 shadow-[0_8px_30px_rgba(0,0,0,0.12)]",
-    ghost: "bg-transparent border border-neutral-200/80",
+    ghost: "bg-transparent border border-line",
   };
 
   const hoverClass = hoverEffect
@@ -27,7 +27,7 @@ export const Card = ({
 
   return (
     <div
-      className={`rounded-none ${variantStyles[variant] || variantStyles.default} ${hoverClass} ${padding} ${className}`}
+      className={`rounded-2xl ${variantStyles[variant] || variantStyles.default} ${hoverClass} ${padding} ${className}`}
       {...props}
     >
       {children}

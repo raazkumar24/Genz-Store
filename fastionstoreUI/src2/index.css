@@ -1,0 +1,289 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import "tailwindcss";
+@source "./src";
+
+:root {
+  /* Architectural Canvas & Monochrome */
+  --color-bg: #F4F4F0; 
+  --color-bg-secondary: #FFFFFF;
+  --color-surface: #EFEFEA;
+  --color-surface-hover: #E5E5DE;
+  --color-dark: #0D0D11;
+  --color-dark-surface: #14151B;
+
+  /* Signature Streetwear Accents */
+  --color-primary: #e34234;       /* Cinnabar Flame / High-End Vermilion */
+  --color-primary-hover: #c93326;
+  --color-primary-light: #fdf1ef;
+
+  --color-volt: #d4ff3f;          /* Electric Acid Lime / Volt Neon */
+  --color-volt-hover: #bde829;
+  --color-volt-light: #f7fee2;
+
+  --color-lilac: #cbb3eb;         /* Digital Lavender / Aesthetic Lilac */
+  --color-lilac-hover: #b598dc;
+  --color-lilac-light: #f6f1fc;
+
+  /* Text */
+  --color-text: #0D0D11; /* Pitch Soft Black */
+  --color-text-muted: #6B6B76; /* Sophisticated Neutral Slate */
+  --color-text-subtle: #9898A4;
+
+  /* Accent Secondary */
+  --color-accent: #0044FF; /* Hyper Blue */
+  --color-accent-hover: #0033CC;
+
+  /* Utility */
+  --color-border: #E8E8E2;
+  --color-border-subtle: #F0F0EA;
+  --color-success: #10B981;
+  --color-error: #e34234;
+  --color-white: #FFFFFF;
+
+  /* Typography Architecture: Curated Avant-Garde Streetwear */
+  --font-heading: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Syne', 'Bebas Neue', sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Space Grotesk', monospace;
+  --font-condensed: 'Bebas Neue', 'Anton', sans-serif;
+  --font-serif-italic: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  selection-background-color: var(--color-primary);
+  selection-color: #ffffff;
+}
+
+/* Universal borderless reset: strictly eliminate border-radius for clean streetwear architecture */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+/* Allow circular styling for color swatches, count badges, and indicator dots / pings / spinners */
+.swatch-dot,
+.color-dot,
+[data-swatch="true"],
+.badge-count,
+.cart-count,
+.wishlist-count,
+.count-badge,
+.status-dot,
+.live-dot,
+.indicator-dot,
+.badge-dot,
+.dot,
+[class*="animate-ping"],
+[class*="animate-pulse"][class*="rounded"],
+span[class*="h-1.5"][class*="w-1.5"],
+span[class*="h-2"][class*="w-2"],
+span[class*="h-2.5"][class*="w-2.5"],
+span[class*="h-3"][class*="w-3"],
+div[class*="h-2"][class*="w-2"],
+div[class*="h-1.5"][class*="w-1.5"],
+.animate-spin {
+  border-radius: 9999px !important;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.hide-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4D4CE;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A8A89E;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 25s linear infinite;
+  display: flex;
+  width: max-content;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(0.98); }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 3s ease-in-out infinite;
+}
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float {
+  animation: float-gentle 4s ease-in-out infinite;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.glass-panel-dark {
+  background: rgba(13, 13, 17, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Accent Typography Utilities (Solid high-fashion streetwear typography - zero vector artifacts) */
+.text-outline-primary,
+.text-outline-red {
+  display: inline-block;
+  color: #e34234 !important;
+  -webkit-text-fill-color: #e34234 !important;
+  -webkit-text-stroke: 0 !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.1;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.text-outline-volt {
+  display: inline-block;
+  color: #d4ff3f !important;
+  -webkit-text-fill-color: #d4ff3f !important;
+  -webkit-text-stroke: 0 !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.1;
+}
+
+.text-outline-lilac {
+  display: inline-block;
+  color: #cbb3eb !important;
+  -webkit-text-fill-color: #cbb3eb !important;
+  -webkit-text-stroke: 0 !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.1;
+}
+
+.text-outline-dark,
+.text-outline-black {
+  display: inline-block;
+  color: #0D0D11 !important;
+  -webkit-text-fill-color: #0D0D11 !important;
+  -webkit-text-stroke: 0 !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.1;
+}
+
+.text-outline-white {
+  display: inline-block;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  -webkit-text-stroke: 0 !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.1;
+}
+
+/* Curated Streetwear Color Accent Classes */
+.text-volt { color: #d4ff3f !important; }
+.bg-volt { background-color: #d4ff3f !important; }
+.border-volt { border-color: #d4ff3f !important; }
+
+.text-lilac { color: #cbb3eb !important; }
+.bg-lilac { background-color: #cbb3eb !important; }
+.border-lilac { border-color: #cbb3eb !important; }
+
+.text-cinnabar { color: #e34234 !important; }
+.bg-cinnabar { background-color: #e34234 !important; }
+.border-cinnabar { border-color: #e34234 !important; }
+
+/* Bento Grid & Technical Streetwear UI Tokens (Crafted for tactile editorial feel) */
+.bento-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(228, 229, 224, 0.9);
+  border-radius: 28px;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bento-card:hover {
+  box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.06), 0 6px 16px -2px rgba(0, 0, 0, 0.03);
+}
+
+.bento-card-subtle {
+  background: #F4F5F0;
+  border: 1px solid rgba(224, 226, 218, 0.85);
+  border-radius: 28px;
+}
+
+/* Diagonal action icon badge (similar to Dribbble exploration) */
+.bento-arrow-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background-color: #0E0F12;
+  color: #FFFFFF;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.bento-arrow-badge:hover {
+  transform: scale(1.08) rotate(5deg);
+  background-color: var(--color-primary);
+}
+

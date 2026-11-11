@@ -46,6 +46,11 @@ export const WishlistProvider = ({ children }) => {
     addToast("Item removed from Wishlist", "info");
   };
 
+  const clearWishlist = () => {
+    setWishlist([]);
+    addToast("Wishlist cleared", "info");
+  };
+
   return (
     <WishlistContext.Provider
       value={{
@@ -53,6 +58,7 @@ export const WishlistProvider = ({ children }) => {
         toggleWishlist,
         isInWishlist,
         removeFromWishlist,
+        clearWishlist,
         wishlistCount: wishlist.length,
       }}
     >

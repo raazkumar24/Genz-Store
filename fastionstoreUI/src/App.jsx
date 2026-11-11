@@ -21,7 +21,6 @@ import { ProductProvider } from "./context/ProductProvider";
 import { CartProvider } from "./context/CartProvider";
 import { WishlistProvider } from "./context/WishlistProvider";
 import { ToastProvider } from "./context/ToastProvider";
-import "./App.css";
 
 import NewArrivals from "./pages/NewArrivals";
 import Sale from "./pages/Sale";
@@ -52,34 +51,121 @@ function AnimatedRouteWrapper({ children }) {
 
 function AppContent() {
   const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith('/admin');
+  const isAdminRoute = location.pathname.startsWith("/admin");
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F4F0] selection:bg-[var(--color-primary)] selection:text-white">
+    <div className="flex min-h-screen flex-col bg-canvas">
       <ScrollToTop />
-      {!isAdminRoute && (
-        <div className="sticky top-0 z-50 shrink-0">
-          <Navbar />
-        </div>
-      )}
-      <main className={`flex-grow ${isAdminRoute ? 'h-screen overflow-hidden' : 'min-h-[90vh]'}`}>
+      {!isAdminRoute && <Navbar />}
+      <main className={`flex-grow ${isAdminRoute ? "h-screen overflow-hidden" : "min-h-[90vh]"}`}>
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<AnimatedRouteWrapper><Home /></AnimatedRouteWrapper>} />
-            <Route path="/new-arrivals" element={<AnimatedRouteWrapper><NewArrivals /></AnimatedRouteWrapper>} />
-            <Route path="/sale" element={<AnimatedRouteWrapper><Sale /></AnimatedRouteWrapper>} />
-            <Route path="/summer-blowout" element={<AnimatedRouteWrapper><Sale /></AnimatedRouteWrapper>} />
-            <Route path="/about" element={<AnimatedRouteWrapper><About /></AnimatedRouteWrapper>} />
-            <Route path="/contact" element={<AnimatedRouteWrapper><Contact /></AnimatedRouteWrapper>} />
-            <Route path="/products/:productId" element={<AnimatedRouteWrapper><ProductDetails /></AnimatedRouteWrapper>} />
-            <Route path="/collections/:collectionName" element={<AnimatedRouteWrapper><Collection /></AnimatedRouteWrapper>} />
-            <Route path="/login" element={<AnimatedRouteWrapper><Login /></AnimatedRouteWrapper>} />
-            <Route path="/register" element={<AnimatedRouteWrapper><Register /></AnimatedRouteWrapper>} />
-            <Route path="/profile" element={<AnimatedRouteWrapper><User /></AnimatedRouteWrapper>} />
-            <Route path="/cart" element={<AnimatedRouteWrapper><Cart /></AnimatedRouteWrapper>} />
-            <Route path="/wishlist" element={<AnimatedRouteWrapper><Wishlist /></AnimatedRouteWrapper>} />
+            <Route
+              path="/"
+              element={
+                <AnimatedRouteWrapper>
+                  <Home />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/new-arrivals"
+              element={
+                <AnimatedRouteWrapper>
+                  <NewArrivals />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/sale"
+              element={
+                <AnimatedRouteWrapper>
+                  <Sale />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/summer-blowout"
+              element={
+                <AnimatedRouteWrapper>
+                  <Sale />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/about"
+              element={
+                <AnimatedRouteWrapper>
+                  <About />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/contact"
+              element={
+                <AnimatedRouteWrapper>
+                  <Contact />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/products/:productId"
+              element={
+                <AnimatedRouteWrapper>
+                  <ProductDetails />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/collections/:collectionName"
+              element={
+                <AnimatedRouteWrapper>
+                  <Collection />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/login"
+              element={
+                <AnimatedRouteWrapper>
+                  <Login />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <AnimatedRouteWrapper>
+                  <Register />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <AnimatedRouteWrapper>
+                  <User />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/cart"
+              element={
+                <AnimatedRouteWrapper>
+                  <Cart />
+                </AnimatedRouteWrapper>
+              }
+            />
+            <Route
+              path="/wishlist"
+              element={
+                <AnimatedRouteWrapper>
+                  <Wishlist />
+                </AnimatedRouteWrapper>
+              }
+            />
 
-            {/* 🛡️ ADMIN ROUTES */}
+            {/* Admin routes */}
             <Route
               path="/admin/*"
               element={
@@ -97,7 +183,14 @@ function AppContent() {
               <Route path="*" element={<Dashboard />} />
             </Route>
 
-            <Route path="*" element={<AnimatedRouteWrapper><NotFound /></AnimatedRouteWrapper>} />
+            <Route
+              path="*"
+              element={
+                <AnimatedRouteWrapper>
+                  <NotFound />
+                </AnimatedRouteWrapper>
+              }
+            />
           </Routes>
         </AnimatePresence>
       </main>
