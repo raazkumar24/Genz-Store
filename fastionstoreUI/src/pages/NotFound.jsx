@@ -5,7 +5,7 @@ const NotFound = () => (
   <div className="relative overflow-hidden">
     <p
       aria-hidden
-      className="text-stroke pointer-events-none absolute inset-x-0 top-4 select-none text-center font-outfit text-[38vw] font-extralight leading-none opacity-25 md:text-[22vw]"
+      className="text-stroke pointer-events-none absolute inset-x-0 top-4 select-none text-center font-outfit text-[38vw] font-light leading-none opacity-25 md:text-[22vw]"
     >
       404
     </p>

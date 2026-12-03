@@ -79,7 +79,7 @@ export default function DayOff({ catalog }) {
               <Reveal delay={120} className="[direction:ltr] md:col-span-6 md:self-start">
                 <p
                   aria-hidden
-                  className={`text-stroke text-[26vw] font-extralight leading-[0.8] tracking-[-0.04em] tabular-nums md:text-[13vw] ${
+                  className={`text-stroke text-[26vw] font-light leading-[0.8] tracking-[-0.04em] tabular-nums md:text-[13vw] ${
                     flip ? "md:text-left" : "md:text-right"
                   }`}
                 >

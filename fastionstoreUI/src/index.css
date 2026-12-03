@@ -196,9 +196,14 @@
 }
 
 /* Hollow display numerals */
+/*
+ * Hollow display numerals. -webkit-text-stroke traces every contour of the
+ * variable font, so overlapping strokes show as cut lines inside glyphs.
+ * Instead the text is filled and the SVG filter in App.jsx keeps only its edge.
+ */
 @utility text-stroke {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-ink);
+  color: var(--color-ink);
+  filter: url(#genz-outline);
 }
 
 /* Page headers: children rise in one after another */

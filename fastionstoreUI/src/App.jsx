@@ -49,6 +49,13 @@ function AppContent() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
+      {/* Outline filter for .text-stroke numerals (clean edges, no overlapping contours) */}
+      <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
+        <filter id="genz-outline" colorInterpolationFilters="sRGB">
+          <feMorphology in="SourceAlpha" operator="erode" radius="1.4" result="inner" />
+          <feComposite in="SourceGraphic" in2="inner" operator="out" />
+        </filter>
+      </svg>
       {!isAdminRoute && <Navbar />}
       <main className={`flex-grow ${isAdminRoute ? "h-screen overflow-hidden" : "min-h-[90vh]"}`}>
         {/* Scroll to top once the old page has faded out, so it never jumps mid-transition */}
