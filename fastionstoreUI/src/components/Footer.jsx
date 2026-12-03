@@ -35,7 +35,11 @@ const COLUMNS = [
 
 const PERKS = [
   { icon: Truck, title: "Free shipping", text: "On every order over ₹999" },
-  { icon: RotateCcw, title: "14-day exchange", text: "Doorstep pickup, no drama" },
+  {
+    icon: RotateCcw,
+    title: "14-day exchange",
+    text: "Doorstep pickup, no drama",
+  },
   { icon: ShieldCheck, title: "Secure checkout", text: "UPI, cards & COD" },
 ];
 
@@ -60,7 +64,8 @@ const Footer = () => (
         <div>
           <Wordmark className="text-2xl" />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
-            Heavyweight clothes for days off. Made in small runs, every Friday. Designed in India, worn everywhere.
+            Heavyweight clothes for days off. Made in small runs, every Friday.
+            Designed in India, worn everywhere.
           </p>
           <Link
             to="/register"
@@ -76,7 +81,10 @@ const Footer = () => (
               <ul className="mt-3 space-y-2">
                 {col.links.map((l) => (
                   <li key={l.to}>
-                    <Link to={l.to} className="text-sm text-muted transition-colors hover:text-ink">
+                    <Link
+                      to={l.to}
+                      className="text-sm text-muted transition-colors hover:text-ink"
+                    >
                       {l.label}
                     </Link>
                   </li>
@@ -91,7 +99,7 @@ const Footer = () => (
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -bottom-[0.16em] select-none whitespace-nowrap text-center text-[20vw] font-black leading-none tracking-[-0.05em] text-ink/[0.05]"
       >
-        GENZ STORE
+        GENZ
       </p>
       <div className="relative mx-auto flex max-w-7xl flex-col gap-1 px-5 pb-5 text-[11px] text-muted sm:flex-row sm:justify-between sm:px-6 lg:px-8">
         <p>© {new Date().getFullYear()} GenZ Store. All rights reserved.</p>
