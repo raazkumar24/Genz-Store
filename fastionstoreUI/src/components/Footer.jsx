@@ -40,7 +40,7 @@ const PERKS = [
 ];
 
 const Footer = () => (
-  <footer className="px-3 pb-24 pt-16 sm:px-4 md:pb-4">
+  <footer className="px-3 pb-6 pt-16 sm:px-4 md:pb-4">
     <div className="mx-auto mb-4 grid max-w-7xl gap-3 sm:grid-cols-3">
       {PERKS.map(({ icon: Icon, title, text }) => (
         <div

@@ -1,50 +1,50 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  ArrowUpRight,
-  ChevronDown,
-  Heart,
-  Home,
-  LayoutGrid,
-  LogOut,
-  Menu,
-  Search,
-  Shield,
-  ShoppingBag,
-  User,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Heart, LogOut, Search, Shield, User, X } from "lucide-react";
 import { clearAuth, getStoredUser, isAdminUser, isLoggedIn as hasAuthToken } from "../utils/auth";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import SearchModal from "./SearchModal";
-import Logo from "./Logo";
 import { COLLECTION_LINKS } from "../utils/navigation";
 
 const NAV_LINKS = [
+  { label: "Home", to: "/", end: true },
+  { label: "Shop", mega: true },
   { label: "New In", to: "/new-arrivals" },
   { label: "Sale", to: "/sale", hot: true },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
 ];
 
-const CountBadge = ({ count }) =>
-  count > 0 ? (
-    <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white ring-2 ring-canvas">
-      {count > 99 ? "99+" : count}
-    </span>
-  ) : null;
-
-const IconLink = ({ to, label, count, children }) => (
+/** Compact "GENZ." wordmark in the Field Day style. */
+export const Wordmark = ({ className = "" }) => (
   <Link
-    to={to}
-    aria-label={label}
-    className="relative grid h-10 w-10 place-items-center rounded-full transition hover:bg-ink/5"
+    to="/"
+    aria-label="GenZ Store home"
+    className={`inline-flex items-baseline font-outfit text-[19px] font-extrabold tracking-[-0.04em] text-ink ${className}`}
+  >
+    GENZ<span className="text-brand">.</span>
+  </Link>
+);
+
+const IconButton = ({ as: Tag = "button", label, count, className = "", children, ...rest }) => (
+  <Tag
+    aria-label={count ? `${label}, ${count} items` : label}
+    className={`relative grid size-10 place-items-center rounded-full text-ink transition hover:bg-ink/5 ${className}`}
+    {...(Tag === "button" ? { type: "button" } : {})}
+    {...rest}
   >
     {children}
-    <CountBadge count={count} />
-  </Link>
+    {count > 0 && (
+      <span
+        key={count}
+        className="absolute right-1.5 top-1.5 grid h-[15px] min-w-[15px] animate-rise place-items-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white"
+      >
+        {count > 99 ? "99+" : count}
+      </span>
+    )}
+  </Tag>
 );
 
 const Navbar = () => {
@@ -132,123 +132,79 @@ const Navbar = () => {
   };
 
   const firstName = auth.user?.name?.split(" ")[0];
-  const hideTabBar = /^\/(products|cart)/.test(location.pathname);
-  const linkClass = ({ isActive }) =>
-    `relative rounded-full px-4 py-2 text-sm font-semibold transition ${
-      isActive ? "bg-ink text-white" : "text-ink hover:bg-ink/5"
+  const shopActive = location.pathname.startsWith("/collections");
+  const linkClass = (active) =>
+    `relative py-2 text-[13px] transition-colors ${
+      active ? "font-semibold text-ink" : "text-ink/55 hover:text-ink"
     }`;
 
   return (
     <>
-      <div className="bg-ink text-white">
-        <div className="mx-auto flex h-9 max-w-7xl items-center justify-center gap-2 px-4 text-center text-[12px] font-semibold sm:text-[13px]">
-          <span className="hidden sm:inline">Free shipping on orders over ₹999</span>
-          <span className="hidden text-white/30 sm:inline">•</span>
-          <span>
-            Use <span className="rounded-full bg-brand px-2 py-0.5 font-bold">GENZ10</span> for 10%
-            off your first drop
-          </span>
-        </div>
-      </div>
-
       <header
-        className={`sticky top-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "border-b border-line bg-canvas/85 backdrop-blur-xl"
-            : "border-b border-transparent bg-canvas"
+        className={`sticky top-0 z-50 font-outfit transition-colors duration-300 ${
+          scrolled || megaOpen ? "bg-canvas/85 backdrop-blur-xl" : "bg-canvas"
         }`}
       >
         <nav
-          className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-8"
+          className="relative mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 md:px-10"
           aria-label="Main"
         >
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open menu"
-            className="-ml-2 grid h-10 w-10 place-items-center rounded-full transition hover:bg-ink/5 lg:hidden"
-          >
-            <Menu size={22} />
-          </button>
+          <Wordmark />
 
-          <Logo className="lg:mr-6" />
+          <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 lg:flex">
+            {NAV_LINKS.map((l) =>
+              l.mega ? (
+                <li key={l.label} onMouseEnter={openMega} onMouseLeave={closeMega}>
+                  <button
+                    type="button"
+                    aria-expanded={megaOpen}
+                    onClick={() => setMegaOpen((v) => !v)}
+                    className={linkClass(megaOpen || shopActive)}
+                  >
+                    {l.label}
+                  </button>
+                </li>
+              ) : (
+                <li key={l.to}>
+                  <NavLink to={l.to} end={l.end} className={({ isActive }) => linkClass(isActive)}>
+                    {l.label}
+                    {l.hot && (
+                      <span className="absolute -right-2 top-1.5 size-1.5 rounded-full bg-brand" />
+                    )}
+                  </NavLink>
+                </li>
+              ),
+            )}
+          </ul>
 
-          <div className="hidden items-center gap-1 lg:flex">
-            <div className="relative" onMouseEnter={openMega} onMouseLeave={closeMega}>
-              <button
-                type="button"
-                aria-expanded={megaOpen}
-                onClick={() => setMegaOpen((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  megaOpen || location.pathname.startsWith("/collections")
-                    ? "bg-ink text-white"
-                    : "hover:bg-ink/5"
-                }`}
-              >
-                Shop{" "}
-                <ChevronDown size={15} className={`transition ${megaOpen ? "rotate-180" : ""}`} />
-              </button>
-            </div>
-            {NAV_LINKS.map((l) => (
-              <NavLink key={l.to} to={l.to} className={linkClass}>
-                {l.label}
-                {l.hot && (
-                  <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand" />
-                )}
-              </NavLink>
-            ))}
-          </div>
+          <div className="flex items-center">
+            <IconButton label="Search (⌘K)" onClick={() => setSearchOpen(true)}>
+              <Search size={18} strokeWidth={1.8} />
+            </IconButton>
 
-          <div className="ml-auto flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="mr-1 hidden h-10 w-56 items-center gap-2 whitespace-nowrap lg:w-72 rounded-full border border-line bg-white px-4 text-sm text-muted transition hover:border-ink/30 md:flex"
-            >
-              <Search size={16} />
-              <span className="flex-1 truncate text-left">Search tees, hoodies…</span>
-              <kbd className="rounded-md bg-canvas px-1.5 py-0.5 text-[11px] font-semibold">⌘K</kbd>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search"
-              className="grid h-10 w-10 place-items-center rounded-full transition hover:bg-ink/5 md:hidden"
-            >
-              <Search size={20} />
-            </button>
             <span className="hidden sm:block">
-              <IconLink to="/wishlist" label="Wishlist" count={wishlistCount}>
-                <Heart size={20} />
-              </IconLink>
+              <IconButton as={Link} to="/wishlist" label="Wishlist" count={wishlistCount}>
+                <Heart size={18} strokeWidth={1.8} />
+              </IconButton>
             </span>
-            <IconLink to="/cart" label="Bag" count={cartCount}>
-              <ShoppingBag size={20} />
-            </IconLink>
 
-            <div className="relative hidden sm:block" ref={accountRef}>
+            <div className="relative" ref={accountRef}>
               {auth.loggedIn ? (
                 <button
                   type="button"
                   onClick={() => setAccountOpen((v) => !v)}
                   aria-expanded={accountOpen}
-                  className="ml-1 inline-flex h-10 items-center gap-2 rounded-full bg-ink pl-1 pr-3 text-sm font-semibold text-white transition hover:bg-ink-soft"
+                  aria-label="Account"
+                  className="grid size-10 place-items-center rounded-full transition hover:bg-ink/5"
                 >
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-brand font-display text-sm font-bold uppercase">
+                  <span className="grid size-6 place-items-center rounded-full bg-ink text-[11px] font-semibold uppercase text-white">
                     {firstName?.[0] || "U"}
                   </span>
-                  <span className="hidden max-w-24 truncate lg:inline">
-                    {firstName || "Account"}
-                  </span>
-                  <ChevronDown size={14} />
                 </button>
               ) : (
-                <Link
-                  to="/login"
-                  className="ml-1 inline-flex h-10 items-center rounded-full bg-ink px-5 text-sm font-bold text-white transition hover:bg-brand"
-                >
-                  Sign in
-                </Link>
+                <IconButton as={Link} to="/login" label="Sign in">
+                  <User size={18} strokeWidth={1.8} />
+                </IconButton>
               )}
               <AnimatePresence>
                 {accountOpen && (
@@ -257,39 +213,28 @@ const Navbar = () => {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 6, scale: 0.98 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-12 w-60 rounded-2xl border border-line bg-white p-2 shadow-xl"
+                    className="absolute right-0 top-12 w-60 rounded-2xl bg-white p-2 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.35)] ring-1 ring-black/5"
                   >
                     <div className="px-3 py-2">
-                      <p className="truncate text-sm font-bold">
-                        {auth.user?.name || "Your account"}
-                      </p>
+                      <p className="truncate text-sm font-semibold">{auth.user?.name || "Your account"}</p>
                       <p className="truncate text-xs text-muted">{auth.user?.email}</p>
                     </div>
                     <div className="my-1 h-px bg-line" />
-                    <Link
-                      to="/profile"
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-canvas"
-                    >
-                      <User size={16} /> Profile
-                    </Link>
-                    <Link
-                      to="/wishlist"
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-canvas"
-                    >
-                      <Heart size={16} /> Wishlist
-                    </Link>
+                    <MenuLink to="/profile" icon={User}>
+                      Profile
+                    </MenuLink>
+                    <MenuLink to="/wishlist" icon={Heart}>
+                      Wishlist
+                    </MenuLink>
                     {auth.admin && (
-                      <Link
-                        to="/admin/dashboard"
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-canvas"
-                      >
-                        <Shield size={16} /> Admin dashboard
-                      </Link>
+                      <MenuLink to="/admin/dashboard" icon={Shield}>
+                        Admin dashboard
+                      </MenuLink>
                     )}
                     <button
                       type="button"
                       onClick={logout}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-brand hover:bg-brand/5"
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-brand hover:bg-brand/5"
                     >
                       <LogOut size={16} /> Log out
                     </button>
@@ -297,10 +242,21 @@ const Navbar = () => {
                 )}
               </AnimatePresence>
             </div>
+
+            <IconButton as={Link} to="/cart" label="Bag" count={cartCount}>
+              <BagIcon />
+            </IconButton>
+
+            <IconButton label="Open menu" onClick={() => setDrawerOpen(true)} className="lg:hidden">
+              <span className="flex w-[18px] flex-col gap-[5px]" aria-hidden>
+                <span className="h-[1.6px] rounded-full bg-ink" />
+                <span className="h-[1.6px] rounded-full bg-ink" />
+              </span>
+            </IconButton>
           </div>
         </nav>
 
-        {/* Desktop mega menu */}
+        {/* Desktop shop menu */}
         <AnimatePresence>
           {megaOpen && (
             <motion.div
@@ -310,12 +266,15 @@ const Navbar = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.18 }}
-              className="absolute inset-x-0 top-full hidden border-b border-line bg-canvas/95 backdrop-blur-xl lg:block"
+              className="absolute inset-x-0 top-full hidden bg-canvas/95 shadow-[0_30px_40px_-30px_rgba(0,0,0,0.25)] backdrop-blur-xl lg:block"
             >
-              <div className="mx-auto grid max-w-7xl grid-cols-5 gap-4 px-8 py-6">
-                {COLLECTION_LINKS.map((c) => (
+              <div className="mx-auto grid max-w-[1400px] grid-cols-5 gap-5 px-10 pb-8 pt-4">
+                {COLLECTION_LINKS.map((c, i) => (
                   <Link key={c.to} to={c.to} className="group">
-                    <div className={`relative aspect-[4/3] overflow-hidden rounded-2xl ${c.tone}`}>
+                    <div
+                      className={`relative aspect-[4/5] overflow-hidden rounded-[18px] ${c.tone} transition-transform duration-500 group-hover:-translate-y-1`}
+                      style={{ transform: `rotate(${[-1.5, 1, -1, 1.5, -1][i % 5]}deg)` }}
+                    >
                       <img
                         src={c.image}
                         alt=""
@@ -324,190 +283,154 @@ const Navbar = () => {
                     </div>
                     <div className="mt-3 flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-bold">{c.label}</p>
+                        <p className="text-sm font-semibold">{c.label}</p>
                         <p className="text-xs text-muted">{c.desc}</p>
                       </div>
                       <ArrowUpRight
-                        size={16}
-                        className="mt-0.5 shrink-0 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand"
+                        size={15}
+                        className="mt-0.5 shrink-0 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                       />
                     </div>
                   </Link>
                 ))}
               </div>
+              <p className="pb-5 text-center text-xs text-muted">
+                Free shipping over ₹999 · Use <span className="font-semibold text-ink">GENZ10</span> for 10% off
+                your first drop
+              </p>
             </motion.div>
           )}
         </AnimatePresence>
       </header>
 
-      {/* Mobile drawer */}
+      {/* Mobile menu */}
       <AnimatePresence>
         {drawerOpen && (
-          <div
-            className="fixed inset-0 z-[70] lg:hidden"
+          <motion.div
+            className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-canvas px-5 font-outfit lg:hidden"
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
           >
-            <motion.div
-              className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setDrawerOpen(false)}
-            />
-            <motion.aside
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col overflow-y-auto rounded-r-[28px] bg-canvas"
-            >
-              <div className="flex items-center justify-between px-5 pt-5">
-                <Logo />
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  aria-label="Close menu"
-                  className="grid h-10 w-10 place-items-center rounded-full bg-white"
+            <div className="flex h-16 shrink-0 items-center justify-between">
+              <Wordmark />
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close menu"
+                className="grid size-10 place-items-center rounded-full bg-ink text-white"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <ul className="mt-8 flex flex-col">
+              {[...NAV_LINKS.filter((l) => !l.mega), { label: "Wishlist", to: "/wishlist" }].map((l, i) => (
+                <motion.li
+                  key={l.to}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.04 * i, duration: 0.3 }}
                 >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <div className="px-5 pt-6">
-                <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-muted">
-                  Shop by vibe
-                </p>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {COLLECTION_LINKS.map((c) => (
-                    <Link key={c.to} to={c.to} className={`rounded-2xl ${c.tone} p-3.5`}>
-                      <p className="text-sm font-bold leading-tight">{c.label}</p>
-                      <p className="mt-0.5 text-[11px] text-ink/60">{c.desc}</p>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-col px-3 pt-6">
-                {[
-                  { label: "Home", to: "/" },
-                  ...NAV_LINKS,
-                  { label: "Wishlist", to: "/wishlist" },
-                ].map((l) => (
                   <NavLink
-                    key={l.to}
                     to={l.to}
-                    end={l.to === "/"}
+                    end={l.end}
                     className={({ isActive }) =>
-                      `flex items-center justify-between rounded-2xl px-3 py-3 font-display text-2xl font-bold transition ${
-                        isActive ? "text-brand" : "hover:bg-white"
+                      `flex items-center gap-3 py-1 font-outfit text-5xl font-bold uppercase leading-[1.05] tracking-[-0.03em] ${
+                        isActive ? "text-ink" : "text-ink/35"
                       }`
                     }
                   >
                     {l.label}
                     {l.hot && (
-                      <span className="rounded-full bg-brand px-2 py-0.5 font-sans text-[11px] text-white">
+                      <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold normal-case tracking-normal text-white">
                         Live
                       </span>
                     )}
                   </NavLink>
-                ))}
-              </div>
+                </motion.li>
+              ))}
+            </ul>
 
-              <div className="mt-auto space-y-2 p-5">
-                {auth.loggedIn ? (
-                  <>
-                    <Link
-                      to="/profile"
-                      className="flex items-center gap-3 rounded-2xl bg-white p-3"
-                    >
-                      <span className="grid h-10 w-10 place-items-center rounded-full bg-brand font-display font-bold uppercase text-white">
-                        {firstName?.[0] || "U"}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-bold">
-                          {auth.user?.name || "Your account"}
-                        </span>
-                        <span className="block truncate text-xs text-muted">View profile</span>
-                      </span>
-                    </Link>
-                    {auth.admin && (
-                      <Link
-                        to="/admin/dashboard"
-                        className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-bold"
-                      >
-                        <Shield size={16} /> Admin dashboard
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      onClick={logout}
-                      className="w-full rounded-full border border-line px-4 py-3 text-sm font-bold text-brand"
-                    >
-                      Log out
-                    </button>
-                  </>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link
-                      to="/login"
-                      className="rounded-full bg-ink py-3 text-center text-sm font-bold text-white"
-                    >
-                      Sign in
-                    </Link>
-                    <Link
-                      to="/register"
-                      className="rounded-full border border-ink py-3 text-center text-sm font-bold"
-                    >
-                      Join
-                    </Link>
+            <p className="mb-3 mt-10 text-[11px] uppercase tracking-[0.2em] text-muted">Shop by vibe</p>
+            <div className="hide-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5 pb-2">
+              {COLLECTION_LINKS.map((c) => (
+                <Link key={c.to} to={c.to} className="w-32 shrink-0">
+                  <div className={`aspect-[4/5] overflow-hidden rounded-[16px] ${c.tone}`}>
+                    <img src={c.image} alt="" className="h-full w-full object-cover" />
                   </div>
-                )}
-              </div>
-            </motion.aside>
-          </div>
+                  <p className="mt-2 text-sm font-medium leading-tight">{c.label}</p>
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-auto space-y-2 pb-6 pt-10">
+              {auth.loggedIn ? (
+                <>
+                  <Link to="/profile" className="flex items-center gap-3 rounded-2xl bg-white p-3">
+                    <span className="grid size-10 place-items-center rounded-full bg-ink font-semibold uppercase text-white">
+                      {firstName?.[0] || "U"}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold">{auth.user?.name || "Your account"}</span>
+                      <span className="block truncate text-xs text-muted">View profile</span>
+                    </span>
+                  </Link>
+                  {auth.admin && (
+                    <Link
+                      to="/admin/dashboard"
+                      className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold"
+                    >
+                      <Shield size={16} /> Admin dashboard
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className="w-full rounded-full bg-white px-4 py-3 text-sm font-semibold text-brand"
+                  >
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link to="/login" className="rounded-full bg-ink py-3 text-center text-sm font-semibold text-white">
+                    Sign in
+                  </Link>
+                  <Link to="/register" className="rounded-full bg-white py-3 text-center text-sm font-semibold">
+                    Join
+                  </Link>
+                </div>
+              )}
+              <p className="pt-2 text-center text-xs text-muted">
+                Free shipping over ₹999 · <span className="font-semibold text-ink">GENZ10</span> for 10% off
+              </p>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Mobile bottom tab bar */}
-      {!hideTabBar && (
-        <nav
-          aria-label="Quick"
-          className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-full bg-ink/95 px-2 py-1.5 text-white shadow-2xl backdrop-blur md:hidden"
-        >
-          {[
-            { to: "/", label: "Home", icon: Home, end: true },
-            { to: "/new-arrivals", label: "Shop", icon: LayoutGrid },
-            { to: "/wishlist", label: "Saved", icon: Heart, count: wishlistCount },
-            { to: "/cart", label: "Bag", icon: ShoppingBag, count: cartCount },
-            { to: auth.loggedIn ? "/profile" : "/login", label: "You", icon: User },
-          ].map(({ to, label, icon: Icon, end, count }) => (
-            <NavLink
-              key={label}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `relative flex flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${
-                  isActive ? "text-brand" : "text-white/70"
-                }`
-              }
-            >
-              <Icon size={20} />
-              {label}
-              {count > 0 && (
-                <span className="absolute right-1.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[9px] font-bold text-white">
-                  {count}
-                </span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-      )}
 
       <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 };
+
+const MenuLink = ({ to, icon: Icon, children }) => (
+  <Link to={to} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-canvas">
+    <Icon size={16} /> {children}
+  </Link>
+);
+
+/** Thin tote outline, closer to the reference than the default shopping-bag glyph. */
+const BagIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M5 8h14l-1 12H6L5 8Z" />
+    <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+  </svg>
+);
 
 export default Navbar;

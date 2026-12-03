@@ -1,101 +1,75 @@
-import React from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { getPricing, isNewArrival } from "../../utils/product";
 import { coverImage, displayName, productKey, toneFor } from "./adapt";
-import { lerp, range, useScrollProgress, useViewport } from "./useScroll";
+import { clamp, lerp, range, useScrollProgress, useViewport } from "./useScroll";
 
 const WORDS = ["GENZ", "STORE"];
 const LOCAL_FALLBACKS = ["/models/model1.png", "/models/model3.png", "/models/model2.png", "/models/model4.png"];
 const TYPED = "Made for";
 
 /**
- * Scroll-driven hero: photo-filled letters dissolve into a fan of
- * product cards with the "Made for OFF DAYS" headline.
+ * Scroll-driven hero, after the Field Day reference: the photo-filled wordmark
+ * zooms into the counter of the "O", the product cards are revealed through it,
+ * then fan out under the "Made for OFF DAYS" headline.
  */
 export default function LetterHero({ products, onOpen }) {
   const [ref, p] = useScrollProgress();
   const { w, h } = useViewport();
   const mobile = w < 768;
+  const titleRef = useRef(null);
+  const oRef = useRef(null);
+  const [anchor, setAnchor] = useState(null);
+
+  // Locate the centre of the "O" (unaffected by transforms) to zoom into its counter.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const o = oRef.current;
+      const title = titleRef.current;
+      if (!o || !title) return;
+      let x = o.offsetWidth / 2;
+      let y = o.offsetHeight * 0.52;
+      for (let el = o; el && el !== title; el = el.offsetParent) {
+        x += el.offsetLeft;
+        y += el.offsetTop;
+      }
+      setAnchor({ x, y, cx: title.offsetWidth / 2, cy: title.offsetHeight / 2 });
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [mobile]);
 
   const pool = products.length ? products.map(coverImage) : LOCAL_FALLBACKS;
   const fan = products.slice(0, 6);
   const maxDiscount = Math.max(0, ...products.map((pr) => getPricing(pr).discount));
   const newCount = products.filter(isNewArrival).length;
 
-  const lettersOut = range(p, 0.18, 0.42);
+  // Zoom: exponential scale feels like a constant-speed camera push.
+  const zoomT = clamp((p - 0.05) / 0.33);
+  const scale = Math.pow(46, zoomT * zoomT * (1.6 - 0.6 * zoomT));
+  const centre = range(p, 0.04, 0.24);
+  const lettersAlpha = 1 - range(p, 0.27, 0.38);
+  const dx = anchor ? (anchor.cx - anchor.x) * centre : 0;
+  const dy = anchor ? (anchor.cy - anchor.y) * centre : 0;
+
   const cardW = mobile ? Math.min((w - 56) / 3, h * 0.17) : Math.min(190, w * 0.125, h * 0.22);
   const cardH = cardW * 1.3;
-  const typed = Math.round(range(p, 0.44, 0.56) * TYPED.length);
-  const headIn = range(p, 0.46, 0.64);
-  const stickers = range(p, 0.66, 0.78);
-  const chips = range(p, 0.72, 0.82);
+  const cardsAlpha = range(p, 0.14, 0.24);
+  const fanT = range(p, 0.36, 0.54);
+  const typed = Math.round(range(p, 0.5, 0.6) * TYPED.length);
+  const headIn = range(p, 0.55, 0.66);
+  const stickers = range(p, 0.64, 0.76);
+  const chips = range(p, 0.7, 0.8);
   const footer = range(p, 0.7, 0.84);
   const n = fan.length;
 
   return (
-    <section ref={ref} className="relative h-[320vh]" aria-label="GenZ Store">
+    <section ref={ref} className="relative h-[340vh]" aria-label="GenZ Store">
       <div className="sticky top-0 h-svh overflow-hidden">
-        <h1
-          aria-label="GenZ Store"
-          className="absolute inset-0 flex select-none flex-col items-center justify-center font-outfit text-[28vw] font-black leading-[0.82] tracking-[-0.045em] md:flex-row md:gap-[0.18em] md:text-[13.2vw]"
-          style={{
-            opacity: 1 - lettersOut,
-            transform: `translateY(${lerp(0, -40, lettersOut)}px) scale(${lerp(1, 0.82, lettersOut)})`,
-            filter: `blur(${lettersOut * 8}px)`,
-          }}
-        >
-          {WORDS.map((word, wi) => (
-            <span key={word} className="flex" aria-hidden>
-              {word.split("").map((ch, li) => {
-                const i = wi === 0 ? li : WORDS[0].length + li;
-                return (
-                  <span
-                    key={li}
-                    className="photo-letter inline-block animate-rise drop-shadow-[0_14px_18px_rgba(0,0,0,0.12)]"
-                    style={{
-                      backgroundColor: toneFor(i).backdrop,
-                      backgroundImage: `url("${pool[i % pool.length]}")`,
-                      backgroundPosition: `50% ${Math.min(100, 15 + p * 150 + li * 5)}%`,
-                      animationDelay: `${i * 60}ms`,
-                    }}
-                  >
-                    {ch}
-                  </span>
-                );
-              })}
-            </span>
-          ))}
-        </h1>
-
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-8 flex flex-col items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-muted"
-          style={{ opacity: 1 - range(p, 0, 0.06) }}
-        >
-          Scroll to open the drop
-          <span className="h-8 w-px bg-ink/30" />
-        </div>
-
-        <div
-          className="absolute inset-x-0 top-[14%] text-center font-outfit md:top-[15%]"
-          style={{ opacity: range(p, 0.42, 0.5) }}
-        >
-          <p className="text-3xl font-light tracking-tight md:text-5xl" aria-label={TYPED}>
-            {TYPED.split("").map((c, i) => (
-              <span key={i} className="transition-opacity duration-150" style={{ opacity: i < typed ? 1 : 0 }}>
-                {c}
-              </span>
-            ))}
-          </p>
-          <h2
-            className="font-outfit text-[15vw] font-bold uppercase leading-[0.9] tracking-[-0.03em] md:text-[clamp(56px,7vw,112px)]"
-            style={{ opacity: headIn, transform: `translateY(${lerp(24, 0, headIn)}px)` }}
-          >
-            Off days
-          </h2>
-        </div>
-
-        <div className="absolute inset-x-0 top-[57%] font-outfit md:top-[60%]">
+        {/* Product cards sit behind the wordmark and are first seen through the "O" */}
+        <div className="absolute inset-x-0 top-[57%] z-0 font-outfit md:top-[60%]" style={{ opacity: cardsAlpha }}>
           {maxDiscount > 0 && (
             <Sticker
               to="/sale"
@@ -128,11 +102,12 @@ export default function LetterHero({ products, onOpen }) {
           )}
 
           {fan.map((product, i) => {
-            const t = range(p, 0.28 + i * 0.025, 0.6 + i * 0.02);
             const c = i - (n - 1) / 2;
             let fx;
             let fy;
             let fr;
+            let cx;
+            let cy;
             if (mobile) {
               const cols = Math.min(3, n);
               const rows = Math.ceil(n / cols);
@@ -141,12 +116,17 @@ export default function LetterHero({ products, onOpen }) {
               fx = (col - (cols - 1) / 2) * (cardW + 10);
               fy = (row - (rows - 1) / 2) * (cardH + 12);
               fr = (col - (cols - 1) / 2) * 2.5;
+              cx = fx * 0.55;
+              cy = fy * 0.55 - h * 0.06;
             } else {
               fx = c * cardW * 0.97;
               fy = c * c * 7;
               fr = c * 5;
+              // Revealed as a tight, straight row before fanning out
+              cx = c * cardW * 0.55;
+              cy = -h * 0.08;
             }
-            const ready = t > 0.95;
+            const ready = fanT > 0.95;
             return (
               <button
                 key={productKey(product)}
@@ -160,12 +140,11 @@ export default function LetterHero({ products, onOpen }) {
                   height: cardH,
                   marginLeft: -cardW / 2,
                   marginTop: -cardH / 2,
-                  transform: `translate(${lerp(c * cardW * 0.25, fx, t)}px, ${lerp(h * 0.7, fy, t)}px) rotate(${lerp(
-                    c * 18,
-                    fr,
-                    t,
-                  )}deg) scale(${lerp(0.6, 1, t)})`,
-                  opacity: range(t, 0, 0.3),
+                  transform: `translate(${lerp(cx, fx, fanT)}px, ${lerp(cy, fy, fanT)}px) rotate(${lerp(0, fr, fanT)}deg) scale(${lerp(
+                    0.58,
+                    1,
+                    fanT,
+                  )})`,
                   pointerEvents: ready ? "auto" : "none",
                   zIndex: 10 - Math.round(Math.abs(c) * 2),
                 }}
@@ -192,8 +171,75 @@ export default function LetterHero({ products, onOpen }) {
           })}
         </div>
 
+        <h1
+          ref={titleRef}
+          aria-label="GenZ Store"
+          className="pointer-events-none absolute inset-0 z-10 flex select-none flex-col items-center justify-center font-outfit text-[28vw] font-black leading-[0.82] tracking-[-0.045em] will-change-transform md:flex-row md:gap-[0.18em] md:text-[13.2vw]"
+          style={{
+            opacity: lettersAlpha,
+            visibility: lettersAlpha <= 0 ? "hidden" : "visible",
+            transformOrigin: anchor ? `${anchor.x}px ${anchor.y}px` : "50% 50%",
+            transform: `translate(${dx}px, ${dy}px) scale(${scale})`,
+          }}
+        >
+          {WORDS.map((word, wi) => (
+            <span key={word} className="flex" aria-hidden>
+              {word.split("").map((ch, li) => {
+                const i = wi === 0 ? li : WORDS[0].length + li;
+                return (
+                  <span
+                    key={li}
+                    ref={ch === "O" ? oRef : undefined}
+                    className="photo-letter inline-block animate-rise drop-shadow-[0_14px_18px_rgba(0,0,0,0.12)]"
+                    style={{
+                      backgroundColor: toneFor(i).backdrop,
+                      backgroundImage: `url("${pool[i % pool.length]}")`,
+                      backgroundPosition: `50% ${Math.min(100, 20 + p * 120 + li * 5)}%`,
+                      animationDelay: `${i * 60}ms`,
+                    }}
+                  >
+                    {ch}
+                  </span>
+                );
+              })}
+            </span>
+          ))}
+        </h1>
+
         <div
-          className="absolute inset-x-0 bottom-[6%] flex flex-col items-center gap-4 px-6 text-center font-outfit"
+          aria-hidden
+          className="absolute inset-x-0 bottom-8 z-20 flex flex-col items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-muted"
+          style={{ opacity: 1 - range(p, 0, 0.05) }}
+        >
+          Scroll to open the drop
+          <span className="h-8 w-px bg-ink/30" />
+        </div>
+
+        <div
+          className="absolute inset-x-0 top-[14%] z-20 text-center font-outfit md:top-[15%]"
+          style={{ opacity: range(p, 0.48, 0.52) }}
+        >
+          <p className="text-3xl font-light tracking-tight md:text-5xl" aria-label={TYPED}>
+            {TYPED.split("").map((c, i) => (
+              <span key={i} className="transition-opacity duration-150" style={{ opacity: i < typed ? 1 : 0 }}>
+                {c}
+              </span>
+            ))}
+          </p>
+          <h2
+            className="font-outfit text-[15vw] font-bold uppercase leading-[0.9] tracking-[-0.03em] md:text-[clamp(56px,7vw,112px)]"
+            style={{
+              opacity: headIn,
+              clipPath: `inset(0 0 ${lerp(100, 0, headIn)}% 0)`,
+              transform: `translateY(${lerp(18, 0, headIn)}px)`,
+            }}
+          >
+            Off days
+          </h2>
+        </div>
+
+        <div
+          className="absolute inset-x-0 bottom-[6%] z-20 flex flex-col items-center gap-4 px-6 text-center font-outfit"
           style={{ opacity: footer, transform: `translateY(${lerp(20, 0, footer)}px)` }}
         >
           <p className="max-w-[300px] text-sm leading-snug text-ink/70">
