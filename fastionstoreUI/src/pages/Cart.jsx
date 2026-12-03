@@ -66,6 +66,7 @@ const Cart = () => {
   if (cartItems.length === 0) {
     return (
       <EmptyDrop
+        offset={1}
         title="Your bag is"
         accent="Empty"
         text="Nothing in here yet — let’s fix that. Fresh drops land every Friday."
@@ -112,7 +113,7 @@ const Cart = () => {
             </div>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-canvas">
               <div
-                className="h-full rounded-full bg-brand transition-all duration-500"
+                className="h-full rounded-full bg-brand transition-[width] duration-500"
                 style={{ width: `${freeShip ? 100 : progress}%` }}
               />
             </div>

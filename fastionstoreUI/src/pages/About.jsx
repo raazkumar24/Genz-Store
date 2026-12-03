@@ -66,6 +66,7 @@ const About = () => {
         accent="Built to last"
         description="GenZ Store runs on one rule: heavyweight, architectural streetwear in 280 to 400 GSM fabric that never cuts corners."
         products={products}
+        productOffset={4}
       >
         <div className="flex flex-wrap gap-2">
           <Link

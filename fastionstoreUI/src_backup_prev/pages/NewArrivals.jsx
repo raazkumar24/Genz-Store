@@ -37,15 +37,14 @@ const NewArrivals = () => {
   return (
     <div className="w-full">
       <PageHero
-        tone="butter"
         crumbs={["New in"]}
         eyebrow="Fresh every Friday"
         title="Just"
-        accent="dropped."
+        accent="Dropped"
         description="The newest oversized tees, hoodies and cargos — cut boxy, washed soft and made to be worn on repeat."
-        image="/models/model2.png"
+        products={baseArrivals}
       />
-      <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-6 lg:px-8">
         <div className="mb-8">
           <ProductFilters
             filters={filters}

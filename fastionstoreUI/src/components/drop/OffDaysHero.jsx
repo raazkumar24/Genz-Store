@@ -35,6 +35,8 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
   const { w, h } = useViewport();
   const mobile = w < 768;
   const sectionRef = useRef(null);
+  const titleRef = useRef(null);
+  const stageRef = useRef(null);
   const frame = useRef(0);
   const [active, setActive] = useState(null);
 
@@ -58,7 +60,7 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
   const newCount = products.filter(isNewArrival).length;
   const activeTone = active != null && fanItems[active] ? toneForProduct(fanItems[active].product) : null;
 
-  const cardW = mobile ? Math.min((w - 56) / 3, h * 0.15) : Math.min(200, w * 0.13, h * 0.22);
+  const cardW = mobile ? Math.min((w - 56) / 3, h * 0.135) : Math.min(200, w * 0.13, h * 0.22);
   const cardH = cardW * 1.3;
   const cols = mobile ? Math.min(3, slots) : slots;
   const rows = mobile ? Math.ceil(slots / Math.max(cols, 1)) : 1;
@@ -82,7 +84,8 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
 
   const d = (ms) => `${Math.round(ms * (embedded ? 0.55 : 1))}ms`;
 
-  // Cursor parallax via CSS variables: one rAF per move, no React renders.
+  // Cursor parallax: one rAF per move, writing transforms straight onto the two
+  // moving layers (a CSS variable on the section would restyle the whole subtree).
   const onPointerMove = (e) => {
     if (e.pointerType !== "mouse") return;
     const el = sectionRef.current;
@@ -90,8 +93,14 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
       const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-      el.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+      const mx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      const my = ((e.clientY - r.top) / r.height) * 2 - 1;
+      if (titleRef.current) {
+        titleRef.current.style.transform = `translate3d(${(mx * 6).toFixed(1)}px, ${(my * 4).toFixed(1)}px, 0)`;
+      }
+      if (stageRef.current) {
+        stageRef.current.style.transform = `translate3d(${(mx * -14).toFixed(1)}px, ${(my * -8).toFixed(1)}px, 0)`;
+      }
     });
   };
 
@@ -125,10 +134,7 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
         style={activeTone ? { backgroundColor: activeTone.backdrop, opacity: 0.28 } : undefined}
       />
 
-      <h1
-        className="relative text-center transition-transform duration-500 ease-out"
-        style={{ transform: "translate3d(calc(var(--mx, 0) * 6px), calc(var(--my, 0) * 4px), 0)" }}
-      >
+      <h1 ref={titleRef} className="relative text-center transition-transform duration-500 ease-out">
         <span className="block text-3xl font-light tracking-tight md:text-5xl" aria-label={leadText}>
           {leadText.split("").map((c, i) => (
             <span key={i} aria-hidden className="animate-fade" style={{ animationDelay: d(200 + i * 55) }}>
@@ -146,8 +152,9 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
 
       {slots > 0 && (
         <div
-          className="group/stage relative mt-10 w-full transition-transform duration-500 ease-out md:mt-12"
-          style={{ height: stageH, transform: "translate3d(calc(var(--mx, 0) * -14px), calc(var(--my, 0) * -8px), 0)" }}
+          ref={stageRef}
+          className="group/stage relative mt-8 w-full transition-transform duration-500 ease-out sm:mt-10 md:mt-12"
+          style={{ height: stageH }}
           onMouseLeave={() => setActive(null)}
         >
           {hero.showDiscountSticker !== false && maxDiscount > 0 && (
@@ -196,6 +203,8 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
                   "--ty": `${s.y}px`,
                   "--tr": `${s.r}deg`,
                   animationDelay: d(300 + i * 90),
+                  // exit stagger runs the other way: last card dealt leaves first
+                  "--out-delay": `${(slots - 1 - i) * 45}ms`,
                 }}
               >
                 {/* idle drift */}
@@ -238,7 +247,7 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
       )}
 
       <div
-        className="relative mt-10 flex animate-rise flex-col items-center gap-4 text-center md:mt-10"
+        className="relative mt-7 flex animate-rise flex-col items-center gap-4 text-center sm:mt-10"
         style={{ animationDelay: d(1100) }}
       >
         {description && (

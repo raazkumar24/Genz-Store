@@ -27,6 +27,7 @@ const Wishlist = () => {
   if (wishlist.length === 0) {
     return (
       <EmptyDrop
+        offset={8}
         title="No saves"
         accent="Yet"
         text="Tap the heart on anything you love and it’ll wait for you here."

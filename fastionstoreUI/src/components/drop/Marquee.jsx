@@ -1,7 +1,7 @@
 import React from "react";
 import { coverImage } from "./adapt";
 
-const WORDS = ["No seasons", "New every Friday", "Free shipping over ₹999", "Small runs only"];
+const WORDS = ["No seasons", "Cut boxy", "Small runs only", "Made in India"];
 
 export default function Marquee({ products }) {
   const images = products.map((p) => coverImage(p, 240));

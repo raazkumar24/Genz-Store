@@ -4,10 +4,10 @@ import OffDaysHero from "./OffDaysHero";
 import { coverImage } from "./adapt";
 
 const LETTERS = [
-  { char: "G", bg: "#ee8a74", fallback: "/models/model1.png" },
-  { char: "E", bg: "#6fb5e3", fallback: "/models/model3.png" },
-  { char: "N", bg: "#b69bd6", fallback: "/models/model2.png" },
-  { char: "Z", bg: "#e3a52f", fallback: "/collections/oversized_tees.png" },
+  { char: "G", bg: "#ee8a74", fallback: "/models/model1.webp" },
+  { char: "E", bg: "#6fb5e3", fallback: "/models/model3.webp" },
+  { char: "N", bg: "#b69bd6", fallback: "/models/model2.webp" },
+  { char: "Z", bg: "#e3a52f", fallback: "/collections/oversized_tees.webp" },
 ];
 
 const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
@@ -24,9 +24,12 @@ export default function LetterZoomHero({ products = [], config, onOpen }) {
   const copyRef = useRef(null);
   const overlayRef = useRef(null);
 
-  const [revealed, setRevealed] = useState(false);
-  const [revealKey, setRevealKey] = useState(0);
-  const revealedStateRef = useRef(false);
+  // The "Off days" layer is mounted up front (paused + hidden) so its fan and
+  // images are ready. Phases: "idle" (never shown) -> "in" (entrance plays as
+  // the letters open) <-> "out" (the same entrance runs backwards as you scroll
+  // back and the letters close again). Only a class flips; nothing remounts.
+  const [phase, setPhase] = useState("idle");
+  const phaseRef = useRef("idle");
 
   useEffect(() => {
     let frame = 0;
@@ -42,14 +45,14 @@ export default function LetterZoomHero({ products = [], config, onOpen }) {
       const scrolled = Math.max(0, stickyOffset - el.getBoundingClientRect().top);
       const p = clamp(scrolled / total);
 
-      // Trigger OffDaysHero mount + entrance animations right as letters zoom open
-      if (p >= 0.52 && !revealedStateRef.current) {
-        revealedStateRef.current = true;
-        setRevealed(true);
-        setRevealKey((k) => k + 1);
-      } else if (p < 0.18 && revealedStateRef.current) {
-        revealedStateRef.current = false;
-        setRevealed(false);
+      // Enter right as the letters zoom open; leave at the same point on the way
+      // back (small gap so it doesn't flicker while hovering on the threshold).
+      if (p >= 0.52 && phaseRef.current !== "in") {
+        phaseRef.current = "in";
+        setPhase("in");
+      } else if (p < 0.48 && phaseRef.current === "in") {
+        phaseRef.current = "out";
+        setPhase("out");
       }
 
       // Smooth accelerating zoom through the center gap of GENZ
@@ -72,8 +75,10 @@ export default function LetterZoomHero({ products = [], config, onOpen }) {
         copyRef.current.style.transform = `translate3d(0, ${copyShift.toFixed(1)}px, 0)`;
       }
       if (overlayRef.current) {
+        // Only pointer events toggle here. Hiding the layer (visibility) would drop its
+        // raster, and re-showing it at ~20x zoom on the way back up forced a huge
+        // repaint of the masked letters: that was the back-scroll jank.
         overlayRef.current.style.pointerEvents = p > 0.52 ? "none" : "auto";
-        overlayRef.current.style.visibility = letterOpacity <= 0.01 ? "hidden" : "visible";
       }
     };
 
@@ -104,12 +109,16 @@ export default function LetterZoomHero({ products = [], config, onOpen }) {
   return (
     <section ref={wrapperRef} aria-label="GENZ Store Hero" className="relative h-[205svh] w-full font-outfit">
       <div className="sticky top-14 h-[calc(100svh-3.5rem)] w-full overflow-hidden bg-canvas sm:top-16 sm:h-[calc(100svh-4rem)]">
-        {/* Layer 1: Revealed "Made for Off days" hero — mounts on zoom-through so all deal/reveal animations play live */}
-        {revealed && (
-          <div key={revealKey} className="absolute inset-0 z-10">
-            <OffDaysHero products={products} config={config} onOpen={onOpen} embedded />
-          </div>
-        )}
+        {/* Layer 1: "Made for Off days" hero — plays in on zoom-through, plays back out on the way up */}
+        <div
+          aria-hidden={phase !== "in"}
+          inert={phase !== "in"}
+          className={`absolute inset-0 z-10 ${
+            phase === "idle" ? "hero-paused invisible" : phase === "out" ? "hero-out" : ""
+          }`}
+        >
+          <OffDaysHero products={products} config={config} onOpen={onOpen} embedded />
+        </div>
 
         {/* Layer 2: Transparent overlay with GENZ stencil-masked letters zooming past */}
         <div
@@ -120,7 +129,7 @@ export default function LetterZoomHero({ products = [], config, onOpen }) {
           <span
             ref={glowRef}
             aria-hidden
-            className="pointer-events-none absolute left-1/2 top-[44%] h-[58vmin] w-[78vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-3xl"
+            className="pointer-events-none absolute left-1/2 top-[44%] h-[58vmin] w-[78vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-3xl will-change-[opacity]"
             style={{
               background:
                 "radial-gradient(circle, rgba(190,170,226,0.65) 0%, rgba(207,227,255,0.28) 50%, transparent 75%)",
@@ -130,7 +139,7 @@ export default function LetterZoomHero({ products = [], config, onOpen }) {
           {/* Zooming GENZ letterforms */}
           <div
             ref={lettersRef}
-            className="relative grid w-full max-w-[360px] grid-cols-4 items-center gap-2 will-change-transform sm:max-w-[620px] sm:gap-3.5 md:max-w-[780px] md:gap-5"
+            className="relative grid w-full max-w-[360px] grid-cols-4 items-center gap-2 will-change-[transform,opacity] sm:max-w-[620px] sm:gap-3.5 md:max-w-[780px] md:gap-5"
             style={{ transformOrigin: "50% 48%" }}
           >
             {LETTERS.map((item, idx) => {
@@ -184,7 +193,7 @@ export default function LetterZoomHero({ products = [], config, onOpen }) {
           {/* Caption + scroll button */}
           <div
             ref={copyRef}
-            className="pointer-events-auto relative mt-7 flex flex-col items-center text-center will-change-transform sm:mt-9"
+            className="pointer-events-auto relative mt-7 flex flex-col items-center text-center will-change-[transform,opacity] sm:mt-9"
           >
             <p className="max-w-[340px] text-[13px] leading-relaxed text-ink/75 sm:max-w-md sm:text-[15px]">
               Heavyweight basics, loud graphics and small-batch drops. Built for the off days.

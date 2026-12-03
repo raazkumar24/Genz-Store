@@ -57,8 +57,9 @@ export default function DayOff({ catalog }) {
                   <Link
                     to={link}
                     aria-label={softCase(card.buttonText || "Shop this look")}
-                    className="peer absolute left-1/2 top-[38%] grid size-7 -translate-x-1/2 -translate-y-1/2 animate-pulse-ring place-items-center rounded-full border-2 border-white bg-white/30 backdrop-blur-sm transition-transform hover:scale-125"
+                    className="peer absolute left-1/2 top-[38%] grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-white/30 backdrop-blur-sm transition-transform hover:scale-125"
                   >
+                    <span aria-hidden className="pointer-events-none absolute inset-[-2px] animate-pulse-ring rounded-full border-2 border-white" />
                     <span className="size-2 rounded-full bg-white" />
                   </Link>
                   <span className="pointer-events-none absolute left-[calc(50%+22px)] top-[38%] -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-xs font-medium opacity-0 shadow-md transition-opacity peer-hover:opacity-100 peer-focus-visible:opacity-100">

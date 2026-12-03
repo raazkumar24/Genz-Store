@@ -5,13 +5,13 @@ import {
   Clock,
   Mail,
   MapPin,
-  MessageCircle,
   RotateCcw,
   Send,
 } from "lucide-react";
 import { useToast } from "../context/ToastContext";
 import PageHero from "../components/PageHero";
 import FaqList from "../components/ui/FaqList";
+import WhatsAppIcon from "../components/ui/WhatsAppIcon";
 
 const TOPICS = [
   "Order Tracking & Dispatch",
@@ -23,12 +23,12 @@ const TOPICS = [
 
 const CHANNELS = [
   {
-    icon: MessageCircle,
+    icon: WhatsAppIcon,
     label: "WhatsApp",
     value: "+91 98765 43210",
     note: "Fastest — under 5 min",
     href: "https://wa.me/919876543210",
-    tone: "bg-mint",
+    tone: "bg-[#25D366] text-white",
   },
   {
     icon: Mail,
@@ -273,8 +273,8 @@ const Contact = () => {
             rel="noreferrer"
             className="group flex items-center gap-4 rounded-[28px] bg-marigold p-6 text-white transition-transform duration-500 hover:-translate-y-1"
           >
-            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-white text-ink">
-              <MessageCircle size={22} />
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-white text-[#25D366]">
+              <WhatsAppIcon size={26} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-xl font-semibold tracking-tight">Need help right now?</span>

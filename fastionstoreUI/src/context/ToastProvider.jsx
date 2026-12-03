@@ -1,18 +1,21 @@
 import React, { useState, useCallback, useMemo, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Link } from "react-router-dom";
 import {
-  CheckCircle2,
   AlertCircle,
   AlertTriangle,
-  Info,
-  X,
+  Check,
   Copy,
   Heart,
-  ShoppingCart,
+  HeartOff,
+  Info,
   Package,
+  ShoppingBag,
   Trash2,
+  X,
 } from "lucide-react";
 import { ToastContext } from "./ToastContext";
+import { optimiseImage } from "../components/drop/adapt";
 
 // Play subtle, soft audio chime for notifications
 function playToastChime(type) {
@@ -59,128 +62,98 @@ function sanitizeText(str) {
     .trim();
 }
 
-// Dedicated single toast component to prevent re-render jitter
+// Icon chip per toast kind, in the store palette (ink card, soft pastel chips).
+const KINDS = {
+  cart: { Icon: ShoppingBag, chip: "bg-butter text-ink" },
+  heart: { Icon: Heart, chip: "bg-blush text-brand", fill: true },
+  "heart-off": { Icon: HeartOff, chip: "bg-white/10 text-white" },
+  success: { Icon: Check, chip: "bg-mint text-ink" },
+  error: { Icon: AlertCircle, chip: "bg-brand text-white" },
+  warning: { Icon: AlertTriangle, chip: "bg-marigold text-white" },
+  copy: { Icon: Copy, chip: "bg-lilac text-ink" },
+  trash: { Icon: Trash2, chip: "bg-white/10 text-white" },
+  package: { Icon: Package, chip: "bg-cloud text-ink" },
+  info: { Icon: Info, chip: "bg-white/10 text-white" },
+};
+
+const kindOf = (toast) => {
+  if (KINDS[toast.icon]) return toast.icon;
+  if (toast.icon === "bag") return "cart";
+  if (KINDS[toast.type]) return toast.type;
+  return "info";
+};
+
+// Single toast: swipe sideways (or tap X) to dismiss.
 const ToastItem = React.memo(({ toast, onRemove }) => {
-  const isCart =
-    toast.type === "cart" ||
-    toast.icon === "cart" ||
-    toast.icon === "bag" ||
-    toast.message?.toLowerCase().includes("cart") ||
-    toast.message?.toLowerCase().includes("bag");
-
-  const isPackage =
-    toast.type === "package" ||
-    toast.icon === "package" ||
-    toast.title?.toLowerCase().includes("drop") ||
-    toast.title?.toLowerCase().includes("product");
-
-  const isCopy = toast.type === "copy" || toast.icon === "copy";
-  const isHeart = toast.type === "heart" || toast.icon === "heart";
-  const isTrash = toast.type === "trash" || toast.icon === "trash" || toast.message?.toLowerCase().includes("deleted");
-  const isError = toast.type === "error";
-  const isWarning = toast.type === "warning";
-  const isSuccess = toast.type === "success" || isCart || isPackage;
-
-  let iconComp = <Info size={17} className="text-blue-500" />;
-  let borderColor = "border-blue-500/25";
-  let accentBg = "bg-blue-50 text-blue-700";
-  let progressColor = "bg-blue-500";
-
-  if (isCart) {
-    iconComp = <ShoppingCart size={17} className="text-emerald-600" />;
-    borderColor = "border-emerald-500/30";
-    accentBg = "bg-emerald-50 text-emerald-700";
-    progressColor = "bg-emerald-500";
-  } else if (isPackage) {
-    iconComp = <Package size={17} className="text-blue-600" />;
-    borderColor = "border-blue-500/30";
-    accentBg = "bg-blue-50 text-blue-700";
-    progressColor = "bg-blue-500";
-  } else if (isTrash) {
-    iconComp = <Trash2 size={17} className="text-neutral-600" />;
-    borderColor = "border-neutral-300";
-    accentBg = "bg-canvas text-neutral-700";
-    progressColor = "bg-neutral-600";
-  } else if (isError) {
-    iconComp = <AlertCircle size={17} className="text-red-500" />;
-    borderColor = "border-red-500/30";
-    accentBg = "bg-red-50 text-red-700";
-    progressColor = "bg-red-500";
-  } else if (isWarning) {
-    iconComp = <AlertTriangle size={17} className="text-amber-500" />;
-    borderColor = "border-amber-500/30";
-    accentBg = "bg-amber-50 text-amber-700";
-    progressColor = "bg-amber-500";
-  } else if (isCopy) {
-    iconComp = <Copy size={17} className="text-purple-500" />;
-    borderColor = "border-purple-500/30";
-    accentBg = "bg-purple-50 text-purple-700";
-    progressColor = "bg-purple-500";
-  } else if (isHeart) {
-    iconComp = <Heart size={17} className="text-pink-500 fill-pink-500" />;
-    borderColor = "border-pink-500/30";
-    accentBg = "bg-pink-50 text-pink-700";
-    progressColor = "bg-pink-500";
-  } else if (isSuccess) {
-    iconComp = <CheckCircle2 size={17} className="text-emerald-500" />;
-    borderColor = "border-emerald-500/30";
-    accentBg = "bg-emerald-50 text-emerald-700";
-    progressColor = "bg-emerald-500";
-  }
-
-  const cleanTitle = sanitizeText(toast.title);
-  const cleanMessage = sanitizeText(toast.message);
+  const { Icon, chip, fill } = KINDS[kindOf(toast)];
+  const urgent = toast.type === "error" || toast.type === "warning";
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: -16, scale: 0.98 }}
+      layout
+      role={urgent ? "alert" : "status"}
+      initial={{ opacity: 0, y: 24, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -8, scale: 0.96 }}
-      transition={{ duration: 0.22, ease: "easeOut" }}
-      className={`pointer-events-auto relative overflow-hidden rounded-2xl bg-white border ${borderColor} shadow-2xl shadow-neutral-900/10 p-4 transition-all`}
-      style={{ willChange: "transform, opacity" }}
+      exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.16 } }}
+      transition={{ type: "spring", damping: 26, stiffness: 340 }}
+      drag="x"
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.6}
+      onDragEnd={(_, info) => {
+        if (Math.abs(info.offset.x) > 80 || Math.abs(info.velocity.x) > 500) onRemove(toast.id);
+      }}
+      className="pointer-events-auto relative flex touch-pan-y items-center gap-3 overflow-hidden rounded-[20px] bg-ink p-2.5 pr-2 font-outfit text-white shadow-[0_24px_48px_-18px_rgba(0,0,0,0.55)] ring-1 ring-white/5"
     >
-      <div className="flex items-start gap-3">
-        {/* Status Badge with Pure Lucide Icon (Zero Emojis) */}
-        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${accentBg}`}>
-          {iconComp}
-        </div>
+      {toast.image ? (
+        <span className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xl bg-white/10">
+          <img src={optimiseImage(toast.image, 120)} alt="" className="size-full object-cover" draggable={false} />
+          <span className={`absolute -bottom-0.5 -right-0.5 grid size-5 place-items-center rounded-full ring-2 ring-ink ${chip}`}>
+            <Icon size={11} strokeWidth={2.5} className={fill ? "fill-current" : ""} />
+          </span>
+        </span>
+      ) : (
+        <span className={`grid size-10 shrink-0 place-items-center rounded-full ${chip}`}>
+          <Icon size={17} strokeWidth={2.2} className={fill ? "fill-current" : ""} />
+        </span>
+      )}
 
-        {/* Body Content */}
-        <div className="flex-1 min-w-0 pr-1">
-          <div className="flex items-center justify-between mb-0.5">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-ink">
-              {cleanTitle}
-            </span>
-            <span className="text-[10px] font-semibold text-neutral-400">
-              {toast.timestamp}
-            </span>
-          </div>
-          <p className="text-xs font-semibold text-neutral-700 leading-snug break-words">
-            {cleanMessage}
-          </p>
-        </div>
+      <div className="min-w-0 flex-1 py-0.5">
+        {toast.headline ? (
+          <>
+            <p className="text-sm font-semibold leading-tight">{toast.headline}</p>
+            <p className="mt-0.5 truncate text-xs text-white/60">{toast.message}</p>
+          </>
+        ) : (
+          <p className="text-[13px] font-medium leading-snug">{toast.message}</p>
+        )}
+      </div>
 
-        {/* Dismiss Button */}
-        <button
-          type="button"
+      {toast.action?.to && (
+        <Link
+          to={toast.action.to}
           onClick={() => onRemove(toast.id)}
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-neutral-400 hover:text-ink hover:bg-canvas transition-colors cursor-pointer"
-          aria-label="Close notification"
+          className="shrink-0 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-ink transition-transform hover:scale-105 active:scale-95"
         >
-          <X size={14} strokeWidth={2.5} />
-        </button>
-      </div>
+          {toast.action.label}
+        </Link>
+      )}
+      <button
+        type="button"
+        onClick={() => onRemove(toast.id)}
+        className="grid size-8 shrink-0 place-items-center rounded-full text-white/45 transition-colors hover:bg-white/10 hover:text-white"
+        aria-label="Dismiss notification"
+      >
+        <X size={15} />
+      </button>
 
-      {/* Hardware-accelerated Progress Bar (Smooth, zero repaint flicker) */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-canvas overflow-hidden">
-        <motion.div
-          initial={{ width: "100%" }}
-          animate={{ width: "0%" }}
-          transition={{ duration: toast.duration / 1000, ease: "linear" }}
-          className={`h-full ${progressColor}`}
-        />
-      </div>
+      {/* Time left: scaleX keeps it on the compositor */}
+      <motion.span
+        aria-hidden
+        initial={{ scaleX: 1 }}
+        animate={{ scaleX: 0 }}
+        transition={{ duration: toast.duration / 1000, ease: "linear" }}
+        className="absolute inset-x-4 bottom-0 h-[2px] origin-left rounded-full bg-white/25"
+      />
     </motion.div>
   );
 });
@@ -214,6 +187,8 @@ export const ToastProvider = ({ children }) => {
       let duration = 4000;
       let title = "";
       let icon = null;
+      let image = "";
+      let action = null;
 
       if (typeof optionsOrIcon === "string") {
         icon = optionsOrIcon;
@@ -221,7 +196,11 @@ export const ToastProvider = ({ children }) => {
         duration = optionsOrIcon.duration || duration;
         title = optionsOrIcon.title || "";
         icon = optionsOrIcon.icon || null;
+        image = optionsOrIcon.image || "";
+        action = optionsOrIcon.action || null;
       }
+      // Only explicit titles are shown on the toast; auto titles below just label the admin feed.
+      const headline = sanitizeText(title);
 
       const msgLower = String(message || "").toLowerCase();
 
@@ -256,11 +235,14 @@ export const ToastProvider = ({ children }) => {
         type,
         icon,
         title: cleanTitle,
+        headline,
+        image,
+        action,
         duration,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
 
-      setToasts((prev) => [newToast, ...prev.filter((t) => t.message !== cleanMessage)].slice(0, 4));
+      setToasts((prev) => [newToast, ...prev.filter((t) => t.message !== cleanMessage)].slice(0, 3));
 
       setNotifications((prev) => {
         const updated = [newToast, ...prev].slice(0, 30);
@@ -296,13 +278,13 @@ export const ToastProvider = ({ children }) => {
     <ToastContext.Provider value={contextValue}>
       {children}
 
-      {/* Floating Streetwear Toast Container (Zero Emojis, Pure Lucide SVGs, Mobile Responsive) */}
+      {/* Toast stack: bottom-centre on phones (thumb reach), bottom-right on larger screens; newest nearest the edge */}
       <div
-        className="fixed top-3 inset-x-3 sm:inset-x-auto sm:top-5 sm:right-5 z-[999999] flex flex-col gap-2 sm:max-w-md pointer-events-none"
+        className="pointer-events-none fixed inset-x-3 bottom-3 z-[999999] flex flex-col gap-2 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[380px]"
         aria-live="polite"
       >
-        <AnimatePresence>
-          {toasts.map((toast) => (
+        <AnimatePresence initial={false} mode="popLayout">
+          {[...toasts].reverse().map((toast) => (
             <ToastItem key={toast.id} toast={toast} onRemove={removeToast} />
           ))}
         </AnimatePresence>

@@ -7,10 +7,10 @@ import CardStack from "./ui/CardStack";
  * Field Day style page header: a light lead-in line over a bold uppercase word,
  * with an optional fan of products (or any custom `aside`) on the right.
  */
-const PageHero = ({ eyebrow, title, accent, description, crumbs = [], products = [], aside, children }) => (
+const PageHero = ({ eyebrow, title, accent, description, crumbs = [], products = [], productOffset = 0, aside, children }) => (
   <section className="mx-auto w-full max-w-7xl px-5 pb-6 pt-8 font-outfit sm:px-6 md:pt-14 lg:px-8">
-    <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
-      <div className="stagger-in">
+    <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="stagger-in min-w-0">
         {crumbs.length > 0 && (
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-muted">
             <Link to="/" className="transition-colors hover:text-ink">
@@ -37,11 +37,11 @@ const PageHero = ({ eyebrow, title, accent, description, crumbs = [], products =
         {children && <div className="mt-7">{children}</div>}
       </div>
       {aside ? (
-        <div className="animate-float-in [animation-delay:150ms]">{aside}</div>
+        <div className="min-w-0 animate-float-in [animation-delay:150ms]">{aside}</div>
       ) : (
         products.length > 0 && (
-          <div className="flex justify-center md:justify-end">
-            <CardStack products={products} size={132} className="max-w-full scale-90 sm:scale-100" />
+          <div className="flex min-w-0 justify-center md:justify-end">
+            <CardStack products={products} offset={productOffset} size={132} />
           </div>
         )
       )}

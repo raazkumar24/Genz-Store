@@ -13,7 +13,7 @@ export const CardSkeleton = () => (
   </div>
 );
 
-const gridClass = "grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4";
+const gridClass = "product-grid grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4";
 
 const ProductGrid = ({
   products,

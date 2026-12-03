@@ -37,7 +37,7 @@ export default function DropGrid({ products, error, onRetry, onOpen }) {
               role="tab"
               aria-selected={filter === c}
               onClick={() => setFilter(c)}
-              className={`rounded-full px-4 py-2 text-xs font-medium transition-all ${
+              className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${
                 filter === c ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-black/5 hover:bg-ink/5"
               }`}
             >

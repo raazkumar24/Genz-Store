@@ -1,4 +1,11 @@
-// Collection shortcuts shared by the navbar, drawer and collection pages.
+import { useEffect, useState } from "react";
+import { fetchAllCollections, getCachedCollections } from "../services/collectionService";
+import { formatHeroImageUrl } from "../services/heroShowcaseService";
+import { optimiseImage } from "../components/drop/adapt";
+
+const TONES = ["bg-cloud", "bg-lilac", "bg-mint", "bg-butter", "bg-blush"];
+
+// Fallback collection shortcuts when API hasn't responded yet
 export const COLLECTION_LINKS = [
   {
     label: "Oversized Tees",
@@ -36,3 +43,43 @@ export const COLLECTION_LINKS = [
     image: "/models/model2.png",
   },
 ];
+
+const mapCollections = (list) => {
+  if (!Array.isArray(list) || list.length === 0) return COLLECTION_LINKS;
+  const active = list
+    .filter((c) => c && c.isActive !== false)
+    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  if (active.length === 0) return COLLECTION_LINKS;
+
+  return active.map((c, i) => ({
+    label: c.name || "Collection",
+    to: c.link || `/collections/${c.slug || ""}`,
+    desc: c.subtitle || "Explore the drop",
+    tone: TONES[i % TONES.length],
+    image: optimiseImage(formatHeroImageUrl(c.image), 600) || COLLECTION_LINKS[i % COLLECTION_LINKS.length].image,
+  }));
+};
+
+/** Live collections list from Admin / API, used by Navbar "Shop" menu, drawer, and Collection tabs. */
+export const useCollectionsNav = () => {
+  const [links, setLinks] = useState(() => mapCollections(getCachedCollections()));
+
+  useEffect(() => {
+    let alive = true;
+    fetchAllCollections().then((data) => {
+      if (alive && Array.isArray(data) && data.length > 0) {
+        setLinks(mapCollections(data));
+      }
+    });
+    const onUpdate = (e) => {
+      if (Array.isArray(e.detail)) setLinks(mapCollections(e.detail));
+    };
+    window.addEventListener("collectionsUpdated", onUpdate);
+    return () => {
+      alive = false;
+      window.removeEventListener("collectionsUpdated", onUpdate);
+    };
+  }, []);
+
+  return links;
+};

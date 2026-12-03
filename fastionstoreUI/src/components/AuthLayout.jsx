@@ -54,7 +54,7 @@ export const FormAlert = ({ children, tone = "error" }) =>
 const AuthLayout = ({ title, accent, subtitle, tone = "bg-cloud", children, footer }) => {
   const { products } = useProducts();
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-4 px-5 py-6 font-outfit sm:px-6 lg:grid-cols-2 lg:px-8">
+    <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-4 px-5 py-6 font-outfit sm:px-6 lg:grid-cols-2 lg:px-8">
       <div className={`relative hidden flex-col justify-between overflow-hidden rounded-[28px] ${tone} p-10 lg:flex`}>
         <div className="stagger-in">
           <Wordmark />
@@ -62,7 +62,7 @@ const AuthLayout = ({ title, accent, subtitle, tone = "bg-cloud", children, foot
           <p className="text-6xl font-bold uppercase leading-[0.9] tracking-[-0.035em]">Everywhere</p>
         </div>
         <div className="flex justify-center pb-6">
-          <CardStack products={products} count={4} size={150} linked={false} />
+          <CardStack products={products} count={4} offset={7} size={150} linked={false} />
         </div>
         <p className="text-sm text-ink/60">New pieces every Friday, 6pm.</p>
       </div>

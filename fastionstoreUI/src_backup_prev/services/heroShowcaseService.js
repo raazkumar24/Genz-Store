@@ -145,11 +145,68 @@ export const DEFAULT_ARCHIVED_CATALOG = {
   ],
 };
 
+export const DEFAULT_OFF_DAYS_HERO = {
+  leadText: "Made for",
+  headline: "Off days",
+  description: "No seasons. New pieces every Friday, in small runs, until they're gone.",
+  primaryCta: "Explore the drop",
+  primaryLink: "#catalog",
+  secondaryCta: "New in",
+  secondaryLink: "/new-arrivals",
+  showDiscountSticker: true,
+  showNewArrivalsSticker: true,
+  fanProductIds: [],
+  tickerItems: [
+    "New pieces every Friday",
+    "Free shipping over ₹999",
+    "Small runs only",
+    "14-day doorstep exchange",
+    "Heavyweight cotton",
+  ],
+};
+
 export const DEFAULT_MASTER_CONFIG = {
   slides: DEFAULT_HERO_SLIDES,
   spotlight: DEFAULT_HERO_SPOTLIGHT,
   tactical: DEFAULT_TACTICAL_DROP,
   archivedCatalog: DEFAULT_ARCHIVED_CATALOG,
+  offDaysHero: DEFAULT_OFF_DAYS_HERO,
+};
+
+const extractOffDaysHero = (raw) => {
+  if (raw?.offDaysHero && typeof raw.offDaysHero === "object") {
+    return {
+      ...DEFAULT_OFF_DAYS_HERO,
+      ...raw.offDaysHero,
+      fanProductIds: Array.isArray(raw.offDaysHero.fanProductIds)
+        ? raw.offDaysHero.fanProductIds
+        : DEFAULT_OFF_DAYS_HERO.fanProductIds,
+      tickerItems: Array.isArray(raw.offDaysHero.tickerItems)
+        ? raw.offDaysHero.tickerItems
+        : DEFAULT_OFF_DAYS_HERO.tickerItems,
+    };
+  }
+  // Compatibility fallback for backends without an explicit offDaysHero field yet
+  if (raw?.spotlight?.cardTheme === "off_days_v1" && raw.spotlight.customImage) {
+    try {
+      const parsed = JSON.parse(raw.spotlight.customImage);
+      if (parsed && typeof parsed === "object") {
+        return {
+          ...DEFAULT_OFF_DAYS_HERO,
+          ...parsed,
+          fanProductIds: Array.isArray(parsed.fanProductIds)
+            ? parsed.fanProductIds
+            : DEFAULT_OFF_DAYS_HERO.fanProductIds,
+          tickerItems: Array.isArray(parsed.tickerItems)
+            ? parsed.tickerItems
+            : DEFAULT_OFF_DAYS_HERO.tickerItems,
+        };
+      }
+    } catch {
+      // Ignore malformed compatibility JSON
+    }
+  }
+  return DEFAULT_OFF_DAYS_HERO;
 };
 
 /**
@@ -169,6 +226,7 @@ const sanitizeConfig = (raw) => {
           ? raw.archivedCatalog.cards
           : DEFAULT_ARCHIVED_CATALOG.cards,
     },
+    offDaysHero: extractOffDaysHero(raw),
   };
 };
 
@@ -257,17 +315,28 @@ export const uploadHeroImageFile = async (file) => {
  */
 export const saveHeroMasterConfig = async (config) => {
   const current = getHeroMasterConfig();
+  const nextOffDaysHero = {
+    ...DEFAULT_OFF_DAYS_HERO,
+    ...(current.offDaysHero || {}),
+    ...(config.offDaysHero || {}),
+  };
   const merged = {
     slides:
       Array.isArray(config.slides) && config.slides.length > 0
         ? config.slides
         : current.slides || DEFAULT_HERO_SLIDES,
-    spotlight: { ...current.spotlight, ...(config.spotlight || {}) },
+    spotlight: {
+      ...current.spotlight,
+      ...(config.spotlight || {}),
+      cardTheme: "off_days_v1",
+      customImage: JSON.stringify(nextOffDaysHero),
+    },
     tactical: { ...current.tactical, ...(config.tactical || {}) },
     archivedCatalog: {
       ...current.archivedCatalog,
       ...(config.archivedCatalog || {}),
     },
+    offDaysHero: nextOffDaysHero,
   };
 
   // 1. Optimistic local cache & event trigger for instant preview

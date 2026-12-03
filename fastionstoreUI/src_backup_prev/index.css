@@ -1,14 +1,16 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400..800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@200..900&display=swap");
 @import "tailwindcss";
 
 /* ---------- Design tokens ---------- */
 @theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* One typeface across the store, after the Field Day reference */
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-outfit: "Outfit", ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #141414;
   --color-ink-soft: #2a2a2a;
-  --color-canvas: #f6f3ee;
+  --color-canvas: #f2efea;
   --color-paper: #ffffff;
   --color-line: #e7e1d7;
   --color-muted: #6f6a62;
@@ -19,6 +21,87 @@
   --color-lilac: #e2d6ff;
   --color-mint: #cdeedb;
   --color-blush: #ffd9cf;
+  --color-sky: #6fb5e3;
+  --color-marigold: #e9a23b;
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.35s ease-out both;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  --animate-deal: deal 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-reveal-up: reveal-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-float-in: float-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  /* Cards are dealt from below into their fan slot (set via --tx/--ty/--tr) */
+  @keyframes deal {
+    from {
+      opacity: 0;
+      transform: translate3d(calc(var(--tx) * 0.2), 60vh, 0) rotate(calc(var(--tr) * 4)) scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--tr)) scale(1);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: rotate(var(--rot, 0deg)) scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(var(--rot, 0deg)) scale(1);
+    }
+  }
+  @keyframes reveal-up {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(0.25em);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 -10% 0);
+      transform: translateY(0);
+    }
+  }
+  @keyframes float-in {
+    from {
+      opacity: 0;
+      transform: translateY(32px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 rgb(255 255 255 / 0.85);
+    }
+    100% {
+      box-shadow: 0 0 0 16px rgb(255 255 255 / 0);
+    }
+  }
   /* legacy accents still used by admin screens */
   --color-volt: #d4ff3f;
   --color-cinnabar: #ff4d1f;
@@ -47,7 +130,7 @@
 
 /* Legacy variable names (admin + shared screens read these) mapped to the new system */
 :root {
-  --color-bg: #f6f3ee;
+  --color-bg: #f2efea;
   --color-bg-secondary: #ffffff;
   --color-surface: #efeae2;
   --color-surface-hover: #e7e1d7;
@@ -68,9 +151,9 @@
   --color-success: #16a34a;
   --color-error: #e5484d;
   --color-white: #ffffff;
-  --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Outfit", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -104,6 +187,64 @@
   }
 }
 
+/* Letters filled with photography */
+@utility photo-letter {
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  background-size: cover;
+}
+
+/* Hollow display numerals */
+/*
+ * Hollow display numerals. -webkit-text-stroke traces every contour of the
+ * variable font, so overlapping strokes show as cut lines inside glyphs.
+ * Instead the text is filled and the SVG filter in App.jsx keeps only its edge.
+ */
+@utility text-stroke {
+  color: var(--color-ink);
+  filter: url(#genz-outline);
+}
+
+/* Page headers: children rise in one after another */
+@utility stagger-in {
+  & > * {
+    animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  & > *:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  & > *:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  & > *:nth-child(4) {
+    animation-delay: 210ms;
+  }
+  & > *:nth-child(n + 5) {
+    animation-delay: 280ms;
+  }
+}
+
+@keyframes section-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Inner pages: top-level sections ease in as they scroll into view (home uses <Reveal>) */
+@supports (animation-timeline: view()) {
+  .page-reveal > :not(.drop-home) > section:not(:first-child) {
+    animation: section-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
 @utility hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -113,11 +254,13 @@
 }
 
 /* Editorial accent word used in headings across the store */
+/* Accent word in headings: "Everything in THE DROP" style */
 @utility text-outline-primary {
   font-family: var(--font-display);
-  font-style: italic;
   font-weight: 800;
-  color: var(--color-brand);
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  color: inherit;
 }
 @utility text-outline-red {
   font-family: var(--font-display);

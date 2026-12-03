@@ -27,22 +27,16 @@ import Sale from "./pages/Sale";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Footer from "./components/Footer";
-import ScrollToTop from "./components/ScrollToTop";
-
-const pageVariants = {
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: "easeOut" } },
-  exit: { opacity: 0, y: -10, transition: { duration: 0.2, ease: "easeIn" } },
-};
+import { routeVariants } from "./utils/motion";
 
 function AnimatedRouteWrapper({ children }) {
   return (
     <motion.div
-      variants={pageVariants}
+      variants={routeVariants}
       initial="initial"
       animate="animate"
       exit="exit"
-      className="w-full"
+      className="page-reveal w-full"
     >
       {children}
     </motion.div>
@@ -55,10 +49,17 @@ function AppContent() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
-      <ScrollToTop />
+      {/* Outline filter for .text-stroke numerals (clean edges, no overlapping contours) */}
+      <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
+        <filter id="genz-outline" colorInterpolationFilters="sRGB">
+          <feMorphology in="SourceAlpha" operator="erode" radius="1.4" result="inner" />
+          <feComposite in="SourceGraphic" in2="inner" operator="out" />
+        </filter>
+      </svg>
       {!isAdminRoute && <Navbar />}
       <main className={`flex-grow ${isAdminRoute ? "h-screen overflow-hidden" : "min-h-[90vh]"}`}>
-        <AnimatePresence mode="wait">
+        {/* Scroll to top once the old page has faded out, so it never jumps mid-transition */}
+        <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}>
           <Routes location={location} key={location.pathname}>
             <Route
               path="/"

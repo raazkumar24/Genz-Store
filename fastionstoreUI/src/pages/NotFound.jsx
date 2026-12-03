@@ -11,6 +11,7 @@ const NotFound = () => (
     </p>
     <div className="relative">
       <EmptyDrop
+        offset={5}
         title="This page left"
         accent="The chat"
         text="The link may be broken or the page moved. Let’s get you back to the fits."

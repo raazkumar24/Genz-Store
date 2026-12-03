@@ -32,14 +32,14 @@ export default function NextDrop() {
         <h2 className="mt-2 font-outfit text-5xl font-extralight italic tracking-tight text-ink/40 md:text-6xl">
           Friday, 6pm
         </h2>
-        <div className="mt-8 flex gap-2.5 md:gap-3" role="timer" aria-live="off">
+        <div className="mt-8 flex gap-2 sm:gap-2.5 md:gap-3" role="timer" aria-live="off">
           {parts.map((p, i) => (
             <div
               key={p.label}
-              className={`flex w-[72px] flex-col items-center rounded-2xl py-3 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.35)] md:w-[88px] ${p.tone}`}
+              className={`flex w-[clamp(60px,18vw,72px)] flex-col items-center rounded-2xl py-3 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.35)] md:w-[88px] ${p.tone}`}
               style={{ transform: `rotate(${[-3, 1.5, -1.5, 3][i]}deg)` }}
             >
-              <span className="text-4xl font-medium tabular-nums md:text-5xl">{String(p.value).padStart(2, "0")}</span>
+              <span className="text-[clamp(1.75rem,8vw,2.25rem)] font-medium tabular-nums md:text-5xl">{String(p.value).padStart(2, "0")}</span>
               <span className="text-[10px] uppercase tracking-[0.15em] opacity-70">{p.label}</span>
             </div>
           ))}

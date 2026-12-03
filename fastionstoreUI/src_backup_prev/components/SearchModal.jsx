@@ -1,72 +1,83 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
-import { Search, X, TrendingUp, ArrowRight, Clock, Trash2, ArrowUpRight } from 'lucide-react';
-import { useProducts } from '../context/ProductContext';
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowRight, ArrowUpRight, Clock, Search, Trash2, TrendingUp, X } from "lucide-react";
+import { useProducts } from "../context/ProductContext";
+import {
+  formatPrice,
+  getPricing,
+  getVariantImages,
+  onImageError,
+  pickDefaultVariant,
+  uniqueColors,
+} from "../utils/product";
+import { displayName, optimiseImage, primaryCategory } from "./drop/adapt";
+import { EASE_OUT } from "../utils/motion";
 
 const POPULAR_SEARCHES = [
-  'Oversized Tees',
-  'Heavyweight Hoodies',
-  'Baggy Cargos',
-  'Acid Wash',
-  '280 GSM Cotton',
-  'Clearance Sale',
-  'Black Oversized',
-  'Streetwear Men',
+  "Oversized Tees",
+  "Heavyweight Hoodies",
+  "Baggy Cargos",
+  "Acid Wash",
+  "280 GSM Cotton",
+  "Black",
+  "Streetwear",
+];
+
+const QUICK_DROPS = [
+  { label: "Oversized Tees", eyebrow: "Boxy cuts", link: "/collections/oversized-tees", tone: "bg-cloud" },
+  { label: "Hoodies", eyebrow: "380+ GSM", link: "/collections/hoodies", tone: "bg-lilac" },
+  { label: "Cargos", eyebrow: "Relaxed fit", link: "/collections/cargos", tone: "bg-mint" },
+  { label: "On Sale", eyebrow: "Markdowns", link: "/sale", tone: "bg-butter" },
 ];
 
 const SearchModal = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
   const { products } = useProducts();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState([]);
   const inputRef = useRef(null);
 
-  // Load recent searches from localStorage
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('genz_recent_searches');
-      if (saved) {
-        setRecentSearches(JSON.parse(saved).slice(0, 5));
-      }
+      const saved = localStorage.getItem("genz_recent_searches");
+      if (saved) setRecentSearches(JSON.parse(saved).slice(0, 6));
     } catch {
-      // Ignore localStorage error
+      // Ignore localStorage errors
     }
   }, []);
 
-  // Autofocus when modal opens
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 100);
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+      const t = setTimeout(() => inputRef.current?.focus(), 80);
+      document.body.style.overflow = "hidden";
+      return () => {
+        clearTimeout(t);
+        document.body.style.overflow = "";
+      };
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
+    document.body.style.overflow = "";
+    return undefined;
   }, [isOpen]);
 
-  // Keyboard navigation: Escape key closes modal
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
+      if (e.key === "Escape" && isOpen) onClose();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
   const saveRecentSearch = (term) => {
     const trimmed = term.trim();
     if (!trimmed) return;
     try {
-      const updated = [trimmed, ...recentSearches.filter((s) => s.toLowerCase() !== trimmed.toLowerCase())].slice(0, 6);
+      const updated = [
+        trimmed,
+        ...recentSearches.filter((s) => s.toLowerCase() !== trimmed.toLowerCase()),
+      ].slice(0, 6);
       setRecentSearches(updated);
-      localStorage.setItem('genz_recent_searches', JSON.stringify(updated));
+      localStorage.setItem("genz_recent_searches", JSON.stringify(updated));
     } catch {
       // Ignore
     }
@@ -76,7 +87,7 @@ const SearchModal = ({ isOpen, onClose }) => {
     e.stopPropagation();
     setRecentSearches([]);
     try {
-      localStorage.removeItem('genz_recent_searches');
+      localStorage.removeItem("genz_recent_searches");
     } catch {
       // Ignore
     }
@@ -95,46 +106,42 @@ const SearchModal = ({ isOpen, onClose }) => {
     handleSelectSearch(query);
   };
 
-  // Instant live matched products based on query
   const liveResults = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
     if (!trimmed || !products) return [];
 
     return products
       .map((product) => {
-        const matchedVariant = product.variants?.find((v) => {
-          const haystack = [v.color, v.size, ...(v.keywords || [])].join(' ').toLowerCase();
-          return haystack.includes(trimmed);
-        });
+        const matchedVariant = product.variants?.find((v) =>
+          [v.color, v.size, ...(v.keywords || [])].join(" ").toLowerCase().includes(trimmed),
+        );
 
         const haystack = [
           product.name,
           product.description,
           product.gender,
           product.brand,
-          Array.isArray(product.collection) ? product.collection.join(' ') : product.collection,
+          Array.isArray(product.collection) ? product.collection.join(" ") : product.collection,
           ...(product.variants || []).flatMap((v) => [v.color, v.size, ...(v.keywords || [])]),
         ]
           .filter(Boolean)
-          .join(' ')
+          .join(" ")
           .toLowerCase();
 
-        if (haystack.includes(trimmed)) {
-          const activeVar = matchedVariant || product.variants?.[0];
-          const img = activeVar?.images?.[0] || product.image || '/models/model1.png';
-          const price = activeVar?.salePrice && activeVar.isSale ? activeVar.salePrice : (activeVar?.price || product.price || 0);
-          const origPrice = activeVar?.price || product.price || 0;
+        if (!haystack.includes(trimmed)) return null;
 
-          return {
-            ...product,
-            activeImage: img,
-            activePrice: price,
-            originalPrice: origPrice,
-            isSale: activeVar?.isSale,
-            colorCount: product.variants ? new Set(product.variants.map((v) => v.color).filter(Boolean)).size : 0,
-          };
-        }
-        return null;
+        const activeVar = matchedVariant || pickDefaultVariant(product);
+        const images = getVariantImages(activeVar, product);
+        const pricing = getPricing(product, activeVar);
+        const colorCount = uniqueColors(product).length;
+
+        return {
+          product,
+          matchedVariantId: matchedVariant?._id || activeVar?._id,
+          image: optimiseImage(images[0], 320),
+          pricing,
+          colorCount,
+        };
       })
       .filter(Boolean)
       .slice(0, 6);
@@ -143,154 +150,176 @@ const SearchModal = ({ isOpen, onClose }) => {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex flex-col justify-start">
-          {/* Backdrop */}
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search store"
+          className="fixed inset-0 z-[100] flex flex-col justify-start px-3 pt-3 font-outfit sm:px-6 sm:pt-10"
+        >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-ink/60 backdrop-blur-md"
+            className="fixed inset-0 bg-ink/45 backdrop-blur-md"
           />
 
-          {/* Search Card Container */}
           <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.98 }}
+            initial={{ opacity: 0, y: -16, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 mx-auto w-full max-w-3xl bg-white shadow-2xl md:mt-12 md:rounded-2xl border border-line overflow-hidden flex flex-col max-h-[92vh]"
+            exit={{ opacity: 0, y: -12, scale: 0.985 }}
+            transition={{ duration: 0.24, ease: EASE_OUT }}
+            className="relative z-10 mx-auto flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-[28px] bg-paper shadow-[0_32px_90px_-24px_rgba(20,20,20,0.45)] ring-1 ring-black/5"
           >
-            {/* Search Input Bar */}
-            <div className="p-4 sm:p-5 border-b border-line bg-white">
-              <form onSubmit={handleFormSubmit} className="relative flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-canvas text-neutral-800">
-                  <Search size={20} strokeWidth={2.5} />
-                </div>
+            {/* Input bar */}
+            <form
+              onSubmit={handleFormSubmit}
+              className="flex items-center gap-3 border-b border-line px-4 py-3.5 sm:px-6 sm:py-4"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-canvas text-ink">
+                <Search size={18} strokeWidth={1.8} />
+              </span>
 
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search oversized tees, hoodies, cargos, wash..."
-                  className="w-full bg-transparent text-base sm:text-lg font-bold text-ink placeholder:text-neutral-400 focus:outline-none"
-                />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search tees, hoodies, cargos, wash…"
+                className="min-w-0 flex-1 bg-transparent text-base font-medium text-ink placeholder:text-muted/70 focus:outline-none sm:text-lg"
+              />
 
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => setQuery('')}
-                    className="flex h-8 w-8 items-center justify-center rounded-2xl bg-canvas text-muted hover:bg-neutral-200 hover:text-ink transition-colors"
-                  >
-                    <X size={16} strokeWidth={2.5} />
-                  </button>
-                )}
-
+              {query && (
                 <button
                   type="button"
-                  onClick={onClose}
-                  className="rounded-2xl border border-line px-3 py-2 text-xs font-extrabold uppercase tracking-wider text-neutral-600 hover:bg-canvas transition-colors"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-ink hover:text-white"
                 >
-                  ESC
+                  Clear
                 </button>
-              </form>
-            </div>
+              )}
 
-            {/* Modal Body: Live Results or Suggestions */}
-            <div className="overflow-y-auto p-4 sm:p-6 space-y-6 max-h-[calc(92vh-100px)]">
-              {/* If Query has matching live results */}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close search"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-canvas text-ink transition hover:bg-ink hover:text-white"
+              >
+                <X size={16} />
+              </button>
+            </form>
+
+            {/* Body */}
+            <div className="flex-1 space-y-7 overflow-y-auto p-4 sm:p-6">
+              {/* Live results */}
               {query.trim() && (
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-neutral-400">
-                      Live Product Drops ({liveResults.length})
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-muted">
+                      Matches ({liveResults.length})
                     </span>
                     {liveResults.length > 0 && (
                       <button
+                        type="button"
                         onClick={() => handleSelectSearch(query)}
-                        className="flex items-center gap-1 text-xs font-extrabold uppercase text-[var(--color-primary)] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-ink transition hover:text-brand"
                       >
-                        View All Matches <ArrowRight size={13} />
+                        View all results <ArrowRight size={13} />
                       </button>
                     )}
                   </div>
 
                   {liveResults.length === 0 ? (
-                    <div className="py-8 text-center bg-canvas rounded-2xl border border-line">
-                      <p className="text-sm font-bold text-neutral-800">No products found for "{query}"</p>
-                      <p className="text-xs text-muted mt-1">
-                        Try searching for "Oversized", "Hoodie", "Cargo", "Cotton", or "Black"
+                    <div className="rounded-[22px] bg-canvas px-5 py-9 text-center">
+                      <p className="text-base font-semibold text-ink">
+                        Nothing matches “{query}”
+                      </p>
+                      <p className="mt-1 text-sm text-muted">
+                        Try searching for Oversized, Hoodie, Cargo, Cotton, or Black.
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {liveResults.map((product) => (
-                        <div
-                          key={product._id}
-                          onClick={() => {
-                            saveRecentSearch(product.name);
-                            onClose();
-                            navigate(`/products/${product._id}`);
-                          }}
-                          className="flex items-center gap-3 p-2.5 rounded-2xl border border-line hover:border-neutral-300 bg-white hover:bg-canvas/80 transition-all cursor-pointer group"
-                        >
-                          <div className="h-16 w-14 rounded-2xl overflow-hidden bg-canvas shrink-0">
-                            <img
-                              src={product.activeImage}
-                              alt={product.name}
-                              className="h-full w-full object-cover group-hover:scale-105 transition-transform"
-                              onError={(e) => {
-                                e.target.src = '/models/model1.png';
-                              }}
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400 block truncate">
-                              {product.gender || 'Streetwear'} • {product.colorCount > 1 ? `${product.colorCount} Colors` : 'In Stock'}
-                            </span>
-                            <h4 className="text-xs font-bold text-ink uppercase truncate group-hover:text-[var(--color-primary)] transition-colors">
-                              {product.name}
-                            </h4>
-                            <div className="flex items-center gap-2 mt-1">
-                              <span className="text-xs font-extrabold text-ink">
-                                ₹{product.activePrice}
-                              </span>
-                              {product.isSale && product.originalPrice > product.activePrice && (
-                                <span className="text-[10px] font-bold text-neutral-400 line-through">
-                                  ₹{product.originalPrice}
-                                </span>
-                              )}
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      {liveResults.map(({ product, matchedVariantId, image, pricing, colorCount }) => {
+                        const url = `/products/${product._id}${matchedVariantId ? `?variant=${matchedVariantId}` : ""}`;
+                        return (
+                          <button
+                            key={product._id}
+                            type="button"
+                            onClick={() => {
+                              saveRecentSearch(displayName(product));
+                              onClose();
+                              navigate(url);
+                            }}
+                            className="group flex items-center gap-3.5 rounded-[20px] bg-canvas/70 p-2.5 text-left ring-1 ring-black/5 transition hover:bg-canvas"
+                          >
+                            <div className="aspect-[3/4] w-14 shrink-0 overflow-hidden rounded-[12px] bg-line">
+                              <img
+                                src={image}
+                                alt={displayName(product)}
+                                onError={onImageError}
+                                className="size-full object-cover transition duration-500 group-hover:scale-105"
+                              />
                             </div>
-                          </div>
-                          <ArrowUpRight size={16} className="text-neutral-400 group-hover:text-ink transition-colors shrink-0 mr-1" />
-                        </div>
-                      ))}
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-[11px] text-muted">
+                                {primaryCategory(product)}
+                                {colorCount > 1 ? ` · ${colorCount} colours` : ""}
+                              </p>
+                              <p className="truncate text-sm font-medium text-ink transition-colors group-hover:text-brand">
+                                {displayName(product)}
+                              </p>
+                              <div className="mt-1 flex items-center gap-2 text-xs tabular-nums">
+                                <span className="font-semibold text-ink">
+                                  {formatPrice(pricing.final)}
+                                </span>
+                                {pricing.onSale && pricing.price > pricing.final && (
+                                  <>
+                                    <span className="text-muted line-through">
+                                      {formatPrice(pricing.price)}
+                                    </span>
+                                    <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold text-brand">
+                                      -{pricing.discount}%
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-ink ring-1 ring-black/5 transition group-hover:bg-ink group-hover:text-white">
+                              <ArrowUpRight size={14} />
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Recent Searches */}
+              {/* Recent searches */}
               {recentSearches.length > 0 && (
                 <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-neutral-400">
-                      <Clock size={13} /> Recent Searches
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-muted">
+                      <Clock size={12} /> Recent
                     </span>
                     <button
+                      type="button"
                       onClick={clearRecentSearches}
-                      className="flex items-center gap-1 text-[11px] font-bold uppercase text-neutral-400 hover:text-red-500 transition-colors"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-muted transition hover:text-brand"
                     >
                       <Trash2 size={12} /> Clear
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {recentSearches.map((term, index) => (
+                    {recentSearches.map((term) => (
                       <button
-                        key={index}
+                        key={term}
+                        type="button"
                         onClick={() => handleSelectSearch(term)}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-canvas hover:bg-ink hover:text-white text-xs font-bold text-neutral-700 transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3.5 py-1.5 text-xs font-medium text-ink transition hover:bg-ink hover:text-white"
                       >
                         <Clock size={12} className="opacity-50" />
                         {term}
@@ -300,49 +329,52 @@ const SearchModal = ({ isOpen, onClose }) => {
                 </div>
               )}
 
-              {/* Trending & Popular Searches */}
+              {/* Popular */}
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-neutral-400 mb-2.5">
-                  <TrendingUp size={13} className="text-[var(--color-primary)]" /> Trending Streetwear Fits
-                </div>
+                <p className="mb-3 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-muted">
+                  <TrendingUp size={12} className="text-brand" /> Popular searches
+                </p>
                 <div className="flex flex-wrap gap-2">
-                  {POPULAR_SEARCHES.map((tag, idx) => (
+                  {POPULAR_SEARCHES.map((tag) => (
                     <button
-                      key={idx}
+                      key={tag}
+                      type="button"
                       onClick={() => handleSelectSearch(tag)}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl border border-line hover:border-neutral-900 hover:bg-ink hover:text-white text-xs font-bold text-neutral-800 transition-all shadow-2xs cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-ink ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
                     >
-                      <span className="h-1.5 w-1.5 rounded-2xl bg-[var(--color-primary)]"></span>
+                      <span className="size-1.5 rounded-full bg-brand" />
                       {tag}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Quick Category Jump */}
-              <div className="pt-3 border-t border-line">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-neutral-400 block mb-2">
-                  Explore Curated Drops
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[
-                    { label: 'Oversized Tees', link: '/collections/oversized' },
-                    { label: 'Heavy Hoodies', link: '/collections/hoodies' },
-                    { label: 'Baggy Cargos', link: '/collections/cargos' },
-                    { label: 'Clearance Sale', link: '/sale' },
-                  ].map((item, i) => (
+              {/* Quick drops */}
+              <div className="border-t border-line pt-5">
+                <p className="mb-3 text-[11px] uppercase tracking-[0.2em] text-muted">
+                  Browse by drop
+                </p>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {QUICK_DROPS.map((item) => (
                     <button
-                      key={i}
+                      key={item.link}
+                      type="button"
                       onClick={() => {
                         onClose();
                         navigate(item.link);
                       }}
-                      className="p-3 text-left rounded-2xl bg-canvas hover:bg-canvas border border-line transition-colors cursor-pointer"
+                      className={`group flex flex-col justify-between rounded-[20px] p-3.5 text-left transition hover:-translate-y-0.5 ${item.tone}`}
                     >
-                      <span className="text-xs font-extrabold uppercase text-ink block truncate">
-                        {item.label}
+                      <span className="text-[10px] uppercase tracking-[0.16em] text-ink/60">
+                        {item.eyebrow}
                       </span>
-                      <span className="text-[10px] text-muted font-medium">Browse Drop →</span>
+                      <span className="mt-3 flex items-center justify-between gap-1 text-sm font-semibold text-ink">
+                        <span className="truncate">{item.label}</span>
+                        <ArrowUpRight
+                          size={14}
+                          className="shrink-0 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        />
+                      </span>
                     </button>
                   ))}
                 </div>

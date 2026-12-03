@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { WishlistContext } from "./WishlistContext";
 import { useToast } from "./ToastContext";
+import { displayName } from "../components/drop/adapt";
 
 export const WishlistProvider = ({ children }) => {
   const [wishlist, setWishlist] = useState(() => {
@@ -25,15 +26,17 @@ export const WishlistProvider = ({ children }) => {
   const toggleWishlist = (product) => {
     if (!product || !product._id) return;
 
-    setWishlist((prev) => {
-      const exists = prev.some((item) => item._id === product._id);
-      if (exists) {
-        addToast(`Removed "${product.name.slice(0, 20)}..." from Wishlist`, "info");
-        return prev.filter((item) => item._id !== product._id);
-      } else {
-        addToast(`Added "${product.name.slice(0, 25)}..." to Wishlist`, "success", "heart");
-        return [...prev, product];
-      }
+    // Toast outside the state updater: updaters can run twice in dev, which doubled it.
+    const exists = wishlist.some((item) => item._id === product._id);
+    const image = product.variants?.find((v) => v.images?.length)?.images?.[0] || product.images?.[0] || "";
+    setWishlist((prev) =>
+      exists ? prev.filter((item) => item._id !== product._id) : [...prev.filter((item) => item._id !== product._id), product],
+    );
+    addToast(displayName(product), exists ? "info" : "heart", {
+      icon: exists ? "heart-off" : "heart",
+      title: exists ? "Removed from wishlist" : "Saved to wishlist",
+      image,
+      action: exists ? null : { label: "View", to: "/wishlist" },
     });
   };
 

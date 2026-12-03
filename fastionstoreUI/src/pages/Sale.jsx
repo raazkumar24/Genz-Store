@@ -144,14 +144,14 @@ const Sale = () => {
         aside={
           <div className="flex flex-col items-center md:items-end">
             <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-muted">This round ends in</p>
-            <div className="flex gap-2.5 md:gap-3" role="timer" aria-live="off">
+            <div className="flex gap-2 sm:gap-2.5 lg:gap-3" role="timer" aria-live="off">
               {tiles.map(([label, v, toneClass, rot]) => (
                 <div
                   key={label}
-                  className={`flex w-[72px] flex-col items-center rounded-2xl py-3 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.35)] md:w-[92px] ${toneClass}`}
+                  className={`flex w-[clamp(60px,17vw,72px)] flex-col items-center rounded-2xl py-3 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.35)] md:w-[68px] lg:w-[92px] ${toneClass}`}
                   style={{ transform: `rotate(${rot}deg)` }}
                 >
-                  <span className="text-4xl font-medium tabular-nums md:text-5xl">{String(v).padStart(2, "0")}</span>
+                  <span className="text-[clamp(1.75rem,8vw,2.25rem)] font-medium tabular-nums lg:text-5xl">{String(v).padStart(2, "0")}</span>
                   <span className="text-[10px] uppercase tracking-[0.15em] opacity-70">{label}</span>
                 </div>
               ))}

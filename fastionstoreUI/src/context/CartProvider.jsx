@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { CartContext } from "./CartContext";
 import { useToast } from "./ToastContext";
+import { displayName } from "../components/drop/adapt";
 import {
   addToCartAPI,
   updateCartAPI,
@@ -273,9 +274,11 @@ export const CartProvider = ({ children }) => {
       debouncedSync(updatedItems);
     }
 
-    addToast(`"${name.slice(0, 28)}" added to your bag`, "cart", {
+    addToast([size && `Size ${String(size).toUpperCase()}`, displayName(product)].filter(Boolean).join(" · "), "cart", {
       icon: "cart",
-      title: "Bag Updated",
+      title: "Added to bag",
+      image,
+      action: { label: "View bag", to: "/cart" },
     });
 
     // Async backend save — fire and forget with debounce

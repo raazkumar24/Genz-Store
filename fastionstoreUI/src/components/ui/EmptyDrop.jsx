@@ -5,11 +5,11 @@ import { useProducts } from "../../context/ProductContext";
 import CardStack from "./CardStack";
 
 /** Empty bag / wishlist / 404 state with a fan of live products to pull people back in. */
-export default function EmptyDrop({ title, accent, text, primary, secondary }) {
+export default function EmptyDrop({ title, accent, text, primary, secondary, offset = 0 }) {
   const { products } = useProducts();
   return (
     <section className="mx-auto flex max-w-2xl flex-col items-center px-5 py-16 text-center font-outfit md:py-24">
-      <CardStack products={products} count={3} size={110} />
+      <CardStack products={products} count={3} offset={offset} size={110} />
       <h1 className="mt-10">
         <span className="block text-3xl font-light tracking-tight md:text-4xl">{title}</span>
         <span className="block text-5xl font-bold uppercase leading-[0.9] tracking-[-0.03em] md:text-7xl">{accent}</span>

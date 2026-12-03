@@ -48,15 +48,15 @@ const SimilarProducts = ({ currentProduct, allProducts }) => {
   if (displayProducts.length === 0) return null;
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+    <section className="mx-auto w-full max-w-7xl px-5 pb-20 sm:px-6 lg:px-8">
       <SectionHeader
         eyebrow="You might also like"
-        title="Pairs"
-        accent="well with"
+        title="Pairs well"
+        accent="With this"
         link="/new-arrivals"
         linkLabel="Shop more"
       />
-      <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
         {displayProducts.map((product) => (
           <ProductCard key={product._id} product={product} />
         ))}

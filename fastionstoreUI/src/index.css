@@ -26,6 +26,8 @@
 
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade: fade 0.35s ease-out both;
+  --animate-page-in: fade 0.3s ease-out both;
+  /* Ring expands with transform/opacity only, so it never repaints */
   --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
 
   @keyframes rise {
@@ -96,10 +98,12 @@
   }
   @keyframes pulse-ring {
     0% {
-      box-shadow: 0 0 0 0 rgb(255 255 255 / 0.85);
+      opacity: 0.85;
+      transform: scale(1);
     }
     100% {
-      box-shadow: 0 0 0 16px rgb(255 255 255 / 0);
+      opacity: 0;
+      transform: scale(2.15);
     }
   }
   /* legacy accents still used by admin screens */
@@ -225,6 +229,20 @@
   }
 }
 
+/* Chat "typing" dots in the reviews section */
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
 @keyframes section-in {
   from {
     opacity: 0;
@@ -236,13 +254,88 @@
   }
 }
 
-/* Inner pages: top-level sections ease in as they scroll into view (home uses <Reveal>) */
+/* Inner pages: top-level sections ease in as they scroll into view (home uses <Reveal>).
+   Sections holding a product grid are skipped: their cards already rise in one by one. */
 @supports (animation-timeline: view()) {
-  .page-reveal > :not(.drop-home) > section:not(:first-child) {
+  .page-reveal > :not(.drop-home) > section:not(:first-child):not(:has(.product-grid)) {
     animation: section-in linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 35%;
   }
+}
+
+/* Pre-mounted hero layer: entrance animations wait (frozen at frame 0) until it is revealed */
+.hero-paused,
+.hero-paused * {
+  animation-play-state: paused !important;
+}
+
+/*
+ * Leaving hero layer: every entrance plays backwards, quickly. A new animation
+ * name is needed to restart a finished animation, so each gets a "-back" copy
+ * run in reverse (fill "both" then holds the hidden first frame).
+ */
+@keyframes deal-back {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(var(--tx) * 0.2), 60vh, 0) rotate(calc(var(--tr) * 4)) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--tr)) scale(1);
+  }
+}
+@keyframes pop-back {
+  from {
+    opacity: 0;
+    transform: rotate(var(--rot, 0deg)) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg)) scale(1);
+  }
+}
+@keyframes rise-back {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade-back {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.hero-out .animate-deal {
+  animation-name: deal-back;
+}
+.hero-out .animate-pop {
+  animation-name: pop-back;
+}
+/* Headline leaves with opacity/transform only; animating clip-path would repaint every frame */
+.hero-out .animate-reveal-up {
+  animation-name: rise-back;
+}
+.hero-out .animate-rise {
+  animation-name: rise-back;
+}
+.hero-out .animate-fade {
+  animation-name: fade-back;
+}
+.hero-out :is(.animate-deal, .animate-pop, .animate-reveal-up, .animate-rise, .animate-fade) {
+  animation-direction: reverse;
+  animation-duration: 0.55s;
+  animation-delay: var(--out-delay, 0ms) !important;
+}
+.hero-out :is(.animate-fade, .animate-rise, .animate-pop) {
+  animation-duration: 0.35s;
 }
 
 @utility hide-scrollbar {

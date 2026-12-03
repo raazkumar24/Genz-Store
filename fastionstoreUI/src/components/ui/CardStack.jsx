@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { coverImage, displayName, productKey } from "../drop/adapt";
 
@@ -6,17 +6,37 @@ import { coverImage, displayName, productKey } from "../drop/adapt";
  * A small fan of product cards dealt in on mount. Used by page headers,
  * auth screens and empty states so every page shares the hero's language.
  */
-export default function CardStack({ products = [], count = 4, size = 132, className = "", linked = true }) {
-  const cards = products.slice(0, count);
-  if (!cards.length) return null;
+export default function CardStack({ products = [], count = 4, offset = 0, size: maxSize = 132, className = "", linked = true }) {
+  // `offset` lets each page fan out a different set of pieces from the same catalogue.
+  const start = products.length ? offset % products.length : 0;
+  const cards = [...products.slice(start), ...products.slice(0, start)].slice(0, count);
   const n = cards.length;
+  const spanFactor = 1 + (n - 1) * 0.62;
+  const ref = useRef(null);
+  const [room, setRoom] = useState(Infinity);
+
+  // Shrink the cards so the whole fan fits its container on narrow screens.
+  useLayoutEffect(() => {
+    const parent = ref.current?.parentElement;
+    if (!parent) return;
+    const measure = () => setRoom(parent.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(parent);
+    return () => ro.disconnect();
+  }, [n]);
+
+  if (!n) return null;
+  // The outer cards tilt and lift a little, so keep a small margin.
+  const size = Math.max(64, Math.min(maxSize, (room - 16) / spanFactor));
   const h = size * 1.3;
 
   return (
     <div
+      ref={ref}
       aria-hidden={!linked}
       className={`relative ${className}`}
-      style={{ height: h * 1.15, width: size + (n - 1) * size * 0.62 }}
+      style={{ height: h * 1.15, width: size * spanFactor }}
     >
       {cards.map((p, i) => {
         const c = i - (n - 1) / 2;

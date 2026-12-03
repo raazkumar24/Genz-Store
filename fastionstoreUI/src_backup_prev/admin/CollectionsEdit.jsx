@@ -24,36 +24,34 @@ import { formatHeroImageUrl } from "../services/heroShowcaseService";
 import { useProducts } from "../context/ProductContext";
 import { useToast } from "../context/ToastContext";
 
-// Mirrors the storefront "Shop by vibe" grid: first 5 active collections, toned by position
-const HOMEPAGE_SLOTS = 5;
 const TONES = ["bg-cloud", "bg-lilac", "bg-mint", "bg-butter", "bg-blush"];
 
 const inputCls =
-  "w-full rounded-2xl border border-line bg-canvas px-4 py-2.5 text-sm font-semibold placeholder:font-medium placeholder:text-muted/80 focus:border-ink focus:bg-white focus:outline-none";
+  "w-full rounded-[16px] bg-canvas px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-black/5 placeholder:text-muted/70 focus:bg-white focus:outline-none focus:ring-ink";
 
 const previewSrc = (src) => (!src ? "" : src.startsWith("blob:") ? src : formatHeroImageUrl(src));
 
-/** Same look as a storefront collection tile. */
+/** Storefront-style collection tile preview. */
 const Tile = ({ name, subtitle, image, tone, big, className = "" }) => (
-  <div className={`relative overflow-hidden rounded-[24px] ${tone} ${className}`}>
+  <div className={`relative overflow-hidden rounded-[22px] ${tone} ${className}`}>
     {image ? (
-      <img src={previewSrc(image)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <img src={previewSrc(image)} alt="" className="absolute inset-0 size-full object-cover" />
     ) : (
       <span className="absolute inset-0 grid place-items-center text-ink/30">
         <ImageIcon size={28} />
       </span>
     )}
-    <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-transparent" />
+    <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
     <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
       <div className="min-w-0">
-        {subtitle && <p className="truncate text-xs font-semibold text-white/75">{subtitle}</p>}
+        {subtitle && <p className="truncate text-xs text-white/75">{subtitle}</p>}
         <p
-          className={`break-words font-display font-extrabold leading-none tracking-tight ${big ? "text-3xl" : "text-2xl"}`}
+          className={`break-words font-bold leading-none tracking-tight ${big ? "text-3xl" : "text-2xl"}`}
         >
           {name || "Collection name"}
         </p>
       </div>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-ink">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-ink">
         <ArrowUpRight size={16} />
       </span>
     </div>
@@ -68,21 +66,19 @@ const CollectionsEdit = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [collectionToDelete, setCollectionToDelete] = useState(null);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
 
-  // Form State
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [link, setLink] = useState("");
   const [bgColor, setBgColor] = useState("bg-[#e0f2fe]");
   const [order, setOrder] = useState(0);
-  const [imageMode, setImageMode] = useState("file"); // "file" | "url"
+  const [imageMode, setImageMode] = useState("file");
   const [imageUrl, setImageUrl] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
@@ -104,7 +100,6 @@ const CollectionsEdit = () => {
     loadCollections();
   }, [loadCollections]);
 
-  // Map product counts to each collection
   const collectionProductCounts = useMemo(() => {
     const counts = {};
     (products || []).forEach((p) => {
@@ -116,15 +111,12 @@ const CollectionsEdit = () => {
 
       cols.forEach((c) => {
         const key = c.trim().toLowerCase();
-        if (key) {
-          counts[key] = (counts[key] || 0) + 1;
-        }
+        if (key) counts[key] = (counts[key] || 0) + 1;
       });
     });
     return counts;
   }, [products]);
 
-  // Filtered collections
   const filteredCollections = useMemo(() => {
     let list = [...collections];
     if (searchTerm.trim()) {
@@ -139,19 +131,6 @@ const CollectionsEdit = () => {
     list.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
     return list;
   }, [collections, searchTerm]);
-
-  // Homepage slot (1-5) for each collection, matching the storefront ordering
-  const homepageSlot = useMemo(() => {
-    const map = {};
-    [...collections]
-      .filter((c) => c.isActive !== false)
-      .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
-      .slice(0, HOMEPAGE_SLOTS)
-      .forEach((c, i) => {
-        map[c._id] = i;
-      });
-    return map;
-  }, [collections]);
 
   const openAddModal = () => {
     setEditingId(null);
@@ -209,12 +188,10 @@ const CollectionsEdit = () => {
       addToast("Please enter a collection name", "error");
       return;
     }
-
     if (imageMode === "url" && !imageUrl.trim() && !editingId) {
       addToast("Please enter an image URL", "error");
       return;
     }
-
     if (imageMode === "file" && !imageFile && !editingId) {
       addToast("Please select an image file to upload", "error");
       return;
@@ -248,10 +225,10 @@ const CollectionsEdit = () => {
 
       if (editingId) {
         await updateCollection(editingId, formData);
-        addToast(`Collection "${name}" updated successfully!`, "success");
+        addToast(`Collection "${name}" updated!`, "success");
       } else {
         await createCollection(formData);
-        addToast(`Collection "${name}" created successfully!`, "success");
+        addToast(`Collection "${name}" created!`, "success");
       }
 
       setIsModalOpen(false);
@@ -292,27 +269,25 @@ const CollectionsEdit = () => {
     }
   };
 
-  const modalSlot = editingId != null ? homepageSlot[editingId] : undefined;
-
   return (
-    <div className="w-full space-y-4 pb-16">
+    <div className="w-full space-y-4 pb-16 font-outfit">
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 rounded-[28px] bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-[26px] bg-white p-3 ring-1 ring-black/5 sm:flex-row sm:items-center sm:justify-between">
         <label className="relative flex-1 sm:max-w-md">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             placeholder="Search name, subtitle or slug…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-full border border-line bg-canvas py-2.5 pl-11 pr-10 text-sm font-semibold placeholder:font-medium placeholder:text-muted focus:border-ink focus:bg-white focus:outline-none"
+            className="w-full rounded-full bg-canvas py-2.5 pl-11 pr-10 text-xs font-semibold text-ink ring-1 ring-black/5 placeholder:font-normal placeholder:text-muted focus:bg-white focus:outline-none focus:ring-ink"
           />
           {searchTerm && (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => setSearchTerm("")}
-              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-white hover:text-ink"
+              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-white hover:text-ink"
             >
               <X size={14} />
             </button>
@@ -322,29 +297,29 @@ const CollectionsEdit = () => {
           <button
             type="button"
             onClick={() => setIsResetConfirmOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-muted transition hover:bg-canvas hover:text-ink"
+            className="inline-flex items-center gap-2 rounded-full bg-canvas px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-line hover:text-ink"
           >
-            <RotateCcw size={15} />
+            <RotateCcw size={14} />
             Defaults
           </button>
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-brand"
           >
-            <Plus size={16} />
+            <Plus size={15} />
             Add collection
           </button>
         </div>
       </div>
 
-      {/* How it shows on the storefront */}
-      <div className="flex items-start gap-3 rounded-[24px] bg-butter px-5 py-4 text-sm">
+      {/* Storefront note */}
+      <div className="flex items-start gap-3 rounded-[22px] bg-butter px-5 py-4 text-sm ring-1 ring-black/5">
         <Layers size={18} className="mt-0.5 shrink-0" />
-        <p>
-          The homepage <b>“Shop by vibe”</b> grid shows the <b>first {HOMEPAGE_SLOTS}</b>{" "}
-          collections by display order. <b>#1</b> gets the large tile. Every collection also has its
-          own page at its link.
+        <p className="text-xs leading-relaxed sm:text-sm">
+          Collections power the <b>Shop hover menu</b> (first 5 by order), mobile{" "}
+          <b>“Shop by vibe”</b> drawer, and <b>/collections/:slug</b> catalog pages. Any image or
+          text updated here updates the Shop menu automatically.
         </p>
       </div>
 
@@ -352,15 +327,15 @@ const CollectionsEdit = () => {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-[340px] animate-pulse rounded-[28px] bg-white" />
+            <div key={i} className="h-[340px] animate-pulse rounded-[26px] bg-white" />
           ))}
         </div>
       ) : filteredCollections.length === 0 ? (
-        <div className="rounded-[28px] bg-white px-6 py-16 text-center">
-          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-lilac">
+        <div className="rounded-[26px] bg-white px-6 py-16 text-center ring-1 ring-black/5">
+          <span className="mx-auto grid size-16 place-items-center rounded-full bg-lilac">
             <Layers size={24} />
           </span>
-          <p className="mt-4 font-display text-2xl font-extrabold tracking-tight">
+          <p className="mt-4 text-2xl font-bold tracking-tight">
             {searchTerm ? "Nothing matches" : "No collections yet"}
           </p>
           <p className="mt-1 text-sm text-muted">
@@ -370,71 +345,63 @@ const CollectionsEdit = () => {
             <button
               type="button"
               onClick={openAddModal}
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white hover:bg-brand"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand"
             >
-              <Plus size={16} /> Add collection
+              <Plus size={15} /> Add collection
             </button>
           )}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {filteredCollections.map((col) => {
-            const slot = homepageSlot[col._id];
-            const onHome = slot !== undefined;
+          {filteredCollections.map((col, idx) => {
             const count =
               collectionProductCounts[col.slug?.toLowerCase()] ||
               collectionProductCounts[col.name?.toLowerCase()] ||
               0;
             return (
-              <article key={col._id} className="flex flex-col rounded-[28px] bg-white p-2">
+              <article
+                key={col._id}
+                className="flex flex-col rounded-[26px] bg-white p-2.5 ring-1 ring-black/5"
+              >
                 <div className="relative">
                   <Tile
                     name={col.name}
                     subtitle={col.subtitle}
                     image={col.image}
-                    tone={onHome ? TONES[slot % TONES.length] : "bg-canvas"}
-                    big={slot === 0}
+                    tone={TONES[idx % TONES.length]}
+                    big={idx === 0}
                     className="h-56"
                   />
-                  <span
-                    className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold ${
-                      onHome ? "bg-white text-ink" : "bg-ink/70 text-white backdrop-blur"
-                    }`}
-                  >
-                    {onHome ? `#${slot + 1} on homepage` : "Not on homepage"}
+                  <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-ink">
+                    Order #{col.order ?? idx + 1}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col px-3 pb-2 pt-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate font-display text-lg font-extrabold tracking-[-0.02em]">
-                        {col.name}
-                      </p>
-                      <p className="mt-0.5 flex items-center gap-1 truncate text-xs font-semibold text-muted">
+                      <p className="truncate text-lg font-bold tracking-tight">{col.name}</p>
+                      <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted">
                         <LinkIcon size={12} />
                         {col.link || `/collections/${col.slug}`}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-canvas px-2.5 py-1 text-xs font-bold">
-                      Order {col.order ?? 0}
+                    <span className="shrink-0 rounded-full bg-canvas px-2.5 py-1 text-xs font-semibold tabular-nums">
+                      {count} {count === 1 ? "item" : "items"}
                     </span>
                   </div>
-                  <p className="mt-2 text-xs font-semibold text-muted">
-                    {count} {count === 1 ? "product" : "products"} tagged
-                  </p>
                   <div className="mt-4 flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => openEditModal(col)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-brand"
                     >
-                      <PenLine size={14} /> Edit
+                      <PenLine size={13} /> Edit
                     </button>
                     <button
                       type="button"
                       aria-label={`Delete ${col.name}`}
                       onClick={() => setCollectionToDelete(col)}
-                      className="grid h-10 w-10 place-items-center rounded-full border border-line text-muted transition hover:border-blush hover:bg-blush hover:text-red-600"
+                      className="grid size-10 place-items-center rounded-full bg-canvas text-muted transition hover:bg-blush hover:text-red-600"
                     >
                       <Trash2 size={15} />
                     </button>
@@ -449,23 +416,23 @@ const CollectionsEdit = () => {
       {/* Edit / create modal */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => !saving && setIsModalOpen(false)}
         >
           <form
             onSubmit={handleSubmit}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[28px] bg-white sm:rounded-[28px]"
+            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[28px] bg-white ring-1 ring-black/5 sm:rounded-[28px]"
           >
             <div className="flex items-center justify-between gap-4 px-6 pb-2 pt-6">
-              <h3 className="font-display text-2xl font-extrabold tracking-[-0.03em]">
+              <h3 className="text-2xl font-bold tracking-tight">
                 {editingId ? "Edit collection" : "New collection"}
               </h3>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setIsModalOpen(false)}
-                className="grid h-10 w-10 place-items-center rounded-full bg-canvas hover:bg-line"
+                className="grid size-10 place-items-center rounded-full bg-canvas hover:bg-line"
               >
                 <X size={18} />
               </button>
@@ -474,7 +441,9 @@ const CollectionsEdit = () => {
             <div className="grid flex-1 gap-6 overflow-y-auto px-6 py-4 md:grid-cols-[1fr_300px]">
               <div className="space-y-4">
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-bold">Name *</span>
+                  <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                    Name *
+                  </span>
                   <input
                     type="text"
                     required
@@ -485,7 +454,9 @@ const CollectionsEdit = () => {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-bold">Subtitle</span>
+                  <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                    Subtitle
+                  </span>
                   <input
                     type="text"
                     value={subtitle}
@@ -497,7 +468,9 @@ const CollectionsEdit = () => {
                 </label>
                 <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-bold">Link</span>
+                    <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                      Link
+                    </span>
                     <input
                       type="text"
                       value={link}
@@ -507,7 +480,9 @@ const CollectionsEdit = () => {
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-bold">Order</span>
+                    <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                      Order
+                    </span>
                     <input
                       type="number"
                       value={order}
@@ -522,8 +497,10 @@ const CollectionsEdit = () => {
 
                 <div>
                   <div className="mb-1.5 flex items-center justify-between gap-3">
-                    <span className="text-sm font-bold">Image *</span>
-                    <div className="flex rounded-full bg-canvas p-1 text-xs font-bold">
+                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                      Image *
+                    </span>
+                    <div className="flex rounded-full bg-canvas p-1 text-xs font-semibold">
                       {[
                         ["file", "Upload"],
                         ["url", "URL"],
@@ -550,7 +527,7 @@ const CollectionsEdit = () => {
                         className="absolute inset-0 cursor-pointer opacity-0"
                       />
                       <Upload size={22} className="text-muted" />
-                      <span className="mt-2 text-sm font-bold">
+                      <span className="mt-2 text-sm font-semibold">
                         {imageFile ? imageFile.name : "Click or drop an image"}
                       </span>
                       <span className="text-xs text-muted">
@@ -573,20 +550,17 @@ const CollectionsEdit = () => {
               </div>
 
               <div>
-                <p className="mb-1.5 text-sm font-bold">Preview</p>
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                  Preview
+                </p>
                 <Tile
                   name={name}
                   subtitle={subtitle}
                   image={imagePreview}
-                  tone={TONES[(modalSlot ?? 0) % TONES.length]}
+                  tone={TONES[0]}
                   big
                   className="h-80"
                 />
-                <p className="mt-2 text-xs text-muted">
-                  {modalSlot !== undefined
-                    ? `Currently #${modalSlot + 1} on the homepage.`
-                    : "Shown on the homepage if it’s within the first 5 by order."}
-                </p>
               </div>
             </div>
 
@@ -594,14 +568,14 @@ const CollectionsEdit = () => {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-full border border-line px-5 py-2.5 text-sm font-bold hover:border-ink"
+                className="rounded-full bg-canvas px-5 py-2.5 text-xs font-semibold hover:bg-line"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-full bg-ink px-6 py-2.5 text-sm font-bold text-white transition hover:bg-brand disabled:opacity-50"
+                className="rounded-full bg-ink px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-brand disabled:opacity-50"
               >
                 {saving ? "Saving…" : editingId ? "Save changes" : "Create collection"}
               </button>
@@ -612,14 +586,12 @@ const CollectionsEdit = () => {
 
       {/* Delete confirmation */}
       {collectionToDelete && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="w-full max-w-md rounded-t-[28px] bg-white p-6 sm:rounded-[28px] sm:p-7">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-blush text-red-600">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="w-full max-w-md rounded-t-[28px] bg-white p-6 ring-1 ring-black/5 sm:rounded-[28px] sm:p-7">
+            <span className="grid size-14 place-items-center rounded-full bg-blush text-red-600">
               <Trash2 size={22} />
             </span>
-            <h3 className="mt-4 font-display text-2xl font-extrabold tracking-[-0.03em]">
-              Delete this collection?
-            </h3>
+            <h3 className="mt-4 text-2xl font-bold tracking-tight">Delete this collection?</h3>
             <p className="mt-1 text-sm text-muted">
               <b className="text-ink">{collectionToDelete.name}</b> will be removed. Products stay
               in your catalog.
@@ -628,14 +600,14 @@ const CollectionsEdit = () => {
               <button
                 type="button"
                 onClick={() => setCollectionToDelete(null)}
-                className="rounded-full border border-line px-5 py-2.5 text-sm font-bold hover:border-ink"
+                className="rounded-full bg-canvas px-5 py-2.5 text-xs font-semibold hover:bg-line"
               >
                 Keep it
               </button>
               <button
                 type="button"
                 onClick={confirmDelete}
-                className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700"
+                className="rounded-full bg-red-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-red-700"
               >
                 Delete
               </button>
@@ -646,12 +618,12 @@ const CollectionsEdit = () => {
 
       {/* Reset defaults confirmation */}
       {isResetConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="w-full max-w-md rounded-t-[28px] bg-white p-6 sm:rounded-[28px] sm:p-7">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-butter">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="w-full max-w-md rounded-t-[28px] bg-white p-6 ring-1 ring-black/5 sm:rounded-[28px] sm:p-7">
+            <span className="grid size-14 place-items-center rounded-full bg-butter">
               <AlertTriangle size={22} />
             </span>
-            <h3 className="mt-4 font-display text-2xl font-extrabold tracking-[-0.03em]">
+            <h3 className="mt-4 text-2xl font-bold tracking-tight">
               Reset to default collections?
             </h3>
             <p className="mt-1 text-sm text-muted">
@@ -661,14 +633,14 @@ const CollectionsEdit = () => {
               <button
                 type="button"
                 onClick={() => setIsResetConfirmOpen(false)}
-                className="rounded-full border border-line px-5 py-2.5 text-sm font-bold hover:border-ink"
+                className="rounded-full bg-canvas px-5 py-2.5 text-xs font-semibold hover:bg-line"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleResetDefaults}
-                className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white hover:bg-brand"
+                className="rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand"
               >
                 Reset
               </button>
