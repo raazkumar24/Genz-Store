@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { formatHeroImageUrl } from "../../services/heroShowcaseService";
 import { softCase } from "../home/useHeroConfig";
+import { optimiseImage } from "./adapt";
 import Reveal from "./Reveal";
 
 const TIMES = ["09:00", "13:30", "18:00", "21:30", "23:45"];
@@ -48,7 +49,7 @@ export default function DayOff({ catalog }) {
               <Reveal className="[direction:ltr] md:col-span-6">
                 <div className={`group relative overflow-hidden rounded-[20px] bg-line ${ASPECTS[i % ASPECTS.length]}`}>
                   <img
-                    src={formatHeroImageUrl(card.image)}
+                    src={optimiseImage(formatHeroImageUrl(card.image), 1200)}
                     alt={softCase(card.title)}
                     loading="lazy"
                     className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"

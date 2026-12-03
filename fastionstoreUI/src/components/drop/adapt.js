@@ -45,7 +45,15 @@ export const displayName = (p) => {
   return words.slice(0, 6).join(" ") || full;
 };
 
-export const coverImage = (p) => getVariantImages(pickDefaultVariant(p), p)[0] || FALLBACK_IMAGE;
+/** Asks Cloudinary for a right-sized, auto-format image instead of the full upload. */
+export const optimiseImage = (url, width = 700) => {
+  if (typeof url !== "string" || !url.includes("res.cloudinary.com") || !url.includes("/upload/")) return url;
+  if (/\/upload\/[^/]*(w_|f_auto|q_auto)/.test(url)) return url;
+  return url.replace("/upload/", `/upload/f_auto,q_auto,c_limit,w_${width}/`);
+};
+
+export const coverImage = (p, width = 700) =>
+  optimiseImage(getVariantImages(pickDefaultVariant(p), p)[0], width) || FALLBACK_IMAGE;
 
 /**
  * Groups a product's variants by colour so the UI can offer

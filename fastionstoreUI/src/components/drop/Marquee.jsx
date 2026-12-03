@@ -4,7 +4,7 @@ import { coverImage } from "./adapt";
 const WORDS = ["No seasons", "New every Friday", "Free shipping over ₹999", "Small runs only"];
 
 export default function Marquee({ products }) {
-  const images = products.map(coverImage);
+  const images = products.map((p) => coverImage(p, 240));
   const row = [...WORDS, ...WORDS];
   return (
     <section className="overflow-hidden py-10 font-outfit md:py-16" aria-label={WORDS.join(". ")}>

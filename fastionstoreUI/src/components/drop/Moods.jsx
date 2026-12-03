@@ -3,18 +3,18 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { formatHeroImageUrl } from "../../services/heroShowcaseService";
 import { softCase } from "../home/useHeroConfig";
-import { toneFor } from "./adapt";
-import { useScrollProgress } from "./useScroll";
+import { optimiseImage, toneFor } from "./adapt";
+import { useScrollValue } from "./useScroll";
 
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six"];
 
 /** Admin hero slides presented as scroll-switched "moods". */
 export default function Moods({ slides = [] }) {
-  const [ref, p] = useScrollProgress();
   const moods = slides.filter((s) => s?.image).slice(0, 5);
-  if (!moods.length) return null;
+  const count = moods.length;
+  const [ref, active] = useScrollValue((p) => Math.max(0, Math.min(count - 1, Math.floor(p * count))), 0);
+  if (!count) return null;
 
-  const active = Math.min(moods.length - 1, Math.floor(p * moods.length));
   const mood = moods[active];
   const word = (s) => softCase(s.tag || s.badge || "Mood").split(/\s+/)[0];
 
@@ -62,7 +62,7 @@ export default function Moods({ slides = [] }) {
                     pointerEvents: offset === 0 ? "auto" : "none",
                   }}
                 >
-                  <img src={formatHeroImageUrl(m.image)} alt="" className="size-full object-cover" />
+                  <img src={optimiseImage(formatHeroImageUrl(m.image), 900)} alt="" className="size-full object-cover" />
                 </Link>
               );
             })}

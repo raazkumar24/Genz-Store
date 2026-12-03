@@ -5,7 +5,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Heart, ShoppingBag, X } from "
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { formatPrice, getPricing, isNewArrival, onImageError } from "../../utils/product";
-import { capitalise, colourOptions, displayName, primaryCategory, productKey, stockNote, toneFor } from "./adapt";
+import { capitalise, colourOptions, coverImage, displayName, optimiseImage, primaryCategory, productKey, stockNote, toneFor } from "./adapt";
 
 /** Full-screen, colour-washed product view (rendered in a portal above route transitions). */
 export default function QuickView({ products, index, onIndex, onClose }) {
@@ -102,7 +102,7 @@ function Body({ products, index, onIndex, onClose }) {
               style={{ backgroundColor: tone.backdrop }}
             >
               <img
-                src={images[imageIdx] || images[0]}
+                src={optimiseImage(images[imageIdx] || images[0], 1000)}
                 alt={`${displayName(product)}${option?.color ? ` in ${option.color}` : ""}`}
                 onError={onImageError}
                 className="size-full object-cover"
@@ -245,7 +245,7 @@ function Body({ products, index, onIndex, onClose }) {
               }`}
               style={{ backgroundColor: toneFor(i).backdrop }}
             >
-              <img src={colourOptions(p)[0]?.images[0]} alt="" onError={onImageError} className="size-full object-cover" />
+              <img src={coverImage(p, 120)} alt="" onError={onImageError} className="size-full object-cover" />
             </button>
           ))}
         </div>

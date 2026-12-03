@@ -51,7 +51,6 @@ const Navbar = () => {
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const location = useLocation();
-  const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -63,13 +62,6 @@ const Navbar = () => {
   }));
   const accountRef = useRef(null);
   const megaTimer = useRef(null);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     const sync = () =>
@@ -142,7 +134,7 @@ const Navbar = () => {
     <>
       <header
         className={`sticky top-0 z-50 font-outfit transition-colors duration-300 ${
-          scrolled || megaOpen ? "bg-canvas/85 backdrop-blur-xl" : "bg-canvas"
+          megaOpen ? "bg-canvas/95" : "bg-canvas"
         }`}
       >
         <nav
