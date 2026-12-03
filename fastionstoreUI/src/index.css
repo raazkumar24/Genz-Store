@@ -1,10 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400..800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400..800&family=Outfit:wght@200..900&display=swap");
 @import "tailwindcss";
 
 /* ---------- Design tokens ---------- */
 @theme {
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-outfit: "Outfit", ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #141414;
   --color-ink-soft: #2a2a2a;
@@ -19,6 +20,39 @@
   --color-lilac: #e2d6ff;
   --color-mint: #cdeedb;
   --color-blush: #ffd9cf;
+  --color-sky: #6fb5e3;
+  --color-marigold: #e9a23b;
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.35s ease-out both;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 rgb(255 255 255 / 0.85);
+    }
+    100% {
+      box-shadow: 0 0 0 16px rgb(255 255 255 / 0);
+    }
+  }
   /* legacy accents still used by admin screens */
   --color-volt: #d4ff3f;
   --color-cinnabar: #ff4d1f;
@@ -102,6 +136,28 @@
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
+}
+
+/* Field-Day style home page (src/components/drop) */
+@layer base {
+  .drop-home :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-outfit);
+    letter-spacing: normal;
+  }
+}
+
+/* Letters filled with photography */
+@utility photo-letter {
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  background-size: cover;
+}
+
+/* Hollow display numerals */
+@utility text-stroke {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-ink);
 }
 
 @utility hide-scrollbar {
