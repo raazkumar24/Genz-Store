@@ -1,28 +1,29 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useProducts } from "../context/ProductContext";
-import { updateProduct, createProduct } from "../services/productService";
+import { createProduct, updateProduct } from "../services/productService";
 import { useToast } from "../context/ToastContext";
-import { Badge, Card } from "../components/ui";
+import { resolveImage } from "../utils/product";
 import {
+  AlertCircle,
   ArrowLeft,
-  Save,
-  Image as ImageIcon,
+  Check,
+  ChevronDown,
+  Copy,
   FileText,
-  Tag,
+  Image as ImageIcon,
   IndianRupee,
+  Layers,
   Loader2,
+  Package,
+  Plus,
+  Save,
+  Scissors,
+  SlidersHorizontal,
+  Tag,
+  Trash2,
   UploadCloud,
   X,
-  Trash2,
-  Layers,
-  Plus,
-  Copy,
-  AlertCircle,
-  Package,
-  SlidersHorizontal,
-  Scissors,
-  Check,
 } from "lucide-react";
 
 const PREDEFINED_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "Free Size"];
@@ -64,7 +65,7 @@ const SPEC_PRESETS = [
   { key: "Origin", placeholder: "Crafted in India" },
 ];
 
-export const MATERIAL_PRESETS = [
+const MATERIAL_PRESETS = [
   "100% Combed Cotton",
   "French Terry Cotton",
   "Heavyweight Fleece",
@@ -78,7 +79,7 @@ export const MATERIAL_PRESETS = [
   "Poly-Cotton Blend",
 ];
 
-export const FIT_PRESETS = [
+const FIT_PRESETS = [
   "Boxy Fit",
   "Oversized Fit",
   "Straight Fit",
@@ -91,7 +92,30 @@ export const FIT_PRESETS = [
   "Tactical Cargo Fit",
 ];
 
-export const GSM_PRESETS = ["240 GSM", "280 GSM", "320 GSM", "380 GSM", "400 GSM", "180 GSM"];
+const GSM_PRESETS = ["240 GSM", "280 GSM", "320 GSM", "380 GSM", "400 GSM", "180 GSM"];
+
+const inputCls =
+  "w-full rounded-[16px] bg-canvas px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-black/5 placeholder:text-muted/70 focus:bg-white focus:outline-none focus:ring-ink";
+
+const labelCls = "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted";
+
+const SectionCard = ({ icon: Icon, iconTone = "bg-canvas text-ink", title, subtitle, action, children }) => (
+  <section className="space-y-5 rounded-[26px] bg-white p-5 ring-1 ring-black/5 sm:p-7">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+      <div className="flex items-center gap-3">
+        <span className={`grid size-10 shrink-0 place-items-center rounded-full ${iconTone}`}>
+          <Icon size={17} />
+        </span>
+        <div>
+          <h3 className="text-lg font-bold tracking-tight">{title}</h3>
+          {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
+        </div>
+      </div>
+      {action}
+    </div>
+    {children}
+  </section>
+);
 
 const ProductEdit = () => {
   const { productId } = useParams();
@@ -102,7 +126,6 @@ const ProductEdit = () => {
   const isNewProduct = !productId;
   const product = isNewProduct ? null : getProductById(productId);
 
-  // Core Form State
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -143,68 +166,64 @@ const ProductEdit = () => {
   const [error, setError] = useState("");
   const [activeImageModalVariantIndex, setActiveImageModalVariantIndex] = useState(null);
 
-  // Populate data when editing existing product
   useEffect(() => {
-    if (isNewProduct) return;
+    if (isNewProduct || !product) return;
 
-    if (product) {
-      setFormData({
-        name: product.name || "",
-        description: product.description || "",
-        gender: product.gender || "Men",
-        category: Array.isArray(product.category)
-          ? product.category.join(", ")
-          : product.category || "",
-        collection: Array.isArray(product.collection)
-          ? product.collection.join(", ")
-          : product.collection || "",
-        brand: product.brand || "Fastion Originals",
-        topHighlights: product.productDetails?.topHighlights?.join("\n") || "",
-        itemDetails: product.productDetails?.itemDetails || "",
-        material:
-          product.material ||
-          product.productDetails?.material ||
-          product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "fabric")
-            ?.value ||
-          "",
-        fit:
-          product.fit ||
-          product.productDetails?.fit ||
-          product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "fit")
-            ?.value ||
-          "",
-        gsm:
-          product.gsm ||
-          product.productDetails?.gsm ||
-          product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "gsm")
-            ?.value ||
-          "",
-      });
+    setFormData({
+      name: product.name || "",
+      description: product.description || "",
+      gender: product.gender || "Men",
+      category: Array.isArray(product.category)
+        ? product.category.join(", ")
+        : product.category || "",
+      collection: Array.isArray(product.collection)
+        ? product.collection.join(", ")
+        : product.collection || "",
+      brand: product.brand || "Fastion Originals",
+      topHighlights: product.productDetails?.topHighlights?.join("\n") || "",
+      itemDetails: product.productDetails?.itemDetails || "",
+      material:
+        product.material ||
+        product.productDetails?.material ||
+        product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "fabric")
+          ?.value ||
+        "",
+      fit:
+        product.fit ||
+        product.productDetails?.fit ||
+        product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "fit")
+          ?.value ||
+        "",
+      gsm:
+        product.gsm ||
+        product.productDetails?.gsm ||
+        product.productDetails?.specifications?.find((s) => s.key?.toLowerCase() === "gsm")
+          ?.value ||
+        "",
+    });
 
-      if (product.variants && product.variants.length > 0) {
-        setVariants(
-          product.variants.map((v) => ({
-            ...v,
-            imageFiles: [],
-            stock: v.stock ?? 0,
-            price: v.price ?? 0,
-            salePrice: v.salePrice ?? 0,
-          })),
-        );
-      }
-
-      setSpecifications(
-        product.productDetails?.specifications?.length > 0
-          ? product.productDetails.specifications
-          : [
-              { key: "Fabric", value: "" },
-              { key: "Fit", value: "" },
-            ],
+    if (product.variants && product.variants.length > 0) {
+      setVariants(
+        product.variants.map((v) => ({
+          ...v,
+          imageFiles: [],
+          stock: v.stock ?? 0,
+          price: v.price ?? 0,
+          salePrice: v.salePrice ?? 0,
+        })),
       );
     }
+
+    setSpecifications(
+      product.productDetails?.specifications?.length > 0
+        ? product.productDetails.specifications
+        : [
+            { key: "Fabric", value: "" },
+            { key: "Fit", value: "" },
+          ],
+    );
   }, [product, isNewProduct]);
 
-  // Form field handler
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData((curr) => ({
@@ -213,78 +232,46 @@ const ProductEdit = () => {
     }));
   };
 
-  // Toggle collection tag in comma-separated string
   const toggleCollectionTag = (tag) => {
     const currentTags = (formData.collection || "")
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
 
-    let nextTags;
-    if (currentTags.includes(tag)) {
-      nextTags = currentTags.filter((t) => t !== tag);
-    } else {
-      nextTags = [...currentTags, tag];
-    }
+    const nextTags = currentTags.includes(tag)
+      ? currentTags.filter((t) => t !== tag)
+      : [...currentTags, tag];
     setFormData((curr) => ({ ...curr, collection: nextTags.join(", ") }));
   };
 
-  // Quick 1-click Presets handlers that auto-sync with specifications
-  const handleSelectMaterial = (mat) => {
-    setFormData((prev) => ({ ...prev, material: mat }));
-    if (!mat) return;
+  const syncSpec = (keys, fallbackKey, val) => {
+    if (!val) return;
     setSpecifications((prev) => {
-      const exists = prev.find(
-        (s) => s.key.toLowerCase() === "fabric" || s.key.toLowerCase() === "material",
-      );
+      const exists = prev.find((s) => keys.includes(s.key.toLowerCase()));
       if (exists) {
         return prev.map((s) =>
-          s.key.toLowerCase() === "fabric" || s.key.toLowerCase() === "material"
-            ? { ...s, value: mat }
-            : s,
+          keys.includes(s.key.toLowerCase()) ? { ...s, value: val } : s,
         );
       }
-      return [...prev, { key: "Fabric", value: mat }];
+      return [...prev, { key: fallbackKey, value: val }];
     });
+  };
+
+  const handleSelectMaterial = (mat) => {
+    setFormData((prev) => ({ ...prev, material: mat }));
+    syncSpec(["fabric", "material"], "Fabric", mat);
   };
 
   const handleSelectFit = (fit) => {
     setFormData((prev) => ({ ...prev, fit }));
-    if (!fit) return;
-    setSpecifications((prev) => {
-      const exists = prev.find(
-        (s) => s.key.toLowerCase() === "fit" || s.key.toLowerCase() === "silhouette",
-      );
-      if (exists) {
-        return prev.map((s) =>
-          s.key.toLowerCase() === "fit" || s.key.toLowerCase() === "silhouette"
-            ? { ...s, value: fit }
-            : s,
-        );
-      }
-      return [...prev, { key: "Fit", value: fit }];
-    });
+    syncSpec(["fit", "silhouette"], "Fit", fit);
   };
 
   const handleSelectGsm = (gsm) => {
     setFormData((prev) => ({ ...prev, gsm }));
-    if (!gsm) return;
-    setSpecifications((prev) => {
-      const exists = prev.find(
-        (s) => s.key.toLowerCase() === "gsm" || s.key.toLowerCase() === "weight",
-      );
-      if (exists) {
-        return prev.map((s) =>
-          s.key.toLowerCase() === "gsm" || s.key.toLowerCase() === "weight"
-            ? { ...s, value: gsm }
-            : s,
-        );
-      }
-      return [...prev, { key: "GSM", value: gsm }];
-    });
+    syncSpec(["gsm", "weight"], "GSM", gsm);
   };
 
-  // Variant change handler
   const handleVariantChange = (index, field, value, type = "text") => {
     setVariants((prev) => {
       const updated = [...prev];
@@ -299,7 +286,6 @@ const ProductEdit = () => {
     });
   };
 
-  // Add new blank variant
   const addVariant = () => {
     setVariants((prev) => [
       ...prev,
@@ -319,7 +305,6 @@ const ProductEdit = () => {
     ]);
   };
 
-  // Duplicate an existing variant
   const duplicateVariant = (index) => {
     const target = variants[index];
     setVariants((prev) => [
@@ -334,7 +319,6 @@ const ProductEdit = () => {
     addToast(`Duplicated Variant #${index + 1}`, "info");
   };
 
-  // Remove variant
   const removeVariant = (indexToRemove) => {
     if (variants.length <= 1) {
       addToast("At least one product variant is required.", "error");
@@ -343,20 +327,14 @@ const ProductEdit = () => {
     setVariants((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
-  // Quick preset sizes
   const setQuickSizes = (variantIndex, sizeOption) => {
     let sizes = "";
-    if (sizeOption === "all") {
-      sizes = PREDEFINED_SIZES.join(", ");
-    } else if (sizeOption === "standard") {
-      sizes = "S, M, L, XL";
-    } else if (sizeOption === "plus") {
-      sizes = "XL, XXL, 3XL";
-    }
+    if (sizeOption === "all") sizes = PREDEFINED_SIZES.join(", ");
+    else if (sizeOption === "standard") sizes = "S, M, L, XL";
+    else if (sizeOption === "plus") sizes = "XL, XXL, 3XL";
     handleVariantChange(variantIndex, "size", sizes);
   };
 
-  // Specifications
   const handleSpecChange = (index, field, value) => {
     setSpecifications((prev) => {
       const updated = [...prev];
@@ -373,7 +351,6 @@ const ProductEdit = () => {
     setSpecifications((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
-  // Live Inventory & Valuation summary
   const summary = useMemo(() => {
     let totalStock = 0;
     let minPrice = Infinity;
@@ -388,11 +365,9 @@ const ProductEdit = () => {
     });
 
     if (minPrice === Infinity) minPrice = 0;
-
     return { totalStock, minPrice, maxPrice };
   }, [variants]);
 
-  // Form Submit Handler
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -403,7 +378,6 @@ const ProductEdit = () => {
       setSaving(false);
       return;
     }
-
     if (variants.length === 0) {
       setError("Please add at least one variant.");
       setSaving(false);
@@ -523,11 +497,11 @@ const ProductEdit = () => {
       }
     } catch (submitError) {
       console.error("Product save failed:", submitError);
-      let errorMessage = "Failed to save product. Please verify inputs and network connection.";
-      if (submitError.response?.data) {
-        const data = submitError.response.data;
-        errorMessage = data.error || data.message || errorMessage;
-      }
+      const data = submitError.response?.data;
+      const errorMessage =
+        data?.error ||
+        data?.message ||
+        "Failed to save product. Please verify inputs and network connection.";
       setError(errorMessage);
       addToast(errorMessage, "error", { title: "Update Failed", duration: 6000 });
     } finally {
@@ -537,19 +511,20 @@ const ProductEdit = () => {
 
   if (!isNewProduct && !product) {
     return (
-      <div className="mx-auto mt-8 flex max-w-lg flex-col items-center rounded-[28px] bg-white p-10 text-center">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-blush">
+      <div className="mx-auto mt-8 flex max-w-lg flex-col items-center rounded-[26px] bg-white p-10 text-center font-outfit ring-1 ring-black/5">
+        <span className="grid size-16 place-items-center rounded-full bg-blush">
           <Package size={26} />
         </span>
-        <h2 className="mt-4 font-display text-3xl font-extrabold tracking-[-0.03em]">
-          Product not <span className="text-outline-primary">found</span>
+        <h2 className="mt-4 text-3xl tracking-tight">
+          <span className="font-light">Product not </span>
+          <span className="font-bold uppercase">found</span>
         </h2>
         <p className="mt-2 text-sm text-muted">
           This product doesn’t exist or may have been deleted.
         </p>
         <Link
           to="/admin/products"
-          className="mt-6 rounded-full bg-ink px-6 py-3 text-sm font-bold text-white transition hover:bg-brand"
+          className="mt-6 rounded-full bg-ink px-6 py-3 text-xs font-semibold text-white transition hover:bg-brand"
         >
           Back to products
         </Link>
@@ -558,31 +533,31 @@ const ProductEdit = () => {
   }
 
   return (
-    <div className="w-full space-y-4 pb-28">
-      {/* 1. Header */}
-      <div className="flex flex-col gap-3 rounded-[28px] bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="w-full space-y-5 pb-28 font-outfit">
+      {/* Header bar */}
+      <div className="flex flex-col gap-3 rounded-[26px] bg-white p-3 ring-1 ring-black/5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <Link
             to="/admin/products"
             aria-label="Back to products"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-canvas transition hover:bg-ink hover:text-white"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-canvas transition hover:bg-ink hover:text-white"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={16} />
           </Link>
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
               {isNewProduct ? "New product" : `Editing #${productId?.slice(-6)}`}
             </p>
-            <p className="truncate font-display text-xl font-extrabold tracking-[-0.03em]">
+            <p className="truncate text-lg font-bold tracking-tight">
               {formData.name || (isNewProduct ? "Untitled drop" : "Product")}
             </p>
           </div>
         </div>
         <div className="flex shrink-0 gap-2">
-          <span className="rounded-full bg-mint px-4 py-2 text-sm font-bold">
+          <span className="rounded-full bg-mint px-4 py-2 text-xs font-semibold tabular-nums">
             {summary.totalStock} units
           </span>
-          <span className="rounded-full bg-butter px-4 py-2 text-sm font-bold">
+          <span className="rounded-full bg-butter px-4 py-2 text-xs font-semibold tabular-nums">
             {summary.minPrice === summary.maxPrice
               ? `₹${summary.minPrice}`
               : `₹${summary.minPrice} – ₹${summary.maxPrice}`}
@@ -592,46 +567,33 @@ const ProductEdit = () => {
 
       {/* Error Alert */}
       {error && (
-        <div className="rounded-[20px] border border-red-200 bg-red-50 p-4 text-xs font-bold text-red-700 flex items-center gap-3 animate-in fade-in">
-          <AlertCircle size={18} className="text-red-500 shrink-0" />
+        <div className="flex items-center gap-3 rounded-[20px] bg-blush p-4 text-xs font-semibold text-red-900 ring-1 ring-black/5">
+          <AlertCircle size={18} className="shrink-0 text-red-600" />
           <div className="flex-1">{error}</div>
-          <button onClick={() => setError("")} className="text-red-400 hover:text-red-600">
-            <X size={16} />
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="grid size-7 place-items-center rounded-full bg-white/70 text-red-700 hover:bg-white"
+          >
+            <X size={14} />
           </button>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main 2-Col Area: Core Information */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Core Details Card */}
-            <Card
-              hoverEffect={false}
-              padding=""
-              className="rounded-[28px]! p-6 sm:p-8 bg-white border-line space-y-6"
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {/* Main 2-Col Area */}
+          <div className="space-y-5 lg:col-span-2">
+            {/* Core Details */}
+            <SectionCard
+              icon={FileText}
+              title="Drop essentials"
+              subtitle="Product title, brand identity and customer-facing copy."
             >
-              <div className="flex items-center justify-between border-b border-line pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="p-2 rounded-2xl bg-canvas text-ink-soft">
-                    <FileText size={18} />
-                  </span>
-                  <div>
-                    <h3 className="text-base font-black text-ink font-display tracking-[-0.03em]">
-                      Drop Essentials
-                    </h3>
-                    <p className="text-xs text-muted">
-                      Product title, brand identity, and customer-facing descriptions.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {/* Product Name */}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                    Product Title <span className="text-red-500">*</span>
+                  <label className={labelCls}>
+                    Product Title <span className="text-brand">*</span>
                   </label>
                   <input
                     type="text"
@@ -639,109 +601,83 @@ const ProductEdit = () => {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="e.g. Acid Wash Boxy Graphic Tee"
-                    className="w-full rounded-[20px] border border-line bg-white px-4 py-3 text-sm font-semibold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all placeholder:text-muted"
+                    className={inputCls}
                     required
                   />
                 </div>
 
-                {/* Brand */}
                 <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                    Brand / Label
-                  </label>
+                  <label className={labelCls}>Brand / Label</label>
                   <input
                     type="text"
                     name="brand"
                     value={formData.brand}
                     onChange={handleChange}
                     placeholder="e.g. Fastion Originals"
-                    className="w-full rounded-[20px] border border-line bg-white px-4 py-3 text-sm font-semibold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all placeholder:text-muted"
+                    className={inputCls}
                   />
                 </div>
 
-                {/* Gender */}
                 <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                    Target Demographic
-                  </label>
-                  <select
-                    name="gender"
-                    value={formData.gender}
-                    onChange={handleChange}
-                    className="w-full rounded-[20px] border border-line bg-white px-4 py-3 text-sm font-semibold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all cursor-pointer"
-                  >
-                    <option value="Men">Men (Male Collection)</option>
-                    <option value="Women">Women (Female Collection)</option>
-                    <option value="Unisex">Unisex (Gender Neutral)</option>
-                  </select>
+                  <label className={labelCls}>Audience</label>
+                  <div className="relative">
+                    <select
+                      name="gender"
+                      value={formData.gender}
+                      onChange={handleChange}
+                      className={`${inputCls} cursor-pointer appearance-none pr-10`}
+                    >
+                      <option value="Men">Men</option>
+                      <option value="Women">Women</option>
+                      <option value="Unisex">Unisex</option>
+                    </select>
+                    <ChevronDown
+                      size={15}
+                      className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted"
+                    />
+                  </div>
                 </div>
 
-                {/* Detailed Description */}
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                    Item Description & Story
-                  </label>
+                  <label className={labelCls}>Description & story</label>
                   <textarea
                     name="itemDetails"
                     value={formData.itemDetails}
                     onChange={handleChange}
-                    placeholder="Describe the silhouette, garment feel, stitching, and style inspiration..."
+                    placeholder="Describe the silhouette, garment feel, stitching and style inspiration..."
                     rows={4}
-                    className="w-full rounded-[20px] border border-line bg-white px-4 py-3 text-sm font-medium text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all resize-y placeholder:text-muted"
+                    className={`${inputCls} resize-y`}
                   />
                 </div>
 
-                {/* Top Highlights */}
                 <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                    Key Highlights (One Bullet Per Line)
-                  </label>
+                  <label className={labelCls}>Key highlights (one per line)</label>
                   <textarea
                     name="topHighlights"
                     value={formData.topHighlights}
                     onChange={handleChange}
-                    placeholder="100% Super Combed Heavyweight Cotton&#10;Ribbed Crew Neckline with Drop Shoulders&#10;Pre-shrunk to prevent shrinkage after wash&#10;High-density screenprint graphic"
+                    placeholder="100% Super Combed Heavyweight Cotton&#10;Ribbed Crew Neckline with Drop Shoulders&#10;Pre-shrunk to prevent shrinkage after wash"
                     rows={3}
-                    className="w-full rounded-[20px] border border-line bg-white px-4 py-3 text-sm font-medium text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 transition-all resize-y placeholder:text-muted font-mono text-xs"
+                    className={`${inputCls} resize-y text-xs`}
                   />
                 </div>
               </div>
-            </Card>
+            </SectionCard>
 
-            {/* 1-Click Material, Fit & Fabric Silhouette Presets */}
-            <Card
-              hoverEffect={false}
-              padding=""
-              className="rounded-[28px]! p-6 sm:p-8 bg-white border-line space-y-6 shadow-xs"
+            {/* Material, Fit & GSM Presets */}
+            <SectionCard
+              icon={Scissors}
+              iconTone="bg-butter text-ink"
+              title="Material, fit & weight"
+              subtitle="One-click presets automatically sync with product specifications."
             >
-              <div className="flex items-center justify-between border-b border-line pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="p-2 rounded-2xl bg-amber-50 text-amber-700">
-                    <Scissors size={18} />
-                  </span>
-                  <div>
-                    <h3 className="text-base font-black text-ink font-display tracking-[-0.03em]">
-                      Material & Fit Presets (1-Click Selection)
-                    </h3>
-                    <p className="text-xs text-muted">
-                      Select fabric, fit, or weight instantly without having to type manually.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* 1. Material Type (Cotton, Silk, French Terry, etc.) */}
+              {/* Material */}
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-ink-soft flex items-center gap-1.5">
-                    <span>1. Material / Fabric Type:</span>
-                    <span className="text-[var(--color-primary)] font-black">
-                      {formData.material || "None Selected"}
-                    </span>
-                  </label>
-                  <span className="text-[10px] text-muted font-bold uppercase">1-Click Pick</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={labelCls}>
+                    1. Material · <span className="text-brand">{formData.material || "None"}</span>
+                  </span>
                 </div>
-
                 <div className="flex flex-wrap gap-1.5">
                   {MATERIAL_PRESETS.map((mat) => {
                     const isSelected = formData.material?.toLowerCase() === mat.toLowerCase();
@@ -750,43 +686,33 @@ const ProductEdit = () => {
                         key={mat}
                         type="button"
                         onClick={() => handleSelectMaterial(mat)}
-                        className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                           isSelected
-                            ? "bg-ink text-white border-ink shadow-xs"
-                            : "bg-canvas text-ink-soft border-line hover:border-ink/40 hover:bg-canvas"
+                            ? "bg-ink text-white"
+                            : "bg-canvas text-ink hover:bg-line"
                         }`}
                       >
-                        {isSelected && (
-                          <Check size={12} strokeWidth={3} className="text-emerald-400" />
-                        )}
-                        <span>{mat}</span>
+                        {isSelected && <Check size={12} />}
+                        {mat}
                       </button>
                     );
                   })}
                 </div>
-
                 <input
                   type="text"
                   name="material"
                   value={formData.material}
                   onChange={(e) => handleSelectMaterial(e.target.value)}
-                  placeholder="Or enter custom material (e.g. 100% Pure Mulberry Silk)..."
-                  className="w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none placeholder:text-muted"
+                  placeholder="Or enter custom material…"
+                  className={inputCls}
                 />
               </div>
 
-              {/* 2. Fit Type (Boxy, Straight, Loose, Oversized, etc.) */}
-              <div className="space-y-2.5 pt-3 border-t border-line">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-ink-soft flex items-center gap-1.5">
-                    <span>2. Silhouette / Fit Type:</span>
-                    <span className="text-[var(--color-primary)] font-black">
-                      {formData.fit || "None Selected"}
-                    </span>
-                  </label>
-                  <span className="text-[10px] text-muted font-bold uppercase">1-Click Pick</span>
-                </div>
-
+              {/* Fit */}
+              <div className="space-y-2.5 border-t border-line pt-4">
+                <span className={labelCls}>
+                  2. Fit · <span className="text-brand">{formData.fit || "None"}</span>
+                </span>
                 <div className="flex flex-wrap gap-1.5">
                   {FIT_PRESETS.map((fit) => {
                     const isSelected = formData.fit?.toLowerCase() === fit.toLowerCase();
@@ -795,43 +721,33 @@ const ProductEdit = () => {
                         key={fit}
                         type="button"
                         onClick={() => handleSelectFit(fit)}
-                        className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                           isSelected
-                            ? "bg-ink text-white border-ink shadow-xs"
-                            : "bg-canvas text-ink-soft border-line hover:border-ink/40 hover:bg-canvas"
+                            ? "bg-ink text-white"
+                            : "bg-canvas text-ink hover:bg-line"
                         }`}
                       >
-                        {isSelected && (
-                          <Check size={12} strokeWidth={3} className="text-emerald-400" />
-                        )}
-                        <span>{fit}</span>
+                        {isSelected && <Check size={12} />}
+                        {fit}
                       </button>
                     );
                   })}
                 </div>
-
                 <input
                   type="text"
                   name="fit"
                   value={formData.fit}
                   onChange={(e) => handleSelectFit(e.target.value)}
-                  placeholder="Or enter custom fit (e.g. Slouchy Tapered Silhouette)..."
-                  className="w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none placeholder:text-muted"
+                  placeholder="Or enter custom fit…"
+                  className={inputCls}
                 />
               </div>
 
-              {/* 3. Fabric Weight (GSM) */}
-              <div className="space-y-2.5 pt-3 border-t border-line">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-ink-soft flex items-center gap-1.5">
-                    <span>3. Fabric Weight / GSM:</span>
-                    <span className="text-[var(--color-primary)] font-black">
-                      {formData.gsm || "None Selected"}
-                    </span>
-                  </label>
-                  <span className="text-[10px] text-muted font-bold uppercase">1-Click Pick</span>
-                </div>
-
+              {/* GSM */}
+              <div className="space-y-2.5 border-t border-line pt-4">
+                <span className={labelCls}>
+                  3. Fabric weight · <span className="text-brand">{formData.gsm || "None"}</span>
+                </span>
                 <div className="flex flex-wrap gap-1.5">
                   {GSM_PRESETS.map((gsm) => {
                     const isSelected = formData.gsm?.toLowerCase() === gsm.toLowerCase();
@@ -840,68 +756,48 @@ const ProductEdit = () => {
                         key={gsm}
                         type="button"
                         onClick={() => handleSelectGsm(gsm)}
-                        className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                           isSelected
-                            ? "bg-ink text-white border-ink shadow-xs"
-                            : "bg-canvas text-ink-soft border-line hover:border-ink/40 hover:bg-canvas"
+                            ? "bg-ink text-white"
+                            : "bg-canvas text-ink hover:bg-line"
                         }`}
                       >
-                        {isSelected && (
-                          <Check size={12} strokeWidth={3} className="text-emerald-400" />
-                        )}
-                        <span>{gsm}</span>
+                        {isSelected && <Check size={12} />}
+                        {gsm}
                       </button>
                     );
                   })}
                 </div>
-
                 <input
                   type="text"
                   name="gsm"
                   value={formData.gsm}
                   onChange={(e) => handleSelectGsm(e.target.value)}
-                  placeholder="Or enter custom weight (e.g. 360 GSM Heavyweight Terry)..."
-                  className="w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none placeholder:text-muted"
+                  placeholder="Or enter custom weight…"
+                  className={inputCls}
                 />
               </div>
-            </Card>
+            </SectionCard>
 
-            {/* Specifications Card */}
-            <Card
-              hoverEffect={false}
-              padding=""
-              className="rounded-[28px]! p-6 sm:p-8 bg-white border-line space-y-6"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="p-2 rounded-2xl bg-lilac text-ink">
-                    <SlidersHorizontal size={18} />
-                  </span>
-                  <div>
-                    <h3 className="text-base font-black text-ink font-display tracking-[-0.03em]">
-                      Technical Specifications
-                    </h3>
-                    <p className="text-xs text-muted">
-                      Fabric weight, weave, fit silhouette, and wash care.
-                    </p>
-                  </div>
-                </div>
-
+            {/* Specifications */}
+            <SectionCard
+              icon={SlidersHorizontal}
+              iconTone="bg-lilac text-ink"
+              title="Technical specifications"
+              subtitle="Fabric weight, weave, fit silhouette and wash care."
+              action={
                 <button
                   type="button"
                   onClick={() => addSpec()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-canvas hover:bg-line text-ink-soft text-xs font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3.5 py-2 text-xs font-semibold transition hover:bg-ink hover:text-white"
                 >
-                  <Plus size={14} /> Add Row
+                  <Plus size={14} /> Add row
                 </button>
-              </div>
-
-              {/* Quick Spec Presets */}
+              }
+            >
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted block mb-2">
-                  Quick-Fill Presets:
-                </span>
-                <div className="flex flex-wrap gap-2">
+                <span className={labelCls}>Quick-fill presets</span>
+                <div className="flex flex-wrap gap-1.5">
                   {SPEC_PRESETS.map((preset) => {
                     const alreadyExists = specifications.some(
                       (s) => s.key.toLowerCase() === preset.key.toLowerCase(),
@@ -911,15 +807,13 @@ const ProductEdit = () => {
                         key={preset.key}
                         type="button"
                         onClick={() => {
-                          if (!alreadyExists) {
-                            addSpec(preset.key, preset.placeholder);
-                          }
+                          if (!alreadyExists) addSpec(preset.key, preset.placeholder);
                         }}
                         disabled={alreadyExists}
-                        className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all ${
+                        className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                           alreadyExists
-                            ? "bg-canvas text-muted border-line cursor-default"
-                            : "bg-white text-ink-soft border-line hover:border-ink hover:bg-canvas"
+                            ? "cursor-default bg-canvas text-muted/60"
+                            : "bg-white text-ink ring-1 ring-black/10 hover:bg-ink hover:text-white"
                         }`}
                       >
                         + {preset.key}
@@ -929,79 +823,64 @@ const ProductEdit = () => {
                 </div>
               </div>
 
-              {/* Spec Rows */}
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {specifications.map((spec, index) => (
                   <div
                     key={index}
-                    className="flex flex-col sm:flex-row items-center gap-2 bg-canvas p-2.5 rounded-[20px] border border-line"
+                    className="flex flex-col items-center gap-2 rounded-[18px] bg-canvas p-2.5 sm:flex-row"
                   >
                     <input
                       type="text"
                       value={spec.key}
                       onChange={(e) => handleSpecChange(index, "key", e.target.value)}
                       placeholder="Property (e.g. Fabric)"
-                      className="w-full sm:w-1/3 rounded-2xl border border-line bg-white px-3 py-2 text-xs font-bold text-ink-soft focus:outline-none focus:ring-2 focus:ring-brand/15"
+                      className="w-full rounded-[12px] bg-white px-3 py-2 text-xs font-semibold text-ink ring-1 ring-black/5 focus:outline-none focus:ring-ink sm:w-1/3"
                     />
                     <input
                       type="text"
                       value={spec.value}
                       onChange={(e) => handleSpecChange(index, "value", e.target.value)}
                       placeholder="Value (e.g. 100% French Terry Cotton)"
-                      className="w-full sm:flex-1 rounded-2xl border border-line bg-white px-3 py-2 text-xs font-medium text-ink-soft focus:outline-none focus:ring-2 focus:ring-brand/15"
+                      className="w-full rounded-[12px] bg-white px-3 py-2 text-xs font-medium text-ink ring-1 ring-black/5 focus:outline-none focus:ring-ink sm:flex-1"
                     />
                     {specifications.length > 1 && (
                       <button
                         type="button"
+                        aria-label="Remove specification"
                         onClick={() => removeSpec(index)}
-                        className="p-2 text-muted hover:text-red-500 rounded-full hover:bg-red-50 transition-colors"
+                        className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-blush hover:text-red-600"
                       >
-                        <Trash2 size={15} />
+                        <Trash2 size={14} />
                       </button>
                     )}
                   </div>
                 ))}
               </div>
-            </Card>
+            </SectionCard>
           </div>
 
-          {/* Right Sidebar: Categorization & Storefront Tagging */}
-          <div className="lg:col-span-1 space-y-6">
-            <Card
-              hoverEffect={false}
-              padding=""
-              className="rounded-[28px]! p-6 bg-white border-line space-y-6"
+          {/* Right Sidebar: Tagging */}
+          <div className="space-y-5 lg:col-span-1">
+            <SectionCard
+              icon={Tag}
+              iconTone="bg-mint text-ink"
+              title="Storefront tags"
+              subtitle="Map drops into collections & search."
             >
-              <div className="flex items-center gap-2.5 border-b border-line pb-4">
-                <span className="p-2 rounded-2xl bg-emerald-50 text-emerald-600">
-                  <Tag size={18} />
-                </span>
-                <div>
-                  <h3 className="text-base font-black text-ink font-display tracking-[-0.03em]">
-                    Storefront Tags
-                  </h3>
-                  <p className="text-xs text-muted">Map drops into collections and categories.</p>
-                </div>
-              </div>
-
-              {/* Collections & Drop Categorization */}
               <div className="space-y-3">
-                <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                  Collections Assigned
-                </label>
+                <label className={labelCls}>Collections assigned</label>
                 <input
                   type="text"
                   name="collection"
                   value={formData.collection}
                   onChange={handleChange}
-                  placeholder="e.g. Oversized Tees, Hoodies, Trending"
-                  className="w-full rounded-[20px] border border-line bg-white px-4 py-2.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15"
+                  placeholder="e.g. Oversized Tees, Hoodies"
+                  className={inputCls}
                 />
 
-                {/* Clickable Quick Tags */}
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted block mb-1.5">
-                    Click to Toggle Tag:
+                  <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+                    Tap to toggle tag
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {POPULAR_COLLECTION_TAGS.map((tag) => {
@@ -1014,10 +893,10 @@ const ProductEdit = () => {
                           key={tag}
                           type="button"
                           onClick={() => toggleCollectionTag(tag)}
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all border ${
+                          className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                             isSelected
-                              ? "bg-ink text-white border-ink shadow-xs"
-                              : "bg-canvas text-muted border-line hover:bg-canvas"
+                              ? "bg-ink text-white"
+                              : "bg-canvas text-ink/70 hover:bg-line hover:text-ink"
                           }`}
                         >
                           {isSelected ? `✓ ${tag}` : `+ ${tag}`}
@@ -1028,60 +907,42 @@ const ProductEdit = () => {
                 </div>
               </div>
 
-              {/* Secondary Category / Search Terms */}
-              <div className="space-y-2 pt-2 border-t border-line">
-                <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                  Secondary Category / Search Keywords
-                </label>
+              <div className="space-y-2 border-t border-line pt-4">
+                <label className={labelCls}>Secondary category / keywords</label>
                 <input
                   type="text"
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
                   placeholder="e.g. T-Shirts, Tops, Streetwear"
-                  className="w-full rounded-[20px] border border-line bg-white px-4 py-2.5 text-xs font-medium text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15"
+                  className={inputCls}
                 />
-                <p className="text-[11px] text-muted">
-                  Used by the storefront search engine to index this drop.
+                <p className="text-xs text-muted">
+                  Used by the storefront search engine and “The drop” category filter tabs.
                 </p>
               </div>
-            </Card>
+            </SectionCard>
           </div>
         </div>
 
-        {/* 3. Comprehensive Variant Matrix Builder (Full Width) */}
-        <Card
-          hoverEffect={false}
-          padding=""
-          className="rounded-[28px]! p-6 sm:p-8 bg-white border-line space-y-6"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
-            <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-2xl bg-amber-50 text-amber-600">
-                <Layers size={20} />
-              </span>
-              <div>
-                <h3 className="text-lg font-black text-ink font-display tracking-[-0.03em]">
-                  Colorways & Variant Matrix ({variants.length})
-                </h3>
-                <p className="text-xs text-muted">
-                  Manage individual SKU colorways, image galleries, stock levels, and sale prices.
-                </p>
-              </div>
-            </div>
-
+        {/* Variant Matrix */}
+        <SectionCard
+          icon={Layers}
+          iconTone="bg-cloud text-ink"
+          title={`Colourways & variants (${variants.length})`}
+          subtitle="Manage individual SKU colourways, image galleries, stock levels and sale prices."
+          action={
             <button
               type="button"
               onClick={addVariant}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] text-white px-5 py-2.5 text-sm font-bold hover:bg-brand-dark transition-all shadow-md shadow-brand/20 active:scale-95"
+              className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-dark"
             >
-              <Plus size={16} strokeWidth={3} />
-              Add Colorway Variant
+              <Plus size={15} />
+              Add colourway
             </button>
-          </div>
-
-          {/* Variants Grid */}
-          <div className="space-y-5">
+          }
+        >
+          <div className="space-y-4">
             {variants.map((variant, index) => {
               const currentSizes = (variant.size || "")
                 .split(",")
@@ -1102,48 +963,45 @@ const ProductEdit = () => {
               const totalImages = (variant.images?.length || 0) + (variant.imageFiles?.length || 0);
               const displayCover = variant.imageFiles?.[0]
                 ? URL.createObjectURL(variant.imageFiles[0])
-                : variant.images?.[0] || null;
+                : variant.images?.[0]
+                  ? resolveImage(variant.images[0])
+                  : null;
 
               return (
                 <div
                   key={index}
-                  className="rounded-[28px] border border-line bg-white p-5 sm:p-6 shadow-xs hover:border-line transition-all space-y-5"
+                  className="space-y-5 rounded-[22px] bg-canvas/70 p-4 ring-1 ring-black/5 sm:p-6"
                 >
-                  {/* Variant Top Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-2xl bg-ink text-white text-xs font-black">
-                        #{index + 1}
+                  {/* Variant Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="grid size-7 place-items-center rounded-full bg-ink text-xs font-bold text-white">
+                        {index + 1}
                       </span>
-                      <span className="text-sm font-black text-ink">
-                        {variant.color || "Untitled Colorway"}
+                      <span className="text-sm font-bold text-ink">
+                        {variant.color || "Untitled colourway"}
                       </span>
                       {variant.isSale && (
-                        <Badge
-                          variant="danger"
-                          className="px-2 py-0.5 text-[9px] font-black uppercase"
-                        >
-                          Sale Active ({discountPct}% OFF)
-                        </Badge>
+                        <span className="rounded-full bg-blush px-2.5 py-0.5 text-[10px] font-semibold uppercase text-brand">
+                          Sale {discountPct > 0 ? `−${discountPct}%` : "active"}
+                        </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => duplicateVariant(index)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-canvas hover:bg-canvas text-ink-soft text-xs font-bold transition-colors"
-                        title="Duplicate this variant's configuration"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
                       >
-                        <Copy size={13} />
-                        <span>Duplicate</span>
+                        <Copy size={12} /> Duplicate
                       </button>
 
                       {variants.length > 1 && (
                         <button
                           type="button"
                           onClick={() => removeVariant(index)}
-                          className="flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
+                          className="grid size-8 place-items-center rounded-full text-muted transition hover:bg-blush hover:text-red-600"
                           title="Delete variant"
                         >
                           <Trash2 size={14} />
@@ -1152,77 +1010,72 @@ const ProductEdit = () => {
                     </div>
                   </div>
 
-                  {/* Main Variant Controls Grid */}
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    {/* Image Preview / Trigger Button */}
-                    <div className="lg:col-span-3 flex flex-col items-center justify-center">
+                  {/* Variant Body */}
+                  <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                    {/* Photo trigger */}
+                    <div className="lg:col-span-3">
                       <button
                         type="button"
                         onClick={() => setActiveImageModalVariantIndex(index)}
-                        className="group relative h-40 w-full rounded-[20px] border-2 border-dashed border-line bg-canvas hover:bg-canvas hover:border-ink/40 overflow-hidden flex flex-col items-center justify-center transition-all cursor-pointer"
+                        className="group relative flex aspect-[3/4] w-full flex-col items-center justify-center overflow-hidden rounded-[18px] border-2 border-dashed border-line bg-white transition hover:border-ink/40"
                       >
                         {displayCover ? (
                           <>
                             <img
                               src={displayCover}
-                              alt="Variant Cover"
-                              className="h-full w-full object-cover group-hover:scale-105 transition-transform"
+                              alt="Variant cover"
+                              className="size-full object-cover transition duration-500 group-hover:scale-105"
                             />
-                            <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white p-2 text-center">
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/45 p-2 text-center text-white opacity-0 transition group-hover:opacity-100">
                               <ImageIcon size={20} className="mb-1" />
-                              <span className="text-[11px] font-bold uppercase tracking-wider">
-                                Manage Photos ({totalImages})
+                              <span className="text-xs font-semibold">
+                                Manage photos ({totalImages})
                               </span>
                             </div>
                           </>
                         ) : (
-                          <div className="flex flex-col items-center gap-2 p-4 text-muted group-hover:text-ink-soft">
-                            <UploadCloud size={28} />
-                            <span className="text-xs font-bold">Upload Photos</span>
-                            <span className="text-[10px] text-muted">Click to attach</span>
+                          <div className="flex flex-col items-center gap-2 p-4 text-muted">
+                            <UploadCloud size={26} />
+                            <span className="text-xs font-semibold text-ink">Upload photos</span>
+                            <span className="text-[11px]">Click to attach</span>
                           </div>
                         )}
 
                         {totalImages > 0 && (
-                          <div className="absolute top-2 right-2 rounded-xl bg-gray-900/80 backdrop-blur-sm text-white px-2 py-0.5 text-[10px] font-bold">
-                            {totalImages} Photos
-                          </div>
+                          <span className="absolute right-2 top-2 rounded-full bg-ink/85 px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                            {totalImages} photos
+                          </span>
                         )}
                       </button>
                     </div>
 
-                    {/* Sizing, Color & Numeric Inputs */}
-                    <div className="lg:col-span-9 space-y-4">
-                      {/* Colorway & Presets */}
+                    {/* Controls */}
+                    <div className="space-y-4 lg:col-span-9">
                       <div className="space-y-2">
-                        <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                          Colorway / Shade Name <span className="text-red-500">*</span>
+                        <label className={labelCls}>
+                          Colourway / Shade name <span className="text-brand">*</span>
                         </label>
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                          <input
-                            type="text"
-                            value={variant.color}
-                            onChange={(e) => handleVariantChange(index, "color", e.target.value)}
-                            placeholder="e.g. Jet Black, Vintage Washed Charcoal"
-                            className="flex-1 rounded-2xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15"
-                            required
-                          />
-                        </div>
-
-                        {/* Swatch Quick Pickers */}
-                        <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                          <span className="text-[10px] font-bold text-muted uppercase tracking-wider mr-1">
-                            Palette:
+                        <input
+                          type="text"
+                          value={variant.color}
+                          onChange={(e) => handleVariantChange(index, "color", e.target.value)}
+                          placeholder="e.g. Jet Black, Vintage Washed Charcoal"
+                          className="w-full rounded-[14px] bg-white px-4 py-2.5 text-sm font-semibold text-ink ring-1 ring-black/5 focus:outline-none focus:ring-ink"
+                          required
+                        />
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-muted">
+                            Quick shades:
                           </span>
                           {POPULAR_COLOR_PRESETS.map((col) => (
                             <button
                               key={col.name}
                               type="button"
                               onClick={() => handleVariantChange(index, "color", col.name)}
-                              className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-canvas hover:bg-line text-[10px] font-bold text-ink-soft transition-colors border border-line"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
                             >
                               <span
-                                className="h-2.5 w-2.5 rounded-full border border-black/20"
+                                className="size-2.5 rounded-full ring-1 ring-black/15"
                                 style={{ backgroundColor: col.hex }}
                               />
                               {col.name}
@@ -1231,34 +1084,30 @@ const ProductEdit = () => {
                         </div>
                       </div>
 
-                      {/* Size Matrix Selector */}
-                      <div className="space-y-2 pt-2 border-t border-line">
-                        <div className="flex items-center justify-between">
-                          <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                            Available Sizing:{" "}
-                            <span className="text-muted font-normal">
-                              ({currentSizes.join(", ") || "None selected"})
-                            </span>
-                          </label>
-                          <div className="flex items-center gap-2 text-[10px] font-bold text-muted">
+                      {/* Sizes */}
+                      <div className="space-y-2 border-t border-line pt-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className={labelCls}>
+                            Sizes ({currentSizes.join(", ") || "None"})
+                          </span>
+                          <div className="flex items-center gap-2 text-[11px] font-medium text-muted">
                             <button
                               type="button"
                               onClick={() => setQuickSizes(index, "standard")}
-                              className="hover:text-ink underline"
+                              className="underline-offset-4 hover:text-ink hover:underline"
                             >
-                              Standard (S-XL)
+                              Standard (S–XL)
                             </button>
                             <span>·</span>
                             <button
                               type="button"
                               onClick={() => setQuickSizes(index, "all")}
-                              className="hover:text-ink underline"
+                              className="underline-offset-4 hover:text-ink hover:underline"
                             >
-                              All Sizes
+                              All sizes
                             </button>
                           </div>
                         </div>
-
                         <div className="flex flex-wrap gap-1.5">
                           {PREDEFINED_SIZES.map((sz) => {
                             const isSelected = currentSizes.includes(sz);
@@ -1272,10 +1121,10 @@ const ProductEdit = () => {
                                     : [...currentSizes, sz];
                                   handleVariantChange(index, "size", nextSizes.join(", "));
                                 }}
-                                className={`px-3 py-1.5 text-xs font-black rounded-full transition-all border ${
+                                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                                   isSelected
-                                    ? "bg-ink text-white border-ink shadow-xs"
-                                    : "bg-canvas text-muted border-line hover:bg-canvas hover:border-line"
+                                    ? "bg-ink text-white"
+                                    : "bg-white text-muted ring-1 ring-black/5 hover:text-ink"
                                 }`}
                               >
                                 {sz}
@@ -1285,31 +1134,29 @@ const ProductEdit = () => {
                         </div>
                       </div>
 
-                      {/* Pricing & Stock Row */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-line">
-                        {/* Base Price */}
+                      {/* Price & stock */}
+                      <div className="grid grid-cols-1 gap-3 border-t border-line pt-3 sm:grid-cols-3">
                         <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft mb-1">
-                            Regular Price (₹) <span className="text-red-500">*</span>
+                          <label className={labelCls}>
+                            Regular price (₹) <span className="text-brand">*</span>
                           </label>
                           <div className="relative">
-                            <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 text-muted h-3.5 w-3.5" />
+                            <IndianRupee className="absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-muted" />
                             <input
                               type="number"
                               value={variant.price}
                               onChange={(e) => handleVariantChange(index, "price", e.target.value)}
                               min="0"
                               placeholder="999"
-                              className="w-full pl-8 pr-3 py-2 rounded-2xl border border-line bg-white text-xs font-black text-ink focus:outline-none focus:ring-2 focus:ring-brand/15"
+                              className="w-full rounded-[14px] bg-white py-2.5 pl-9 pr-3 text-xs font-bold tabular-nums text-ink ring-1 ring-black/5 focus:outline-none focus:ring-ink"
                               required
                             />
                           </div>
                         </div>
 
-                        {/* Stock Units */}
                         <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft mb-1">
-                            Vault Stock (Units) <span className="text-red-500">*</span>
+                          <label className={labelCls}>
+                            Stock units <span className="text-brand">*</span>
                           </label>
                           <input
                             type="number"
@@ -1317,39 +1164,38 @@ const ProductEdit = () => {
                             onChange={(e) => handleVariantChange(index, "stock", e.target.value)}
                             min="0"
                             placeholder="50"
-                            className={`w-full px-3 py-2 rounded-2xl border text-xs font-black focus:outline-none focus:ring-2 focus:ring-brand/15 ${
+                            className={`w-full rounded-[14px] px-3.5 py-2.5 text-xs font-bold tabular-nums ring-1 ring-black/5 focus:outline-none focus:ring-ink ${
                               Number(variant.stock) === 0
-                                ? "border-red-300 bg-red-50 text-red-800"
+                                ? "bg-blush text-red-900"
                                 : Number(variant.stock) <= 5
-                                  ? "border-amber-300 bg-amber-50 text-amber-800"
-                                  : "border-line bg-white text-ink"
+                                  ? "bg-butter text-ink"
+                                  : "bg-white text-ink"
                             }`}
                             required
                           />
                         </div>
 
-                        {/* Sale Price Override */}
                         <div>
-                          <div className="flex items-center justify-between mb-1">
-                            <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                              Sale Price (₹)
+                          <div className="mb-1.5 flex items-center justify-between">
+                            <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                              Sale price (₹)
                             </label>
-                            <label className="flex items-center gap-1 cursor-pointer">
+                            <label className="flex cursor-pointer items-center gap-1.5">
                               <input
                                 type="checkbox"
                                 checked={variant.isSale || false}
                                 onChange={(e) =>
                                   handleVariantChange(index, "isSale", e.target.checked, "checkbox")
                                 }
-                                className="rounded text-red-600 focus:ring-red-500 h-3.5 w-3.5 cursor-pointer"
+                                className="size-3.5 cursor-pointer accent-brand"
                               />
-                              <span className="text-[10px] font-bold text-red-600 uppercase">
-                                Activate
+                              <span className="text-[10px] font-semibold uppercase text-brand">
+                                On sale
                               </span>
                             </label>
                           </div>
                           <div className="relative">
-                            <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 text-muted h-3.5 w-3.5" />
+                            <IndianRupee className="absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-muted" />
                             <input
                               type="number"
                               disabled={!variant.isSale}
@@ -1359,31 +1205,31 @@ const ProductEdit = () => {
                               }
                               min="0"
                               placeholder={variant.isSale ? "799" : "Disabled"}
-                              className={`w-full pl-8 pr-3 py-2 rounded-2xl border text-xs font-black focus:outline-none focus:ring-2 focus:ring-brand/15 ${
+                              className={`w-full rounded-[14px] py-2.5 pl-9 pr-3 text-xs font-bold tabular-nums ring-1 ring-black/5 focus:outline-none focus:ring-ink ${
                                 variant.isSale
-                                  ? "border-rose-300 bg-rose-50/50 text-rose-900"
-                                  : "border-line bg-canvas text-muted cursor-not-allowed"
+                                  ? "bg-blush/50 text-ink"
+                                  : "cursor-not-allowed bg-canvas text-muted"
                               }`}
                             />
                           </div>
                         </div>
                       </div>
 
-                      {/* Flags & Tags Row */}
-                      <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-line text-xs">
-                        <label className="flex items-center gap-1.5 cursor-pointer">
+                      {/* Flags */}
+                      <div className="flex flex-wrap items-center gap-5 border-t border-line pt-3 text-xs">
+                        <label className="flex cursor-pointer items-center gap-2">
                           <input
                             type="checkbox"
                             checked={variant.isTrending || false}
                             onChange={(e) =>
                               handleVariantChange(index, "isTrending", e.target.checked, "checkbox")
                             }
-                            className="rounded text-brand focus:ring-brand/30 h-3.5 w-3.5 cursor-pointer"
+                            className="size-3.5 cursor-pointer accent-brand"
                           />
-                          <span className="font-bold text-ink-soft">Trending SKU</span>
+                          <span className="font-semibold text-ink">Trending (“Hot” pill)</span>
                         </label>
 
-                        <label className="flex items-center gap-1.5 cursor-pointer">
+                        <label className="flex cursor-pointer items-center gap-2">
                           <input
                             type="checkbox"
                             checked={variant.isNewArrival || false}
@@ -1395,9 +1241,9 @@ const ProductEdit = () => {
                                 "checkbox",
                               )
                             }
-                            className="rounded text-brand focus:ring-brand/30 h-3.5 w-3.5 cursor-pointer"
+                            className="size-3.5 cursor-pointer accent-brand"
                           />
-                          <span className="font-bold text-ink-soft">New Arrival</span>
+                          <span className="font-semibold text-ink">New arrival</span>
                         </label>
                       </div>
                     </div>
@@ -1406,17 +1252,17 @@ const ProductEdit = () => {
               );
             })}
           </div>
-        </Card>
+        </SectionCard>
 
-        {/* 4. Floating save bar */}
-        <div className="fixed inset-x-3 bottom-3 z-40 md:left-[292px] md:right-8">
+        {/* Floating save bar */}
+        <div className="fixed inset-x-3 bottom-3 z-40 md:left-[284px] md:right-8">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-white shadow-[0_20px_50px_-15px_rgba(20,20,20,0.5)]">
-            <div className="hidden items-center gap-3 text-sm font-semibold text-white/70 sm:flex">
+            <div className="hidden items-center gap-3 text-xs font-medium text-white/70 sm:flex">
               <span className="flex items-center gap-1.5">
-                <Package size={15} />
+                <Package size={14} />
                 {variants.length} {variants.length === 1 ? "colourway" : "colourways"}
               </span>
-              <span className="h-1 w-1 rounded-full bg-white/30" />
+              <span className="size-1 rounded-full bg-white/30" />
               <span>
                 <b className="text-white">{summary.totalStock}</b> units
               </span>
@@ -1424,23 +1270,23 @@ const ProductEdit = () => {
             <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
               <Link
                 to="/admin/products"
-                className="flex-1 rounded-full px-5 py-2.5 text-center text-sm font-bold text-white/80 transition hover:bg-white/10 hover:text-white sm:flex-none"
+                className="flex-1 rounded-full px-5 py-2 text-center text-xs font-semibold text-white/80 transition hover:bg-white/10 hover:text-white sm:flex-none"
               >
                 Cancel
               </Link>
               <button
                 type="submit"
                 disabled={saving}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-50 sm:flex-none"
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-brand px-6 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50 sm:flex-none"
               >
                 {saving ? (
                   <>
-                    <Loader2 size={15} className="animate-spin" />
+                    <Loader2 size={14} className="animate-spin" />
                     Saving…
                   </>
                 ) : (
                   <>
-                    <Save size={15} />
+                    <Save size={14} />
                     {isNewProduct ? "Publish drop" : "Save changes"}
                   </>
                 )}
@@ -1450,15 +1296,13 @@ const ProductEdit = () => {
         </div>
       </form>
 
-      {/* 5. Comprehensive Image Upload & Gallery Modal */}
+      {/* Variant image modal */}
       {activeImageModalVariantIndex !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-[28px] max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-2xl space-y-6 overflow-y-auto rounded-[28px] bg-white p-6 shadow-2xl ring-1 ring-black/5 sm:p-8">
             <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
-                <h3 className="text-lg font-black text-ink font-display tracking-[-0.03em]">
-                  Manage Variant Images
-                </h3>
+                <h3 className="text-xl font-bold tracking-tight">Manage variant images</h3>
                 <p className="text-xs text-muted">
                   {variants[activeImageModalVariantIndex]?.color ||
                     `Variant #${activeImageModalVariantIndex + 1}`}
@@ -1466,16 +1310,16 @@ const ProductEdit = () => {
               </div>
               <button
                 type="button"
+                aria-label="Close"
                 onClick={() => setActiveImageModalVariantIndex(null)}
-                className="p-2 rounded-full text-muted hover:bg-canvas hover:text-ink transition-colors"
+                className="grid size-9 place-items-center rounded-full bg-canvas text-muted transition hover:bg-line hover:text-ink"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
-            {/* Drag and drop upload zone */}
             <div
-              className="border-2 border-dashed border-line hover:border-ink/40 rounded-[28px] p-8 text-center bg-canvas hover:bg-canvas transition-all cursor-pointer relative group"
+              className="group relative cursor-pointer rounded-[22px] border-2 border-dashed border-line bg-canvas p-8 text-center transition hover:border-ink/40"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
@@ -1492,7 +1336,7 @@ const ProductEdit = () => {
                 type="file"
                 multiple
                 accept="image/*"
-                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                className="absolute inset-0 size-full cursor-pointer opacity-0"
                 onChange={(e) => {
                   if (e.target.files && e.target.files.length > 0) {
                     const curr = variants[activeImageModalVariantIndex];
@@ -1505,19 +1349,18 @@ const ProductEdit = () => {
                 }}
               />
               <div className="flex flex-col items-center gap-3">
-                <div className="h-14 w-14 rounded-[20px] bg-white shadow-xs border border-line flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <UploadCloud size={24} className="text-muted" />
+                <div className="grid size-14 place-items-center rounded-full bg-white ring-1 ring-black/5 transition group-hover:scale-105">
+                  <UploadCloud size={22} className="text-muted" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-ink">Click to browse or drop images here</p>
-                  <p className="text-xs text-muted mt-1">
-                    Supports JPG, PNG, WEBP. First image will be used as cover.
+                  <p className="text-sm font-semibold text-ink">Click to browse or drop images</p>
+                  <p className="mt-1 text-xs text-muted">
+                    JPG, PNG, WEBP. First image is used as the cover.
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Gallery list */}
             {(() => {
               const curr = variants[activeImageModalVariantIndex];
               const existing = curr.images || [];
@@ -1525,31 +1368,30 @@ const ProductEdit = () => {
 
               if (existing.length === 0 && pending.length === 0) {
                 return (
-                  <p className="text-xs text-muted text-center py-4">
-                    No images attached to this colorway yet.
+                  <p className="py-4 text-center text-xs text-muted">
+                    No images attached to this colourway yet.
                   </p>
                 );
               }
 
               return (
                 <div className="space-y-3">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-muted">
-                    Attached Photos ({existing.length + pending.length})
+                  <h4 className={labelCls}>
+                    Attached photos ({existing.length + pending.length})
                   </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {/* Existing from DB */}
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {existing.map((url, i) => (
                       <div
                         key={`existing-${i}`}
-                        className="relative aspect-square rounded-[20px] overflow-hidden border border-line group bg-canvas shadow-xs"
+                        className="group relative aspect-[3/4] overflow-hidden rounded-[16px] bg-line"
                       >
                         <img
-                          src={url}
+                          src={resolveImage(url)}
                           alt="Product variant"
-                          className="h-full w-full object-cover"
+                          className="size-full object-cover"
                         />
                         {i === 0 && (
-                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-ink text-white text-[9px] font-black uppercase tracking-wider">
+                          <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">
                             Cover
                           </span>
                         )}
@@ -1560,26 +1402,25 @@ const ProductEdit = () => {
                             updated.splice(i, 1);
                             handleVariantChange(activeImageModalVariantIndex, "images", updated);
                           }}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-xs"
+                          className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/95 text-red-500 opacity-0 shadow-xs transition group-hover:opacity-100"
                           title="Remove photo"
                         >
-                          <Trash2 size={14} />
+                          <Trash2 size={13} />
                         </button>
                       </div>
                     ))}
 
-                    {/* Pending Upload Files */}
                     {pending.map((file, i) => (
                       <div
                         key={`pending-${i}`}
-                        className="relative aspect-square rounded-[20px] overflow-hidden border-2 border-emerald-300 group bg-canvas shadow-xs"
+                        className="group relative aspect-[3/4] overflow-hidden rounded-[16px] bg-line ring-2 ring-emerald-400"
                       >
                         <img
                           src={URL.createObjectURL(file)}
-                          alt="Pending Upload"
-                          className="h-full w-full object-cover"
+                          alt="Pending upload"
+                          className="size-full object-cover"
                         />
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-emerald-500 text-white text-[9px] font-black uppercase tracking-wider">
+                        <span className="absolute left-2 top-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">
                           New
                         </span>
                         <button
@@ -1593,10 +1434,10 @@ const ProductEdit = () => {
                               updated,
                             );
                           }}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-xs"
+                          className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/95 text-red-500 opacity-0 shadow-xs transition group-hover:opacity-100"
                           title="Remove photo"
                         >
-                          <Trash2 size={14} />
+                          <Trash2 size={13} />
                         </button>
                       </div>
                     ))}
@@ -1605,13 +1446,13 @@ const ProductEdit = () => {
               );
             })()}
 
-            <div className="flex items-center justify-end pt-4 border-t border-line">
+            <div className="flex justify-end border-t border-line pt-4">
               <button
                 type="button"
                 onClick={() => setActiveImageModalVariantIndex(null)}
-                className="px-6 py-2.5 rounded-full bg-ink text-white text-sm font-bold hover:bg-brand"
+                className="rounded-full bg-ink px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-brand"
               >
-                Save Photo Selection
+                Done
               </button>
             </div>
           </div>

@@ -69,12 +69,11 @@ const Register = () => {
       title="Join the"
       accent="crew."
       subtitle="Create an account to save your wishlist and check out faster."
-      image="/models/model3.png"
       tone="bg-lilac"
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-bold text-ink underline-offset-4 hover:underline">
+          <Link to="/login" className="font-medium text-ink underline-offset-4 hover:underline">
             Sign in
           </Link>
         </>
@@ -141,7 +140,7 @@ const Register = () => {
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-bold text-white transition hover:bg-brand disabled:opacity-60"
+          className="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-medium text-white transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
         >
           {loading ? (
             <Loader2 size={18} className="animate-spin" />

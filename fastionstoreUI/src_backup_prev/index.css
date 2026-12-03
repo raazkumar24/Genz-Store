@@ -1,0 +1,190 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400..800&display=swap");
+@import "tailwindcss";
+
+/* ---------- Design tokens ---------- */
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #141414;
+  --color-ink-soft: #2a2a2a;
+  --color-canvas: #f6f3ee;
+  --color-paper: #ffffff;
+  --color-line: #e7e1d7;
+  --color-muted: #6f6a62;
+  --color-brand: #ff4d1f;
+  --color-brand-dark: #e03d12;
+  --color-cloud: #cfe3ff;
+  --color-butter: #ffeea0;
+  --color-lilac: #e2d6ff;
+  --color-mint: #cdeedb;
+  --color-blush: #ffd9cf;
+  /* legacy accents still used by admin screens */
+  --color-volt: #d4ff3f;
+  --color-cinnabar: #ff4d1f;
+
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-float: float 5s ease-in-out infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--r, 0deg));
+    }
+    50% {
+      transform: translateY(-8px) rotate(var(--r, 0deg));
+    }
+  }
+}
+
+/* Legacy variable names (admin + shared screens read these) mapped to the new system */
+:root {
+  --color-bg: #f6f3ee;
+  --color-bg-secondary: #ffffff;
+  --color-surface: #efeae2;
+  --color-surface-hover: #e7e1d7;
+  --color-dark: #141414;
+  --color-dark-surface: #1d1d1d;
+  --color-primary: #ff4d1f;
+  --color-primary-hover: #e03d12;
+  --color-primary-light: #fff0eb;
+  --color-volt-light: #f7fee2;
+  --color-lilac-light: #f4f0ff;
+  --color-text: #141414;
+  --color-text-muted: #6f6a62;
+  --color-text-subtle: #9a948a;
+  --color-accent: #3d5afe;
+  --color-accent-hover: #2b47e6;
+  --color-border: #e7e1d7;
+  --color-border-subtle: #efeae2;
+  --color-success: #16a34a;
+  --color-error: #e5484d;
+  --color-white: #ffffff;
+  --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Manrope", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: var(--color-brand);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@utility hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Editorial accent word used in headings across the store */
+@utility text-outline-primary {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  color: var(--color-brand);
+}
+@utility text-outline-red {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  color: var(--color-brand);
+}
+@utility text-outline-white {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #fff;
+}
+@utility text-outline-dark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--color-ink);
+}
+@utility text-outline-volt {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--color-volt);
+}
+@utility text-outline-lilac {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--color-lilac);
+}
+
+@utility bento-card {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 28px;
+}
+@utility glass-panel {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+@utility glass-panel-dark {
+  background: rgba(20, 20, 20, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Thin, warm scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d9d2c6;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #bdb4a6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

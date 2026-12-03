@@ -59,12 +59,30 @@ const archivedCatalogSchema = new mongoose.Schema({
   cards: [lookbookCardSchema],
 }, { _id: false });
 
+const offDaysHeroSchema = new mongoose.Schema({
+  leadText: { type: String, default: "Made for" },
+  headline: { type: String, default: "Off days" },
+  description: {
+    type: String,
+    default: "No seasons. New pieces every Friday, in small runs, until they're gone.",
+  },
+  primaryCta: { type: String, default: "Explore the drop" },
+  primaryLink: { type: String, default: "#catalog" },
+  secondaryCta: { type: String, default: "New in" },
+  secondaryLink: { type: String, default: "/new-arrivals" },
+  showDiscountSticker: { type: Boolean, default: true },
+  showNewArrivalsSticker: { type: Boolean, default: true },
+  fanProductIds: [{ type: String }],
+  tickerItems: [{ type: String }],
+}, { _id: false });
+
 const heroConfigSchema = new mongoose.Schema({
   configKey: { type: String, default: "master_hero_config", unique: true, index: true },
   slides: [heroSlideSchema],
   spotlight: heroSpotlightSchema,
   tactical: tacticalDropSchema,
   archivedCatalog: archivedCatalogSchema,
+  offDaysHero: offDaysHeroSchema,
 }, { timestamps: true });
 
 const HeroConfig = mongoose.model('HeroConfig', heroConfigSchema);

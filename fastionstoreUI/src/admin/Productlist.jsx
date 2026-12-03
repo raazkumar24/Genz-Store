@@ -14,13 +14,14 @@ import {
 import { useProducts } from "../context/ProductContext";
 import { deleteProduct } from "../services/productService";
 import { useToast } from "../context/ToastContext";
-import { onImageError, resolveImage } from "../utils/product";
+import { formatPrice, onImageError, resolveImage } from "../utils/product";
+import { optimiseImage } from "../components/drop/adapt";
 
 const stockOf = (p) => (p.variants || []).reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
 
 const StockPill = ({ units }) => (
   <span
-    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
       units > 10
         ? "bg-mint text-green-900"
         : units > 0
@@ -29,7 +30,7 @@ const StockPill = ({ units }) => (
     }`}
   >
     <span
-      className={`h-1.5 w-1.5 rounded-full ${
+      className={`size-1.5 rounded-full ${
         units > 10 ? "bg-green-600" : units > 0 ? "bg-amber-500" : "bg-red-500"
       }`}
     />
@@ -39,14 +40,14 @@ const StockPill = ({ units }) => (
 
 const Thumb = ({ src, alt, className }) => (
   <span
-    className={`grid shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#ece6dc] ${className}`}
+    className={`grid shrink-0 place-items-center overflow-hidden rounded-[14px] bg-line ${className}`}
   >
     {src ? (
       <img
-        src={resolveImage(src)}
+        src={optimiseImage(resolveImage(src), 240)}
         alt={alt}
         onError={onImageError}
-        className="h-full w-full object-cover object-top"
+        className="size-full object-cover object-top"
       />
     ) : (
       <PackageOpen size={18} className="text-muted" />
@@ -58,12 +59,12 @@ const Select = ({ children, ...props }) => (
   <label className="relative">
     <select
       {...props}
-      className="w-full cursor-pointer appearance-none rounded-full border border-line bg-white py-2.5 pl-4 pr-10 text-sm font-semibold focus:border-ink focus:outline-none"
+      className="w-full cursor-pointer appearance-none rounded-full bg-canvas py-2.5 pl-4 pr-10 text-xs font-semibold text-ink ring-1 ring-black/5 focus:bg-white focus:outline-none focus:ring-ink"
     >
       {children}
     </select>
     <ChevronDown
-      size={15}
+      size={14}
       className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted"
     />
   </label>
@@ -73,19 +74,16 @@ const ProductList = () => {
   const { products, loading, error, removeProduct } = useProducts();
   const { addToast } = useToast();
 
-  // Search & Filter States
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all"); // all, in_stock, low_stock, out_of_stock, on_sale
-  const [genderFilter, setGenderFilter] = useState("all"); // all, Men, Women, Unisex
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [genderFilter, setGenderFilter] = useState("all");
   const [collectionFilter, setCollectionFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("newest"); // newest, price_asc, price_desc, stock_asc, stock_desc, name_asc
+  const [sortBy, setSortBy] = useState("newest");
 
-  // Modal states
   const [inspectingProduct, setInspectingProduct] = useState(null);
   const [productToDelete, setProductToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Extract unique collections dynamically for dropdown
   const uniqueCollections = useMemo(() => {
     const cols = new Set();
     (products || []).forEach((p) => {
@@ -98,7 +96,6 @@ const ProductList = () => {
     return Array.from(cols);
   }, [products]);
 
-  // Tab counts calculation
   const counts = useMemo(() => {
     let inStock = 0;
     let lowStock = 0;
@@ -106,30 +103,20 @@ const ProductList = () => {
     let onSale = 0;
 
     (products || []).forEach((p) => {
-      const totalStock = (p.variants || []).reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
+      const totalStock = stockOf(p);
       const hasSale = (p.variants || []).some((v) => v.isSale && Number(v.salePrice) > 0);
-
       if (totalStock === 0) outOfStock++;
       else if (totalStock <= 5) lowStock++;
       else inStock++;
-
       if (hasSale) onSale++;
     });
 
-    return {
-      all: products?.length || 0,
-      inStock,
-      lowStock,
-      outOfStock,
-      onSale,
-    };
+    return { all: products?.length || 0, inStock, lowStock, outOfStock, onSale };
   }, [products]);
 
-  // Filtered & Sorted products list
   const filteredProducts = useMemo(() => {
     let list = [...(products || [])];
 
-    // 1. Search Query
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
       list = list.filter((p) => {
@@ -145,49 +132,38 @@ const ProductList = () => {
       });
     }
 
-    // 2. Status Tab Filter
     if (statusFilter === "in_stock") {
-      list = list.filter((p) => {
-        const total = (p.variants || []).reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
-        return total > 5;
-      });
+      list = list.filter((p) => stockOf(p) > 5);
     } else if (statusFilter === "low_stock") {
       list = list.filter((p) => {
-        const total = (p.variants || []).reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
+        const total = stockOf(p);
         return total > 0 && total <= 5;
       });
     } else if (statusFilter === "out_of_stock") {
-      list = list.filter((p) => {
-        const total = (p.variants || []).reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
-        return total === 0;
-      });
+      list = list.filter((p) => stockOf(p) === 0);
     } else if (statusFilter === "on_sale") {
       list = list.filter((p) =>
         (p.variants || []).some((v) => v.isSale && Number(v.salePrice) > 0),
       );
     }
 
-    // 3. Gender Filter
     if (genderFilter !== "all") {
       list = list.filter((p) => (p.gender || "Men") === genderFilter);
     }
 
-    // 4. Collection Filter
     if (collectionFilter !== "all") {
-      list = list.filter((p) => {
-        if (Array.isArray(p.collection)) {
-          return p.collection.includes(collectionFilter);
-        }
-        return p.collection === collectionFilter;
-      });
+      list = list.filter((p) =>
+        Array.isArray(p.collection)
+          ? p.collection.includes(collectionFilter)
+          : p.collection === collectionFilter,
+      );
     }
 
-    // 5. Sorting
     list.sort((a, b) => {
       const aFirstPrice = a.variants?.[0]?.price || 0;
       const bFirstPrice = b.variants?.[0]?.price || 0;
-      const aStock = (a.variants || []).reduce((s, v) => s + (Number(v.stock) || 0), 0);
-      const bStock = (b.variants || []).reduce((s, v) => s + (Number(v.stock) || 0), 0);
+      const aStock = stockOf(a);
+      const bStock = stockOf(b);
 
       switch (sortBy) {
         case "price_asc":
@@ -209,7 +185,6 @@ const ProductList = () => {
     return list;
   }, [products, searchTerm, statusFilter, genderFilter, collectionFilter, sortBy]);
 
-  // Statistics for current filtered view
   const filteredMetrics = useMemo(() => {
     let units = 0;
     let valuation = 0;
@@ -225,7 +200,6 @@ const ProductList = () => {
     return { units, valuation };
   }, [filteredProducts]);
 
-  // Handle Delete execution
   const confirmDelete = async () => {
     if (!productToDelete) return;
     setIsDeleting(true);
@@ -256,7 +230,7 @@ const ProductList = () => {
       <button
         type="button"
         onClick={() => setInspectingProduct(product)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-bold transition hover:border-ink"
+        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-semibold ring-1 ring-black/5 transition hover:bg-canvas"
         title="Inspect variants"
       >
         <Eye size={14} />
@@ -264,7 +238,7 @@ const ProductList = () => {
       </button>
       <Link
         to={`/admin/products/edit/${product._id}`}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-xs font-bold text-white transition hover:bg-brand"
+        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-xs font-semibold text-white transition hover:bg-brand"
         title="Edit product"
       >
         <PenLine size={13} />
@@ -274,7 +248,7 @@ const ProductList = () => {
         type="button"
         onClick={() => setProductToDelete(product)}
         aria-label={`Delete ${product.name}`}
-        className="grid h-9 w-9 place-items-center rounded-full text-muted transition hover:bg-blush hover:text-red-600"
+        className="grid size-9 place-items-center rounded-full text-muted transition hover:bg-blush hover:text-red-600"
         title="Delete product"
       >
         <Trash2 size={15} />
@@ -283,21 +257,21 @@ const ProductList = () => {
   );
 
   return (
-    <div className="space-y-4 pb-16">
+    <div className="space-y-4 pb-16 font-outfit">
       {error && (
-        <div className="flex items-center gap-4 rounded-[24px] bg-blush p-5 text-sm">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white">
+        <div className="flex items-center gap-4 rounded-[24px] bg-blush p-5 text-sm ring-1 ring-black/5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
             <AlertTriangle size={18} />
           </span>
           <div>
-            <p className="font-bold">Couldn’t sync with the store database</p>
+            <p className="font-semibold">Couldn’t sync with the store database</p>
             <p className="mt-0.5 text-xs text-ink/70">{error}</p>
           </div>
         </div>
       )}
 
       {/* Filters */}
-      <section className="space-y-4 rounded-[28px] bg-white p-4 sm:p-5">
+      <section className="space-y-4 rounded-[26px] bg-white p-4 ring-1 ring-black/5 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="hide-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
             {tabs.map((tab) => {
@@ -307,14 +281,16 @@ const ProductList = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                     active ? "bg-ink text-white" : "bg-canvas text-ink hover:bg-line"
                   }`}
                 >
-                  {tab.dot && <span className={`h-2 w-2 rounded-full ${tab.dot}`} />}
+                  {tab.dot && <span className={`size-2 rounded-full ${tab.dot}`} />}
                   {tab.label}
                   <span
-                    className={`rounded-full px-1.5 text-[11px] ${active ? "bg-white/15" : "bg-white"}`}
+                    className={`rounded-full px-1.5 text-[11px] tabular-nums ${
+                      active ? "bg-white/15" : "bg-white"
+                    }`}
                   >
                     {tab.count}
                   </span>
@@ -324,28 +300,28 @@ const ProductList = () => {
           </div>
           <Link
             to="/admin/products/new"
-            className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark sm:hidden"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark sm:hidden"
           >
-            <Plus size={16} /> New drop
+            <Plus size={15} /> New drop
           </Link>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <label className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
             <input
               type="text"
               placeholder="Search name, colour, collection…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-full border border-line bg-canvas py-2.5 pl-11 pr-10 text-sm font-semibold placeholder:font-medium placeholder:text-muted focus:border-ink focus:bg-white focus:outline-none"
+              className="w-full rounded-full bg-canvas py-2.5 pl-11 pr-10 text-xs font-semibold text-ink ring-1 ring-black/5 placeholder:font-normal placeholder:text-muted focus:bg-white focus:outline-none focus:ring-ink"
             />
             {searchTerm && (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setSearchTerm("")}
-                className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-white hover:text-ink"
+                className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-white hover:text-ink"
               >
                 <X size={14} />
               </button>
@@ -375,35 +351,33 @@ const ProductList = () => {
           </Select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <span className="rounded-full bg-canvas px-3 py-1.5">
             Showing <b className="text-ink">{filteredProducts.length}</b> of {products?.length || 0}
           </span>
-          <span className="rounded-full bg-canvas px-3 py-1.5">
+          <span className="rounded-full bg-canvas px-3 py-1.5 tabular-nums">
             <b className="text-ink">{filteredMetrics.units.toLocaleString("en-IN")}</b> units
           </span>
-          <span className="rounded-full bg-canvas px-3 py-1.5">
+          <span className="rounded-full bg-canvas px-3 py-1.5 tabular-nums">
             Value <b className="text-ink">₹{filteredMetrics.valuation.toLocaleString("en-IN")}</b>
           </span>
         </div>
       </section>
 
       {/* List */}
-      <section className="overflow-hidden rounded-[28px] bg-white">
+      <section className="overflow-hidden rounded-[26px] bg-white ring-1 ring-black/5">
         {loading ? (
           <div className="space-y-2 p-3">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-[88px] animate-pulse rounded-[20px] bg-canvas" />
+              <div key={i} className="h-[88px] animate-pulse rounded-[18px] bg-canvas" />
             ))}
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-butter">
+            <span className="mx-auto grid size-16 place-items-center rounded-full bg-butter">
               <PackageOpen size={26} />
             </span>
-            <p className="mt-4 font-display text-2xl font-extrabold tracking-tight">
-              Nothing matches
-            </p>
+            <p className="mt-4 text-2xl font-bold tracking-tight">Nothing matches</p>
             <p className="mt-1 text-sm text-muted">Try a different search or clear the filters.</p>
           </div>
         ) : (
@@ -411,13 +385,13 @@ const ProductList = () => {
             {/* Desktop table */}
             <div className="hidden overflow-x-auto lg:block">
               <table className="w-full text-left text-sm">
-                <thead className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+                <thead className="text-[11px] uppercase tracking-[0.16em] text-muted">
                   <tr className="border-b border-line">
-                    <th className="px-6 py-4">Product</th>
-                    <th className="px-4 py-4">Colours</th>
-                    <th className="px-4 py-4">Price</th>
-                    <th className="px-4 py-4">Stock</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+                    <th className="px-6 py-4 font-medium">Product</th>
+                    <th className="px-4 py-4 font-medium">Colours</th>
+                    <th className="px-4 py-4 font-medium">Price</th>
+                    <th className="px-4 py-4 font-medium">Stock</th>
+                    <th className="px-6 py-4 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -431,13 +405,13 @@ const ProductList = () => {
                     );
                     return (
                       <tr key={product._id} className="group transition-colors hover:bg-canvas/60">
-                        <td className="px-6 py-3">
+                        <td className="px-6 py-3.5">
                           <div className="flex items-center gap-4">
-                            <Thumb src={v?.images?.[0]} alt={product.name} className="h-16 w-14" />
+                            <Thumb src={v?.images?.[0]} alt={product.name} className="h-16 w-12" />
                             <div className="min-w-0 max-w-xs">
-                              <p className="truncate font-bold">{product.name}</p>
+                              <p className="truncate font-semibold">{product.name}</p>
                               <div className="mt-1 flex flex-wrap items-center gap-1">
-                                <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-white">
+                                <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-white">
                                   {product.gender || "Men"}
                                 </span>
                                 {(Array.isArray(product.collection)
@@ -448,51 +422,53 @@ const ProductList = () => {
                                 ).map((c) => (
                                   <span
                                     key={c}
-                                    className="rounded-full bg-canvas px-2 py-0.5 text-[10px] font-semibold capitalize"
+                                    className="rounded-full bg-canvas px-2 py-0.5 text-[10px] font-medium capitalize"
                                   >
                                     {c}
                                   </span>
                                 ))}
                               </div>
-                              <p className="mt-1 text-[11px] font-medium text-muted">
+                              <p className="mt-1 text-[11px] text-muted">
                                 #{product._id?.slice(-8)}
                               </p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3.5">
                           <div className="flex flex-wrap items-center gap-1">
                             {colors.slice(0, 3).map((c) => (
                               <span
                                 key={c}
-                                className="rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold capitalize"
+                                className="rounded-full bg-canvas px-2.5 py-0.5 text-[11px] font-medium capitalize"
                               >
                                 {c}
                               </span>
                             ))}
                             {colors.length > 3 && (
-                              <span className="text-[11px] font-bold text-muted">
+                              <span className="text-[11px] font-semibold text-muted">
                                 +{colors.length - 3}
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 text-[11px] font-medium text-muted">
+                          <p className="mt-1 text-[11px] text-muted">
                             {product.variants?.length || 0} variants
                           </p>
                         </td>
-                        <td className="px-4 py-3">
-                          <p className="font-bold">₹{salePrice || price}</p>
+                        <td className="px-4 py-3.5 tabular-nums">
+                          <p className="font-semibold">{formatPrice(salePrice || price)}</p>
                           {salePrice && (
-                            <p className="text-[11px] font-semibold">
-                              <span className="text-muted line-through">₹{price}</span>{" "}
-                              <span className="text-brand">−₹{price - salePrice}</span>
+                            <p className="text-[11px]">
+                              <span className="text-muted line-through">{formatPrice(price)}</span>{" "}
+                              <span className="font-semibold text-brand">
+                                −₹{price - salePrice}
+                              </span>
                             </p>
                           )}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3.5">
                           <StockPill units={totalStock} />
                         </td>
-                        <td className="px-6 py-3">
+                        <td className="px-6 py-3.5">
                           <ActionButtons product={product} />
                         </td>
                       </tr>
@@ -503,7 +479,7 @@ const ProductList = () => {
             </div>
 
             {/* Mobile cards */}
-            <div className="space-y-1 p-2 lg:hidden">
+            <div className="space-y-1.5 p-2.5 lg:hidden">
               {filteredProducts.map((product) => {
                 const v = product.variants?.[0];
                 const price = v?.price ?? 0;
@@ -514,26 +490,26 @@ const ProductList = () => {
                     <div className="flex items-start gap-3">
                       <Thumb src={v?.images?.[0]} alt={product.name} className="h-20 w-16" />
                       <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-sm font-bold leading-snug">
+                        <p className="line-clamp-2 text-sm font-semibold leading-snug">
                           {product.name}
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-white">
+                          <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-white">
                             {product.gender || "Men"}
                           </span>
                           <StockPill units={totalStock} />
                         </div>
-                        <p className="mt-1.5 text-sm font-bold">
-                          ₹{salePrice || price}
+                        <p className="mt-1.5 text-sm font-semibold tabular-nums">
+                          {formatPrice(salePrice || price)}
                           {salePrice && (
-                            <span className="ml-1.5 text-xs font-medium text-muted line-through">
-                              ₹{price}
+                            <span className="ml-1.5 text-xs font-normal text-muted line-through">
+                              {formatPrice(price)}
                             </span>
                           )}
                         </p>
                       </div>
                     </div>
-                    <div className="mt-2 border-t border-line pt-2">
+                    <div className="mt-2.5 border-t border-line pt-2.5">
                       <ActionButtons product={product} compact />
                     </div>
                   </div>
@@ -547,19 +523,19 @@ const ProductList = () => {
       {/* Variant inspector */}
       {inspectingProduct && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => setInspectingProduct(null)}
         >
           <div
-            className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-t-[28px] bg-white sm:rounded-[28px]"
+            className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-t-[28px] bg-white ring-1 ring-black/5 sm:rounded-[28px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 p-6 pb-4">
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-muted">
                   {inspectingProduct.variants?.length || 0} variants
                 </p>
-                <h3 className="truncate font-display text-2xl font-extrabold tracking-[-0.03em]">
+                <h3 className="truncate text-2xl font-bold tracking-tight">
                   {inspectingProduct.name}
                 </h3>
               </div>
@@ -567,7 +543,7 @@ const ProductList = () => {
                 type="button"
                 aria-label="Close"
                 onClick={() => setInspectingProduct(null)}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-canvas hover:bg-line"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-canvas hover:bg-line"
               >
                 <X size={18} />
               </button>
@@ -577,23 +553,23 @@ const ProductList = () => {
               {(inspectingProduct.variants || []).map((v, idx) => (
                 <div
                   key={v._id || idx}
-                  className="flex items-center gap-4 rounded-[20px] bg-canvas p-3"
+                  className="flex items-center gap-4 rounded-[18px] bg-canvas p-3"
                 >
-                  <Thumb src={v.images?.[0]} alt={v.color} className="h-16 w-14" />
+                  <Thumb src={v.images?.[0]} alt={v.color} className="h-16 w-12" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold capitalize">
+                      <span className="font-semibold capitalize">
                         {v.color || `Variant ${idx + 1}`}
                       </span>
                       {v.isSale && (
-                        <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                        <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
                           Sale
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-xs font-semibold text-muted">
-                      ₹{v.isSale && v.salePrice ? v.salePrice : v.price} · {v.images?.length || 0}{" "}
-                      photos
+                    <p className="mt-1 text-xs text-muted tabular-nums">
+                      {formatPrice(v.isSale && v.salePrice ? v.salePrice : v.price)} ·{" "}
+                      {v.images?.length || 0} photos
                     </p>
                   </div>
                   <StockPill units={Number(v.stock) || 0} />
@@ -605,13 +581,13 @@ const ProductList = () => {
               <button
                 type="button"
                 onClick={() => setInspectingProduct(null)}
-                className="rounded-full border border-line px-5 py-2.5 text-sm font-bold hover:border-ink"
+                className="rounded-full bg-canvas px-5 py-2.5 text-xs font-semibold hover:bg-line"
               >
                 Close
               </button>
               <Link
                 to={`/admin/products/edit/${inspectingProduct._id}`}
-                className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white hover:bg-brand"
+                className="rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand"
               >
                 Open editor
               </Link>
@@ -622,14 +598,12 @@ const ProductList = () => {
 
       {/* Delete confirmation */}
       {productToDelete && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="w-full max-w-md rounded-t-[28px] bg-white p-6 sm:rounded-[28px] sm:p-7">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-blush text-red-600">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="w-full max-w-md rounded-t-[28px] bg-white p-6 ring-1 ring-black/5 sm:rounded-[28px] sm:p-7">
+            <span className="grid size-14 place-items-center rounded-full bg-blush text-red-600">
               <Trash2 size={22} />
             </span>
-            <h3 className="mt-4 font-display text-2xl font-extrabold tracking-[-0.03em]">
-              Delete this product?
-            </h3>
+            <h3 className="mt-4 text-2xl font-bold tracking-tight">Delete this product?</h3>
             <p className="mt-1 text-sm text-muted">
               <b className="text-ink">{productToDelete.name}</b> and its{" "}
               {productToDelete.variants?.length || 0} variants will be removed permanently.
@@ -639,7 +613,7 @@ const ProductList = () => {
                 type="button"
                 disabled={isDeleting}
                 onClick={() => setProductToDelete(null)}
-                className="rounded-full border border-line px-5 py-2.5 text-sm font-bold hover:border-ink"
+                className="rounded-full bg-canvas px-5 py-2.5 text-xs font-semibold hover:bg-line"
               >
                 Keep it
               </button>
@@ -647,7 +621,7 @@ const ProductList = () => {
                 type="button"
                 disabled={isDeleting}
                 onClick={confirmDelete}
-                className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-50"
+                className="rounded-full bg-red-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
               >
                 {isDeleting ? "Deleting…" : "Delete"}
               </button>

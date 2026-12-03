@@ -1,0 +1,94 @@
+import React from "react";
+import { motion } from "motion/react";
+import { RefreshCw, SearchX } from "lucide-react";
+import ProductCard from "./ProductCard";
+import { useProducts } from "../context/ProductContext";
+
+export const CardSkeleton = () => (
+  <div className="animate-pulse">
+    <div className="aspect-[4/5] rounded-[22px] bg-[#e9e3d9]" />
+    <div className="mt-3 h-4 w-4/5 rounded-full bg-[#e9e3d9]" />
+    <div className="mt-2 h-4 w-1/3 rounded-full bg-[#e9e3d9]" />
+  </div>
+);
+
+const gridClass = "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4";
+
+const ProductGrid = ({
+  products,
+  loading,
+  onReset,
+  emptyTitle = "Nothing matches that vibe",
+  limit,
+}) => {
+  const { error, refetch } = useProducts();
+  const list = limit ? products.slice(0, limit) : products;
+
+  if (loading) {
+    return (
+      <div className={gridClass}>
+        {Array.from({ length: limit || 8 }).map((_, i) => (
+          <CardSkeleton key={i} />
+        ))}
+      </div>
+    );
+  }
+
+  if (error && products.length === 0) {
+    return (
+      <div className="flex flex-col items-center rounded-[28px] border border-line bg-white px-6 py-16 text-center">
+        <h3 className="font-display text-2xl font-bold">The drop is loading slowly</h3>
+        <p className="mt-2 max-w-sm text-sm text-muted">
+          Our server is waking up. Give it a second and try again.
+        </p>
+        <button
+          type="button"
+          onClick={refetch}
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-white transition hover:bg-brand"
+        >
+          <RefreshCw size={15} /> Try again
+        </button>
+      </div>
+    );
+  }
+
+  if (list.length === 0) {
+    return (
+      <div className="flex flex-col items-center rounded-[28px] border border-line bg-white px-6 py-16 text-center">
+        <span className="grid h-16 w-16 place-items-center rounded-full bg-butter">
+          <SearchX size={26} />
+        </span>
+        <h3 className="mt-5 font-display text-2xl font-bold">{emptyTitle}</h3>
+        <p className="mt-2 max-w-sm text-sm text-muted">
+          Try removing a filter or two — there’s plenty more in the rotation.
+        </p>
+        {onReset && (
+          <button
+            type="button"
+            onClick={onReset}
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-white transition hover:bg-brand"
+          >
+            <RefreshCw size={15} /> Reset filters
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className={gridClass}>
+      {list.map((product, i) => (
+        <motion.div
+          key={product._id}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: Math.min(i, 12) * 0.04, ease: "easeOut" }}
+        >
+          <ProductCard product={product} />
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
+export default ProductGrid;

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, Plus, Check, Flame } from "lucide-react";
+import { Heart, Plus, Check, Flame, X } from "lucide-react";
+import { displayName, optimiseImage, primaryCategory } from "./drop/adapt";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import {
@@ -15,7 +16,7 @@ import {
   uniqueColors,
 } from "../utils/product";
 
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, onQuickView }) => {
   const { addToCart, isInCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const [selectedColor, setSelectedColor] = useState(null);
@@ -68,40 +69,52 @@ const ProductCard = ({ product }) => {
     }, 1400);
   };
 
+  const name = displayName(product);
+  const openImage = onQuickView
+    ? { as: "button", props: { type: "button", onClick: () => onQuickView(product) } }
+    : { as: Link, props: { to: url } };
+  const ImageTarget = openImage.as;
+
   return (
-    <article className="group relative flex flex-col">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-[#ece6dc]">
-        <Link to={url} className="absolute inset-0" aria-label={product.name}>
+    <article className="group relative flex flex-col font-outfit">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-[18px] bg-line">
+        <ImageTarget {...openImage.props} className="absolute inset-0 block size-full" aria-label={`View ${name}`}>
           <img
-            src={primary}
-            alt={product.name}
+            src={optimiseImage(primary, 640)}
+            alt={name}
             loading="lazy"
+            decoding="async"
             onError={onImageError}
-            className={`h-full w-full object-cover object-top transition duration-700 ease-out group-hover:scale-[1.04] ${
+            className={`h-full w-full object-cover transition duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.05] ${
               secondary ? "group-hover:opacity-0" : ""
-            }`}
+            } ${soldOut ? "opacity-60 grayscale" : ""}`}
           />
           {secondary && (
             <img
-              src={secondary}
+              src={optimiseImage(secondary, 640)}
               alt=""
               loading="lazy"
+              decoding="async"
               onError={onImageError}
-              className="absolute inset-0 h-full w-full object-cover object-top opacity-0 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100"
+              className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.05] group-hover:opacity-100"
             />
           )}
-        </Link>
+        </ImageTarget>
 
         <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
-          {onSale && (
-            <span className="rounded-full bg-brand px-2.5 py-1 text-[11px] font-bold text-white">
-              -{discount}%
-            </span>
-          )}
-          {trending && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-ink backdrop-blur">
-              <Flame size={12} className="text-brand" /> Hot
-            </span>
+          {soldOut ? (
+            <span className="rounded-full bg-ink px-2.5 py-1 text-[10px] font-semibold text-white">Sold out</span>
+          ) : (
+            <>
+              {onSale && (
+                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold">-{discount}%</span>
+              )}
+              {trending && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold">
+                  <Flame size={11} className="text-brand" /> Hot
+                </span>
+              )}
+            </>
           )}
         </div>
 
@@ -110,42 +123,20 @@ const ProductCard = ({ product }) => {
           onClick={() => toggleWishlist(product)}
           aria-label={fav ? "Remove from wishlist" : "Add to wishlist"}
           aria-pressed={fav}
-          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink shadow-sm backdrop-blur transition hover:scale-110 active:scale-95"
+          className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-white/90 text-ink shadow-sm transition hover:scale-110 active:scale-95"
         >
-          <Heart size={17} className={fav ? "fill-brand text-brand" : ""} />
+          <Heart size={16} className={fav ? "fill-brand text-brand" : ""} />
         </button>
 
-        {soldOut && (
-          <div className="absolute inset-0 grid place-items-center bg-canvas/70 backdrop-blur-[2px]">
-            <span className="rounded-full bg-ink px-4 py-2 text-xs font-bold text-white">
-              Sold out
-            </span>
-          </div>
-        )}
-
-        {/* Quick add: hover on desktop, toggle sheet on touch */}
+        {/* Quick add: slides up on hover (desktop) or opens from the + button (touch) */}
         {!soldOut && sizeOptions.length > 0 && (
           <>
             <div
-              className={`absolute inset-x-2 bottom-2 rounded-2xl bg-white/95 p-2.5 shadow-lg backdrop-blur transition duration-300 md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${
-                sheetOpen
-                  ? "translate-y-0 opacity-100"
-                  : "pointer-events-none translate-y-3 opacity-0 md:pointer-events-auto"
+              className={`absolute inset-x-2.5 bottom-2.5 rounded-full bg-white p-1 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.35)] transition duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${
+                sheetOpen ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0 md:pointer-events-auto"
               }`}
             >
-              <div className="mb-2 flex items-center justify-between px-1">
-                <p className="text-[11px] font-semibold text-muted">
-                  {addedSize ? `Added size ${addedSize} to bag` : "Quick add — pick a size"}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSheetOpen(false)}
-                  className="text-[11px] font-bold text-ink md:hidden"
-                >
-                  Close
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex items-center gap-1">
                 {sizeOptions.map(([size, variant]) => {
                   const out = variant.stock <= 0;
                   const done = addedSize === size;
@@ -155,71 +146,75 @@ const ProductCard = ({ product }) => {
                       type="button"
                       disabled={out}
                       onClick={() => quickAdd(size, variant)}
-                      className={`min-w-10 flex-1 rounded-full px-2 py-1.5 text-xs font-bold transition ${
+                      aria-label={`Add size ${size} to bag`}
+                      className={`h-8 min-w-8 flex-1 rounded-full px-1.5 text-[11px] font-semibold transition ${
                         done
-                          ? "bg-brand text-white"
+                          ? "bg-ink text-white"
                           : out
-                            ? "cursor-not-allowed bg-canvas text-muted/50 line-through"
-                            : "bg-canvas text-ink hover:bg-ink hover:text-white"
+                            ? "cursor-not-allowed text-muted/50 line-through"
+                            : "hover:bg-ink hover:text-white"
                       }`}
                     >
-                      {done ? <Check size={14} className="mx-auto" /> : size}
+                      {done ? <Check size={13} className="mx-auto" /> : size}
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => setSheetOpen(false)}
+                  aria-label="Close quick add"
+                  className="grid size-8 shrink-0 place-items-center rounded-full text-muted md:hidden"
+                >
+                  <X size={14} />
+                </button>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
               aria-label="Quick add"
-              className={`absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-ink text-white shadow-lg transition active:scale-95 md:hidden ${sheetOpen ? "hidden" : ""}`}
+              className={`absolute bottom-3 right-3 grid size-9 place-items-center rounded-full bg-white text-ink shadow-md transition active:scale-95 md:hidden ${
+                sheetOpen ? "hidden" : ""
+              }`}
             >
-              {inBag ? <Check size={18} /> : <Plus size={18} />}
+              {inBag ? <Check size={16} /> : <Plus size={16} />}
             </button>
           </>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 px-1 pt-3">
-        <div className="flex items-start justify-between gap-3">
-          <Link
-            to={url}
-            className="line-clamp-2 text-sm font-semibold leading-snug text-ink transition hover:text-brand sm:text-[15px]"
-          >
-            {product.name}
+      <div className="flex flex-1 flex-col pt-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <Link to={url} title={product.name} className="line-clamp-1 text-sm font-medium transition-colors hover:text-brand md:text-[15px]">
+            {name}
           </Link>
-        </div>
-        <div className="flex items-baseline gap-2">
-          <span className="font-display text-base font-bold text-ink sm:text-lg">
+          <p className="shrink-0 text-sm tabular-nums">
+            {onSale && <span className="mr-1.5 hidden text-xs text-muted line-through sm:inline">{formatPrice(price)}</span>}
             {formatPrice(final)}
-          </span>
-          {onSale && (
-            <span className="text-xs text-muted line-through sm:text-sm">{formatPrice(price)}</span>
-          )}
+          </p>
         </div>
-        {colors.length > 1 && (
-          <div className="flex items-center gap-1.5 pt-0.5">
-            {colors.slice(0, 5).map((c) => (
-              <button
-                key={c}
-                type="button"
-                title={c}
-                aria-label={`Show ${c}`}
-                onClick={() => setSelectedColor(c)}
-                className={`h-4 w-4 rounded-full border border-black/10 transition ${
-                  c === activeColor
-                    ? "ring-2 ring-ink ring-offset-2 ring-offset-canvas"
-                    : "hover:scale-110"
-                }`}
-                style={{ backgroundColor: colorToHex(c) }}
-              />
-            ))}
-            {colors.length > 5 && (
-              <span className="text-[11px] font-semibold text-muted">+{colors.length - 5}</span>
-            )}
-          </div>
-        )}
+        <div className="mt-1.5 flex items-center gap-2 text-xs text-muted">
+          {colors.length > 0 && (
+            <span className="flex items-center gap-1">
+              {colors.slice(0, 4).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  title={c}
+                  aria-label={`Show ${c}`}
+                  aria-pressed={c === activeColor}
+                  onClick={() => setSelectedColor(c)}
+                  className={`size-3.5 rounded-full ring-black/10 transition ${
+                    c === activeColor ? "ring-2 ring-ink ring-offset-2 ring-offset-canvas" : "ring-1 hover:scale-125"
+                  }`}
+                  style={{ backgroundColor: colorToHex(c) }}
+                />
+              ))}
+              {colors.length > 4 && <span className="ml-0.5">+{colors.length - 4}</span>}
+            </span>
+          )}
+          <span>{primaryCategory(product)}</span>
+        </div>
       </div>
     </article>
   );

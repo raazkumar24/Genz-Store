@@ -1,18 +1,19 @@
 import React from "react";
 import { motion } from "motion/react";
+import { EASE_OUT } from "../utils/motion";
 import { RefreshCw, SearchX } from "lucide-react";
 import ProductCard from "./ProductCard";
 import { useProducts } from "../context/ProductContext";
 
 export const CardSkeleton = () => (
   <div className="animate-pulse">
-    <div className="aspect-[4/5] rounded-[22px] bg-[#e9e3d9]" />
-    <div className="mt-3 h-4 w-4/5 rounded-full bg-[#e9e3d9]" />
-    <div className="mt-2 h-4 w-1/3 rounded-full bg-[#e9e3d9]" />
+    <div className="aspect-[3/4] rounded-[18px] bg-line" />
+    <div className="mt-3 h-4 w-3/4 rounded-full bg-line" />
+    <div className="mt-2 h-3 w-1/3 rounded-full bg-line" />
   </div>
 );
 
-const gridClass = "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4";
+const gridClass = "grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4";
 
 const ProductGrid = ({
   products,
@@ -24,14 +25,8 @@ const ProductGrid = ({
   const { error, refetch } = useProducts();
   const list = limit ? products.slice(0, limit) : products;
 
-  if (loading) {
-    return (
-      <div className={gridClass}>
-        {Array.from({ length: limit || 8 }).map((_, i) => (
-          <CardSkeleton key={i} />
-        ))}
-      </div>
-    );
+  if (loading && list.length === 0) {
+    return null;
   }
 
   if (error && products.length === 0) {
@@ -80,9 +75,10 @@ const ProductGrid = ({
       {list.map((product, i) => (
         <motion.div
           key={product._id}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: Math.min(i, 12) * 0.04, ease: "easeOut" }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+          transition={{ duration: 0.55, delay: (i % 4) * 0.06, ease: EASE_OUT }}
         >
           <ProductCard product={product} />
         </motion.div>

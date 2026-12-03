@@ -115,11 +115,32 @@ export const DEFAULT_ARCHIVED_CATALOG = {
   ],
 };
 
+export const DEFAULT_OFF_DAYS_HERO = {
+  leadText: "Made for",
+  headline: "Off days",
+  description: "No seasons. New pieces every Friday, in small runs, until they're gone.",
+  primaryCta: "Explore the drop",
+  primaryLink: "#catalog",
+  secondaryCta: "New in",
+  secondaryLink: "/new-arrivals",
+  showDiscountSticker: true,
+  showNewArrivalsSticker: true,
+  fanProductIds: [],
+  tickerItems: [
+    "New pieces every Friday",
+    "Free shipping over ₹999",
+    "Small runs only",
+    "14-day doorstep exchange",
+    "Heavyweight cotton",
+  ],
+};
+
 export const DEFAULT_MASTER_CONFIG = {
   slides: DEFAULT_HERO_SLIDES,
   spotlight: DEFAULT_HERO_SPOTLIGHT,
   tactical: DEFAULT_TACTICAL_DROP,
   archivedCatalog: DEFAULT_ARCHIVED_CATALOG,
+  offDaysHero: DEFAULT_OFF_DAYS_HERO,
 };
 
 let inMemoryHeroConfig = JSON.parse(JSON.stringify(DEFAULT_MASTER_CONFIG));
@@ -145,6 +166,7 @@ export const getHeroConfig = async (req, res) => {
       spotlight: config.spotlight || DEFAULT_HERO_SPOTLIGHT,
       tactical: config.tactical || DEFAULT_TACTICAL_DROP,
       archivedCatalog: config.archivedCatalog || DEFAULT_ARCHIVED_CATALOG,
+      offDaysHero: config.offDaysHero || DEFAULT_OFF_DAYS_HERO,
     });
   } catch (error) {
     console.error("Error fetching hero config:", error);
@@ -155,13 +177,14 @@ export const getHeroConfig = async (req, res) => {
 // 👑 Update Hero & Lookbook Configuration (Admin Only)
 export const updateHeroConfig = async (req, res) => {
   try {
-    const { slides, spotlight, tactical, archivedCatalog } = req.body;
+    const { slides, spotlight, tactical, archivedCatalog, offDaysHero } = req.body;
 
     const updateData = {};
     if (Array.isArray(slides) && slides.length > 0) updateData.slides = slides;
     if (spotlight && typeof spotlight === "object") updateData.spotlight = spotlight;
     if (tactical && typeof tactical === "object") updateData.tactical = tactical;
     if (archivedCatalog && typeof archivedCatalog === "object") updateData.archivedCatalog = archivedCatalog;
+    if (offDaysHero && typeof offDaysHero === "object") updateData.offDaysHero = offDaysHero;
 
     let updated = null;
     try {

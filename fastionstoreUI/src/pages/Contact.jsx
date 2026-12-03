@@ -6,12 +6,12 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  Minus,
-  Plus,
   RotateCcw,
   Send,
 } from "lucide-react";
 import { useToast } from "../context/ToastContext";
+import PageHero from "../components/PageHero";
+import FaqList from "../components/ui/FaqList";
 
 const TOPICS = [
   "Order Tracking & Dispatch",
@@ -61,7 +61,7 @@ const HOURS = [
 ];
 
 const field =
-  "w-full rounded-2xl border border-line bg-canvas px-4 py-3 text-sm font-semibold placeholder:font-medium placeholder:text-muted/80 focus:border-ink focus:bg-white focus:outline-none";
+  "w-full rounded-2xl bg-canvas px-4 py-3 text-sm ring-1 ring-transparent transition placeholder:text-muted/70 focus:bg-white focus:outline-none focus:ring-ink/30";
 
 const faqs = [
   {
@@ -120,98 +120,65 @@ const Contact = () => {
   };
 
   return (
-    <div className="pb-8">
-      {/* Header */}
-      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[36px] bg-mint px-6 py-12 sm:px-10 sm:py-16">
-          <span className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/40" />
-          <span className="pointer-events-none absolute -bottom-32 right-48 hidden h-64 w-64 rounded-full bg-white/30 md:block" />
-          <div className="relative max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-bold backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-green-600" />
-              </span>
-              Crew online now
-            </span>
-            <h1 className="mt-5 font-display text-5xl font-extrabold leading-[0.92] tracking-[-0.045em] sm:text-7xl">
-              Get in <span className="text-outline-primary">touch</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink/70 sm:text-base">
-              Questions about a drop, sizing or an exchange? Our Mumbai crew replies fast — usually
-              within a couple of hours.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {CHANNELS.map(({ icon: Icon, label, value, note, href, tone }) => {
-            const inner = (
-              <>
-                <div className="flex items-center justify-between">
-                  <span className={`grid h-12 w-12 place-items-center rounded-full ${tone}`}>
-                    <Icon size={20} />
+    <div className="pb-8 font-outfit">
+      <PageHero
+        crumbs={["Contact"]}
+        eyebrow="Crew online now"
+        title="Get in"
+        accent="Touch"
+        description="Questions about a drop, sizing or an exchange? Our Mumbai crew replies fast — usually within a couple of hours."
+        aside={
+          <div className="grid grid-cols-2 gap-3">
+            {CHANNELS.map(({ icon: Icon, label, value, note, href, tone }, i) => {
+              const inner = (
+                <>
+                  <span className={`grid size-10 place-items-center rounded-full ${tone}`}>
+                    <Icon size={18} />
                   </span>
-                  {href && (
-                    <ArrowRight
-                      size={18}
-                      className="-rotate-45 text-muted transition group-hover:rotate-0 group-hover:text-ink"
-                    />
-                  )}
+                  <span className="mt-5 block text-[11px] uppercase tracking-[0.14em] text-muted">{label}</span>
+                  <span className="mt-0.5 block truncate text-base font-semibold">{value}</span>
+                  <span className="block text-xs text-muted">{note}</span>
+                </>
+              );
+              const cls =
+                "block rounded-[22px] bg-white p-4 shadow-[0_18px_36px_-26px_rgba(0,0,0,0.35)] transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]";
+              const style = { transform: `rotate(${[-1.5, 1.2, 1, -1.2][i % 4]}deg)` };
+              return href ? (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel="noreferrer"
+                  className={`${cls} hover:!rotate-0 hover:-translate-y-1`}
+                  style={style}
+                >
+                  {inner}
+                </a>
+              ) : (
+                <div key={label} className={cls} style={style}>
+                  {inner}
                 </div>
-                <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-muted">
-                  {label}
-                </p>
-                <p className="mt-1 truncate font-display text-lg font-extrabold tracking-[-0.02em]">
-                  {value}
-                </p>
-                <p className="text-sm text-muted">{note}</p>
-              </>
-            );
-            return href ? (
-              <a
-                key={label}
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer"
-                className="group rounded-[28px] bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-20px_rgba(20,20,20,0.25)]"
-              >
-                {inner}
-              </a>
-            ) : (
-              <div key={label} className="rounded-[28px] bg-white p-5">
-                {inner}
-              </div>
-            );
-          })}
-        </div>
-      </section>
+              );
+            })}
+          </div>
+        }
+      />
 
-      {/* Form + info */}
-      <section className="mx-auto grid max-w-7xl items-start gap-3 px-4 pt-3 sm:px-6 lg:grid-cols-[1.5fr_1fr] lg:px-8">
-        <div className="rounded-[32px] bg-white p-6 sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Write to us</p>
-          <h2 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
-            Send a message
+      <section className="mx-auto grid max-w-7xl items-start gap-6 px-5 pt-10 sm:px-6 lg:grid-cols-[1.5fr_1fr] lg:px-8">
+        <div className="rounded-[28px] bg-white p-6 sm:p-10">
+          <h2>
+            <span className="block text-2xl font-light tracking-tight">Write to us</span>
+            <span className="block text-4xl font-bold uppercase leading-[0.9] tracking-[-0.03em] md:text-5xl">Send a message</span>
           </h2>
-          <p className="mt-1 text-sm text-muted">Add your order ID if it’s about an order.</p>
-
+          <p className="mt-3 text-sm text-muted">Add your order ID if it’s about an order.</p>
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-1.5 block text-sm font-bold">Name *</span>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Kabir Sen"
-                  className={field}
-                />
+                <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em]">Name *</span>
+                <input type="text" name="name" required value={formData.name} onChange={handleChange} placeholder="Kabir Sen" className={field} />
               </label>
               <label className="block">
-                <span className="mb-1.5 block text-sm font-bold">Email *</span>
+                <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em]">Email *</span>
                 <input
                   type="email"
                   name="email"
@@ -223,23 +190,14 @@ const Contact = () => {
                 />
               </label>
             </div>
-
             <label className="block">
-              <span className="mb-1.5 block text-sm font-bold">
-                Order ID <span className="font-medium text-muted">(optional)</span>
+              <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em]">
+                Order ID <span className="font-normal normal-case tracking-normal text-muted">(optional)</span>
               </span>
-              <input
-                type="text"
-                name="orderId"
-                value={formData.orderId}
-                onChange={handleChange}
-                placeholder="e.g. GNZ-89240"
-                className={field}
-              />
+              <input type="text" name="orderId" value={formData.orderId} onChange={handleChange} placeholder="e.g. GNZ-89240" className={field} />
             </label>
-
             <fieldset>
-              <legend className="mb-2 text-sm font-bold">What’s it about?</legend>
+              <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em]">What’s it about?</legend>
               <div className="flex flex-wrap gap-2">
                 {TOPICS.map((t) => {
                   const on = formData.subject === t;
@@ -249,22 +207,19 @@ const Contact = () => {
                       type="button"
                       aria-pressed={on}
                       onClick={() => setFormData({ ...formData, subject: t })}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                        on
-                          ? "border-ink bg-ink text-white"
-                          : "border-line bg-white hover:border-ink/40"
+                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition ${
+                        on ? "bg-ink text-white" : "bg-canvas hover:bg-ink/10"
                       }`}
                     >
-                      {on && <Check size={14} />}
+                      {on && <Check size={13} />}
                       {t}
                     </button>
                   );
                 })}
               </div>
             </fieldset>
-
             <label className="block">
-              <span className="mb-1.5 block text-sm font-bold">Message *</span>
+              <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em]">Message *</span>
               <textarea
                 name="message"
                 required
@@ -275,117 +230,70 @@ const Contact = () => {
                 className={`${field} resize-none`}
               />
             </label>
-
             <button
               type="submit"
               disabled={loading}
-              className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-ink py-2 pl-6 pr-2 text-sm font-bold text-white transition hover:bg-brand disabled:opacity-60 sm:w-auto"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-medium text-white transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
             >
-              {loading ? "Sending…" : "Send message"}
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-ink">
-                <Send size={15} />
-              </span>
+              {loading ? "Sending…" : "Send message"} <Send size={15} />
             </button>
           </form>
         </div>
 
-        <div className="space-y-3">
-          <div className="rounded-[32px] bg-ink p-6 text-white sm:p-8">
+        <div className="space-y-4">
+          <div className="rounded-[28px] bg-ink p-6 text-white sm:p-8">
             <div className="flex items-center justify-between gap-3">
-              <p className="flex items-center gap-2 font-display text-xl font-extrabold tracking-[-0.02em]">
+              <p className="flex items-center gap-2 text-xl font-semibold tracking-tight">
                 <Clock size={18} className="text-brand" /> Studio hours
               </p>
-              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold">
-                IST
-              </span>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium">IST</span>
             </div>
             <dl className="mt-6 space-y-3 text-sm">
               {HOURS.map(([d, h]) => (
-                <div
-                  key={d}
-                  className="flex items-center justify-between gap-3 border-b border-white/10 pb-3 last:border-0 last:pb-0"
-                >
+                <div key={d} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3 last:border-0 last:pb-0">
                   <dt className="text-white/60">{d}</dt>
-                  <dd className="font-bold">{h}</dd>
+                  <dd className="font-medium">{h}</dd>
                 </div>
               ))}
             </dl>
-            <ul className="mt-6 space-y-2 rounded-[20px] bg-white/[0.06] p-4 text-sm text-white/75">
-              {[
-                "Same-day dispatch on in-stock drops",
-                "Doorstep pickup across 26,000+ pincodes",
-                "Free size swaps, no restocking fee",
-              ].map((t) => (
-                <li key={t} className="flex items-center gap-2.5">
-                  <Check size={14} className="shrink-0 text-brand" />
-                  {t}
-                </li>
-              ))}
+            <ul className="mt-6 space-y-2 rounded-[18px] bg-white/[0.06] p-4 text-sm text-white/75">
+              {["Same-day dispatch on in-stock drops", "Doorstep pickup across 26,000+ pincodes", "Free size swaps, no restocking fee"].map(
+                (t) => (
+                  <li key={t} className="flex items-center gap-2.5">
+                    <Check size={14} className="shrink-0 text-brand" />
+                    {t}
+                  </li>
+                ),
+              )}
             </ul>
           </div>
-
           <a
             href="https://wa.me/919876543210"
             target="_blank"
             rel="noreferrer"
-            className="group flex items-center gap-4 rounded-[32px] bg-butter p-6 transition hover:-translate-y-0.5"
+            className="group flex items-center gap-4 rounded-[28px] bg-marigold p-6 text-white transition-transform duration-500 hover:-translate-y-1"
           >
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ink text-white">
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-white text-ink">
               <MessageCircle size={22} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-display text-xl font-extrabold tracking-[-0.02em]">
-                Need help right now?
-              </span>
-              <span className="block text-sm text-ink/70">
-                WhatsApp us for sizing or tracking — replies in minutes.
-              </span>
+              <span className="block text-xl font-semibold tracking-tight">Need help right now?</span>
+              <span className="block text-sm text-white/85">WhatsApp the crew — replies in under 5 minutes.</span>
             </span>
-            <ArrowRight size={20} className="shrink-0 transition group-hover:translate-x-1" />
+            <ArrowRight size={20} className="shrink-0 transition-transform group-hover:translate-x-1" />
           </a>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.6fr] lg:px-8">
+      <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_1.6fr] lg:px-8">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">FAQ</p>
-          <h2 className="mt-2 font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-5xl">
-            Quick <span className="text-outline-primary">answers</span>
+          <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-muted">FAQ</p>
+          <h2>
+            <span className="block text-2xl font-light tracking-tight md:text-3xl">Quick</span>
+            <span className="block text-4xl font-bold uppercase leading-[0.9] tracking-[-0.03em] md:text-6xl">Answers</span>
           </h2>
-          <p className="mt-3 max-w-sm text-sm text-muted">
-            Dispatch, fabric, exchanges and care — the stuff people ask us most.
-          </p>
         </div>
-        <div className="space-y-2">
-          {faqs.map((faq, idx) => {
-            const isOpen = openFaq === idx;
-            return (
-              <div key={faq.q} className="rounded-[24px] bg-white">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-4 p-5 text-left"
-                >
-                  <span className="text-[15px] font-bold leading-snug">{faq.q}</span>
-                  <span
-                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition ${
-                      isOpen ? "bg-brand text-white" : "bg-canvas"
-                    }`}
-                  >
-                    {isOpen ? <Minus size={15} /> : <Plus size={15} />}
-                  </span>
-                </button>
-                {isOpen && (
-                  <p className="-mt-1 px-5 pb-5 pr-14 text-sm leading-relaxed text-muted">
-                    {faq.a}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <FaqList items={faqs} open={openFaq} onToggle={setOpenFaq} />
       </section>
     </div>
   );

@@ -59,11 +59,10 @@ const Login = () => {
       title="Welcome"
       accent="back."
       subtitle="Sign in to pick up where you left off."
-      image="/models/model1.png"
       footer={
         <>
           New here?{" "}
-          <Link to="/register" className="font-bold text-ink underline-offset-4 hover:underline">
+          <Link to="/register" className="font-medium text-ink underline-offset-4 hover:underline">
             Create an account
           </Link>
         </>
@@ -96,7 +95,7 @@ const Login = () => {
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-bold text-white transition hover:bg-brand disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-medium text-white transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
         >
           {loading ? (
             <Loader2 size={18} className="animate-spin" />
