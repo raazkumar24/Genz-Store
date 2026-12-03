@@ -1,5 +1,6 @@
 import React from "react";
 import { motion } from "motion/react";
+import { EASE_OUT } from "../utils/motion";
 import { RefreshCw, SearchX } from "lucide-react";
 import ProductCard from "./ProductCard";
 import { useProducts } from "../context/ProductContext";
@@ -80,9 +81,10 @@ const ProductGrid = ({
       {list.map((product, i) => (
         <motion.div
           key={product._id}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: Math.min(i, 12) * 0.04, ease: "easeOut" }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+          transition={{ duration: 0.55, delay: (i % 4) * 0.06, ease: EASE_OUT }}
         >
           <ProductCard product={product} />
         </motion.div>

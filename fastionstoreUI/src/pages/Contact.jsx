@@ -126,7 +126,7 @@ const Contact = () => {
         <div className="relative overflow-hidden rounded-[36px] bg-mint px-6 py-12 sm:px-10 sm:py-16">
           <span className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/40" />
           <span className="pointer-events-none absolute -bottom-32 right-48 hidden h-64 w-64 rounded-full bg-white/30 md:block" />
-          <div className="relative max-w-2xl">
+          <div className="stagger-in relative max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-bold backdrop-blur">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />

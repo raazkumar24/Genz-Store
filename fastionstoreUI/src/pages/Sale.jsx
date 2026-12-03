@@ -129,7 +129,7 @@ const Sale = () => {
       <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-[36px] bg-brand px-6 py-10 text-white sm:px-10 sm:py-14">
           <div className="relative z-10 grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
-            <div>
+            <div className="stagger-in">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold">
                 <Flame size={13} /> Sale is live
               </span>

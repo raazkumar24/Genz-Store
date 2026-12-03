@@ -52,7 +52,7 @@ export const FormAlert = ({ children, tone = "error" }) =>
 const AuthLayout = ({ title, accent, subtitle, image, tone = "bg-cloud", children, footer }) => (
   <div className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-4 sm:px-6 lg:grid-cols-2 lg:px-8">
     <div className={`relative hidden overflow-hidden rounded-[36px] ${tone} lg:block`}>
-      <div className="relative z-10 p-10">
+      <div className="stagger-in relative z-10 p-10">
         <Logo />
         <p className="mt-10 max-w-sm font-display text-5xl font-extrabold leading-[0.92] tracking-[-0.045em]">
           Your fits, your bag, your <span className="text-outline-primary">wishlist</span> —
@@ -63,11 +63,11 @@ const AuthLayout = ({ title, accent, subtitle, image, tone = "bg-cloud", childre
         src={image}
         alt=""
         aria-hidden="true"
-        className="absolute bottom-0 right-0 h-[52%] w-auto max-w-none object-contain object-bottom"
+        className="absolute bottom-0 right-0 h-[52%] w-auto max-w-none animate-float-in object-contain object-bottom [animation-delay:200ms]"
       />
     </div>
     <div className="flex items-center justify-center rounded-[36px] bg-white px-5 py-10 sm:px-10 lg:min-h-[720px]">
-      <div className="w-full max-w-md">
+      <div className="stagger-in w-full max-w-md">
         <h1 className="font-display text-5xl font-extrabold tracking-[-0.045em]">
           {title} <span className="text-outline-primary">{accent}</span>
         </h1>

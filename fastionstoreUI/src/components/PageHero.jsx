@@ -26,7 +26,7 @@ const PageHero = ({
     <div
       className={`relative overflow-hidden rounded-[32px] ${tones[tone]} px-6 py-10 sm:px-10 sm:py-14`}
     >
-      <div className="relative z-10 max-w-2xl">
+      <div className="stagger-in relative z-10 max-w-2xl">
         {crumbs.length > 0 && (
           <nav
             aria-label="Breadcrumb"
@@ -64,7 +64,7 @@ const PageHero = ({
           src={image}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-6 right-0 hidden h-[115%] w-auto max-w-[48%] object-contain object-bottom md:block"
+          className="pointer-events-none absolute -bottom-6 right-0 hidden h-[115%] w-auto max-w-[48%] animate-float-in object-contain object-bottom [animation-delay:150ms] md:block"
         />
       )}
     </div>

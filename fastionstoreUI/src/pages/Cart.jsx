@@ -97,7 +97,7 @@ const Cart = () => {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-32 pt-6 sm:px-6 md:pb-12 lg:px-8">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="stagger-in mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Checkout</p>
           <h1 className="mt-1 font-display text-5xl font-extrabold tracking-[-0.04em] sm:text-6xl">

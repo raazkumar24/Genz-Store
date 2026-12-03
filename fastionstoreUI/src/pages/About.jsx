@@ -55,7 +55,7 @@ const About = () => (
     {/* Hero */}
     <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
       <div className="relative overflow-hidden rounded-[36px] bg-butter">
-        <div className="relative z-10 px-6 pb-0 pt-10 sm:px-10 sm:pt-14 lg:max-w-[52%] lg:pb-14">
+        <div className="stagger-in relative z-10 px-6 pb-0 pt-10 sm:px-10 sm:pt-14 lg:max-w-[52%] lg:pb-14">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-bold backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-brand" />
             Our story

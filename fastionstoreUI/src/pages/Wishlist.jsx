@@ -51,7 +51,7 @@ const Wishlist = () => {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="stagger-in mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
             Saved for later

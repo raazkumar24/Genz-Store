@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { formatHeroImageUrl } from "../../services/heroShowcaseService";
 import { softCase } from "../home/useHeroConfig";
 import { optimiseImage } from "./adapt";
-import Reveal from "./Reveal";
+import Reveal from "../ui/Reveal";
 
 const TIMES = ["09:00", "13:30", "18:00", "21:30", "23:45"];
 const ASPECTS = ["aspect-[4/3]", "aspect-[3/4]", "aspect-[4/5]", "aspect-[3/4]"];

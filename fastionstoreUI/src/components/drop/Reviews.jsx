@@ -1,7 +1,7 @@
 import React from "react";
 import { Star } from "lucide-react";
 import { coverImage, displayName, primaryCategory, toneFor } from "./adapt";
-import Reveal from "./Reveal";
+import Reveal from "../ui/Reveal";
 
 // Editorial testimonials, matched to a live product by category keyword.
 const QUOTES = [

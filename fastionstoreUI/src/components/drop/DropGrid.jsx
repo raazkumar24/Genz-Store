@@ -4,7 +4,7 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { colorToHex, formatPrice, getPricing, isOutOfStock, uniqueColors } from "../../utils/product";
 import { colourOptions, coverImage, displayName, primaryCategory, productKey, toneFor } from "./adapt";
-import Reveal from "./Reveal";
+import Reveal from "../ui/Reveal";
 
 export default function DropGrid({ products, loading, error, onRetry, onOpen }) {
   const { addToCart } = useCart();

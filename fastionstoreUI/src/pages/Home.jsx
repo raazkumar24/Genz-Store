@@ -5,11 +5,9 @@ import { useProducts } from "../context/ProductContext";
 import ProductFilters, { applyProductFilters } from "../components/ProductFilters";
 import ProductGrid from "../components/ProductGrid";
 import { useHeroConfig } from "../components/home/useHeroConfig";
-import { isNewArrival, isTrending } from "../utils/product";
-import LetterHero from "../components/drop/LetterHero";
+import OffDaysHero from "../components/drop/OffDaysHero";
 import Moods from "../components/drop/Moods";
 import DayOff from "../components/drop/DayOff";
-import NumberedRail from "../components/drop/NumberedRail";
 import DropGrid from "../components/drop/DropGrid";
 import Reviews from "../components/drop/Reviews";
 import Marquee from "../components/drop/Marquee";
@@ -44,18 +42,11 @@ function DropHome() {
   const heroConfig = useHeroConfig();
   const [quick, setQuick] = useState(null);
 
-  const trending = useMemo(() => {
-    const all = products.map((product, index) => ({ product, index }));
-    const hot = all.filter(({ product }) => isTrending(product) || isNewArrival(product));
-    return hot.length ? hot : all;
-  }, [products]);
-
   return (
     <div className="drop-home w-full">
-      <LetterHero products={products} onOpen={setQuick} />
+      <OffDaysHero products={products} loading={loading} onOpen={setQuick} />
       <Moods slides={heroConfig.slides} />
       <DayOff catalog={heroConfig.archivedCatalog} />
-      <NumberedRail items={trending} onOpen={setQuick} />
       <DropGrid products={products} loading={loading} error={error} onRetry={refetch} onOpen={setQuick} />
       <Reviews products={products} onOpen={setQuick} />
       <Marquee products={products} />

@@ -19,3 +19,4 @@ export { default as EmptyState } from "./EmptyState";
 export { default as SectionHeading } from "./SectionHeading";
 export { default as StarRating } from "./StarRating";
 export { default as ColorSwatch } from "./ColorSwatch";
+export { default as Reveal } from "./Reveal";
