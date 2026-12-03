@@ -1,23 +1,25 @@
 import React, { useState } from "react";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
-import Logo from "./Logo";
+import { Wordmark } from "./Navbar";
+import CardStack from "./ui/CardStack";
+import { useProducts } from "../context/ProductContext";
 
 export const Field = ({ label, error, type = "text", icon: Icon, ...props }) => {
   const [show, setShow] = useState(false);
   const isPassword = type === "password";
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-bold">{label}</span>
+      <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em]">{label}</span>
       <span
-        className={`flex h-13 items-center gap-3 rounded-2xl border bg-white px-4 transition focus-within:border-ink ${
-          error ? "border-brand" : "border-line"
+        className={`flex h-12 items-center gap-3 rounded-full bg-canvas px-5 ring-1 transition focus-within:bg-white focus-within:ring-ink/30 ${
+          error ? "ring-brand" : "ring-transparent"
         }`}
       >
         {Icon && <Icon size={18} className="shrink-0 text-muted" />}
         <input
           type={isPassword && show ? "text" : type}
           aria-invalid={Boolean(error)}
-          className="h-12 min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none placeholder:text-muted/60"
+          className="h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted/60"
           {...props}
         />
         {isPassword && (
@@ -31,7 +33,7 @@ export const Field = ({ label, error, type = "text", icon: Icon, ...props }) => 
           </button>
         )}
       </span>
-      {error && <span className="mt-1.5 block text-xs font-semibold text-brand">{error}</span>}
+      {error && <span className="mt-1.5 block pl-5 text-xs font-medium text-brand">{error}</span>}
     </label>
   );
 };
@@ -40,7 +42,7 @@ export const FormAlert = ({ children, tone = "error" }) =>
   children ? (
     <div
       role="alert"
-      className={`flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold ${
+      className={`flex animate-rise items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium ${
         tone === "error" ? "bg-blush text-ink" : "bg-mint text-green-900"
       }`}
     >
@@ -49,34 +51,36 @@ export const FormAlert = ({ children, tone = "error" }) =>
     </div>
   ) : null;
 
-const AuthLayout = ({ title, accent, subtitle, image, tone = "bg-cloud", children, footer }) => (
-  <div className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-    <div className={`relative hidden overflow-hidden rounded-[36px] ${tone} lg:block`}>
-      <div className="stagger-in relative z-10 p-10">
-        <Logo />
-        <p className="mt-10 max-w-sm font-display text-5xl font-extrabold leading-[0.92] tracking-[-0.045em]">
-          Your fits, your bag, your <span className="text-outline-primary">wishlist</span> —
-          everywhere.
-        </p>
+const AuthLayout = ({ title, accent, subtitle, tone = "bg-cloud", children, footer }) => {
+  const { products } = useProducts();
+  return (
+    <div className="mx-auto grid w-full max-w-7xl gap-4 px-5 py-6 font-outfit sm:px-6 lg:grid-cols-2 lg:px-8">
+      <div className={`relative hidden flex-col justify-between overflow-hidden rounded-[28px] ${tone} p-10 lg:flex`}>
+        <div className="stagger-in">
+          <Wordmark />
+          <p className="mt-10 text-4xl font-light leading-tight tracking-tight">Your fits, your bag,</p>
+          <p className="text-6xl font-bold uppercase leading-[0.9] tracking-[-0.035em]">Everywhere</p>
+        </div>
+        <div className="flex justify-center pb-6">
+          <CardStack products={products} count={4} size={150} linked={false} />
+        </div>
+        <p className="text-sm text-ink/60">New pieces every Friday, 6pm.</p>
       </div>
-      <img
-        src={image}
-        alt=""
-        aria-hidden="true"
-        className="absolute bottom-0 right-0 h-[52%] w-auto max-w-none animate-float-in object-contain object-bottom [animation-delay:200ms]"
-      />
-    </div>
-    <div className="flex items-center justify-center rounded-[36px] bg-white px-5 py-10 sm:px-10 lg:min-h-[720px]">
-      <div className="stagger-in w-full max-w-md">
-        <h1 className="font-display text-5xl font-extrabold tracking-[-0.045em]">
-          {title} <span className="text-outline-primary">{accent}</span>
-        </h1>
-        <p className="mt-2 text-muted">{subtitle}</p>
-        <div className="mt-8">{children}</div>
-        {footer && <div className="mt-8 text-center text-sm text-muted">{footer}</div>}
+      <div className="flex items-center justify-center rounded-[28px] bg-white px-5 py-12 sm:px-10 lg:min-h-[720px]">
+        <div className="stagger-in w-full max-w-md">
+          <h1>
+            <span className="block text-3xl font-light tracking-tight md:text-4xl">{title}</span>
+            <span className="block text-5xl font-bold uppercase leading-[0.9] tracking-[-0.035em] md:text-6xl">
+              {String(accent || "").replace(/\.$/, "")}
+            </span>
+          </h1>
+          <p className="mt-3 text-muted">{subtitle}</p>
+          <div className="mt-8">{children}</div>
+          {footer && <div className="mt-8 text-center text-sm text-muted">{footer}</div>}
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default AuthLayout;

@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Copy, Flame } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useProducts } from "../context/ProductContext";
 import { useToast } from "../context/ToastContext";
 import ProductFilters, { applyProductFilters } from "../components/ProductFilters";
 import ProductGrid from "../components/ProductGrid";
+import PageHero from "../components/PageHero";
+import FaqList from "../components/ui/FaqList";
 
 const initialFilters = {
   searchQuery: "",
@@ -124,96 +126,85 @@ const Sale = () => {
     setTab("all");
   };
 
+  const tiles = [
+    ["Days", time.d, "bg-marigold text-white", -3],
+    ["Hrs", time.h, "bg-white", 1.5],
+    ["Min", time.m, "bg-sky text-white", -1.5],
+    ["Sec", time.s, "bg-white", 3],
+  ];
+
   return (
-    <div className="w-full">
-      <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[36px] bg-brand px-6 py-10 text-white sm:px-10 sm:py-14">
-          <div className="relative z-10 grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
-            <div className="stagger-in">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold">
-                <Flame size={13} /> Sale is live
-              </span>
-              <h1 className="mt-5 font-display text-6xl font-extrabold leading-[0.85] tracking-[-0.05em] sm:text-8xl">
-                Mark
-                <br />
-                <span className="italic text-butter">downs.</span>
-              </h1>
-              <p className="mt-5 max-w-md text-sm text-white/80 sm:text-base">
-                Past drops and last sizes at their lowest prices. Same heavyweight quality — once
-                they’re gone, they’re gone.
-              </p>
-            </div>
-            <div>
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-white/70">
-                This round ends in
-              </p>
-              <div className="grid grid-cols-4 gap-2 sm:gap-3">
-                {[
-                  ["Days", time.d],
-                  ["Hrs", time.h],
-                  ["Min", time.m],
-                  ["Sec", time.s],
-                ].map(([label, v]) => (
-                  <div
-                    key={label}
-                    className="rounded-2xl bg-white/15 py-4 text-center backdrop-blur"
-                  >
-                    <p className="font-display text-3xl font-extrabold tabular-nums sm:text-5xl">
-                      {String(v).padStart(2, "0")}
-                    </p>
-                    <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-white/70">
-                      {label}
-                    </p>
-                  </div>
-                ))}
-              </div>
+    <div className="w-full font-outfit">
+      <PageHero
+        crumbs={["Sale"]}
+        eyebrow="Sale is live"
+        title="Mark"
+        accent="Downs"
+        description="Past drops and last sizes at their lowest prices. Same heavyweight quality — once they’re gone, they’re gone."
+        aside={
+          <div className="flex flex-col items-center md:items-end">
+            <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-muted">This round ends in</p>
+            <div className="flex gap-2.5 md:gap-3" role="timer" aria-live="off">
+              {tiles.map(([label, v, toneClass, rot]) => (
+                <div
+                  key={label}
+                  className={`flex w-[72px] flex-col items-center rounded-2xl py-3 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.35)] md:w-[92px] ${toneClass}`}
+                  style={{ transform: `rotate(${rot}deg)` }}
+                >
+                  <span className="text-4xl font-medium tabular-nums md:text-5xl">{String(v).padStart(2, "0")}</span>
+                  <span className="text-[10px] uppercase tracking-[0.15em] opacity-70">{label}</span>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
+        }
+      />
 
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
-          {COUPONS.map((c) => (
-            <div
+      <section className="mx-auto w-full max-w-7xl px-5 pt-6 sm:px-6 lg:px-8">
+        <div className="grid gap-4 md:grid-cols-3">
+          {COUPONS.map((c, i) => (
+            <button
               key={c.code}
-              className={`flex items-center justify-between gap-4 rounded-[24px] ${c.tone} p-5`}
+              type="button"
+              onClick={() => copy(c.code)}
+              className={`group relative flex items-center justify-between gap-4 rounded-[22px] ${c.tone} p-5 text-left shadow-[0_18px_36px_-24px_rgba(0,0,0,0.35)] transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:!rotate-0 hover:-translate-y-1`}
+              style={{ transform: `rotate(${[-1.2, 0.8, -0.6][i % 3]}deg)` }}
             >
-              <div>
-                <p className="font-display text-xl font-extrabold leading-tight">{c.discount}</p>
-                <p className="text-xs font-semibold text-ink/60">{c.condition}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => copy(c.code)}
-                className="inline-flex shrink-0 items-center gap-2 rounded-full border-2 border-dashed border-ink/30 bg-white px-4 py-2 text-sm font-bold transition hover:border-ink"
-              >
-                {c.code}{" "}
-                {copied === c.code ? (
-                  <Check size={15} className="text-green-600" />
-                ) : (
-                  <Copy size={15} />
-                )}
-              </button>
-            </div>
+              <span>
+                <span className="block text-xl font-semibold leading-tight">{c.discount}</span>
+                <span className="text-xs text-ink/60">{c.condition}</span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-2 rounded-full border-2 border-dashed border-ink/25 bg-white px-4 py-2 text-sm font-semibold tracking-wide">
+                {c.code}
+                {copied === c.code ? <Check size={15} className="text-green-700" /> : <Copy size={15} />}
+              </span>
+            </button>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 hide-scrollbar sm:mx-0 sm:px-0">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => pickTab(t)}
-              className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-bold transition ${
-                tab === t.id
-                  ? "bg-brand text-white"
-                  : "bg-white text-ink hover:bg-ink hover:text-white"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+      <section className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-6 lg:px-8">
+        <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <h2>
+            <span className="block text-2xl font-light tracking-tight md:text-3xl">Everything</span>
+            <span className="block text-4xl font-bold uppercase leading-[0.9] tracking-[-0.03em] md:text-6xl">On sale</span>
+          </h2>
+          <div className="hide-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0" role="tablist">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === t.id}
+                onClick={() => pickTab(t)}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition ${
+                  tab === t.id ? "bg-ink text-white" : "bg-white ring-1 ring-black/5 hover:bg-ink/5"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="mb-8">
           <ProductFilters
@@ -224,45 +215,18 @@ const Sale = () => {
             showCategoryTabs={false}
           />
         </div>
-        <ProductGrid
-          products={filtered}
-          loading={loading}
-          onReset={reset}
-          emptyTitle="No deals in that filter"
-        />
+        <ProductGrid products={filtered} loading={loading} onReset={reset} emptyTitle="No deals in that filter" />
       </section>
 
-      <section className="mx-auto grid w-full max-w-7xl gap-8 px-4 pb-8 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:px-8">
+      <section className="mx-auto grid w-full max-w-7xl gap-10 px-5 pb-12 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:px-8">
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-muted">
-            Good to know
-          </p>
-          <h2 className="font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-5xl">
-            Sale <span className="text-outline-primary">FAQs</span>
+          <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-muted">Good to know</p>
+          <h2>
+            <span className="block text-2xl font-light tracking-tight md:text-3xl">Sale</span>
+            <span className="block text-4xl font-bold uppercase leading-[0.9] tracking-[-0.03em] md:text-6xl">FAQs</span>
           </h2>
         </div>
-        <div className="divide-y divide-line rounded-[28px] border border-line bg-white px-6">
-          {FAQS.map((f, i) => {
-            const open = openFaq === i;
-            return (
-              <div key={f.q}>
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  onClick={() => setOpenFaq(open ? -1 : i)}
-                  className="flex w-full items-center justify-between gap-4 py-5 text-left text-[15px] font-bold"
-                >
-                  {f.q}
-                  <ChevronDown
-                    size={18}
-                    className={`shrink-0 transition ${open ? "rotate-180" : ""}`}
-                  />
-                </button>
-                {open && <p className="-mt-1 pb-5 text-sm leading-relaxed text-muted">{f.a}</p>}
-              </div>
-            );
-          })}
-        </div>
+        <FaqList items={FAQS} open={openFaq} onToggle={setOpenFaq} />
       </section>
     </div>
   );

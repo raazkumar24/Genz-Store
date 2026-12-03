@@ -20,7 +20,15 @@ export const PALETTE = [
 
 export const toneFor = (index) => PALETTE[((index % PALETTE.length) + PALETTE.length) % PALETTE.length];
 
-export const productKey = (p) => String(p?._id || p?.id || "");
+export const productKey = (p) => String(p?._id || p?.id || p?.productId || "");
+
+/** Stable backdrop per product, so a piece keeps its colour on every page. */
+export const toneForProduct = (p) => {
+  const key = productKey(p);
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+  return toneFor(Math.abs(hash));
+};
 
 const GROUPS = [
   ["Hoodies", /hood|sweatshirt|fleece/i],

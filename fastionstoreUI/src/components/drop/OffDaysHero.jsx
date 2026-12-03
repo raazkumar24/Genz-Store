@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { getPricing, isNewArrival } from "../../utils/product";
-import { coverImage, displayName, productKey, toneFor } from "./adapt";
+import { coverImage, displayName, productKey, toneFor, toneForProduct } from "./adapt";
 import { useViewport } from "./useScroll";
 
 const TYPED = "Made for";
@@ -133,7 +133,7 @@ export default function OffDaysHero({ products, loading, onOpen }) {
             >
               <span
                 className="relative block size-full overflow-hidden rounded-[18px] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.35)] ring-1 ring-black/5 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-translate-y-4 group-hover:rotate-[-2deg] group-focus-visible:-translate-y-4"
-                style={{ backgroundColor: toneFor(i).backdrop }}
+                style={{ backgroundColor: toneForProduct(product).backdrop }}
               >
                 <img
                   src={coverImage(product, 440)}

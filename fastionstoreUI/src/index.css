@@ -1,15 +1,16 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400..800&family=Outfit:wght@200..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@200..900&display=swap");
 @import "tailwindcss";
 
 /* ---------- Design tokens ---------- */
 @theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* One typeface across the store, after the Field Day reference */
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-outfit: "Outfit", ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #141414;
   --color-ink-soft: #2a2a2a;
-  --color-canvas: #f6f3ee;
+  --color-canvas: #f2efea;
   --color-paper: #ffffff;
   --color-line: #e7e1d7;
   --color-muted: #6f6a62;
@@ -129,7 +130,7 @@
 
 /* Legacy variable names (admin + shared screens read these) mapped to the new system */
 :root {
-  --color-bg: #f6f3ee;
+  --color-bg: #f2efea;
   --color-bg-secondary: #ffffff;
   --color-surface: #efeae2;
   --color-surface-hover: #e7e1d7;
@@ -150,9 +151,9 @@
   --color-success: #16a34a;
   --color-error: #e5484d;
   --color-white: #ffffff;
-  --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Outfit", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -183,14 +184,6 @@
   :focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
-  }
-}
-
-/* Field-Day style home page (src/components/drop) */
-@layer base {
-  .drop-home :where(h1, h2, h3, h4, h5, h6) {
-    font-family: var(--font-outfit);
-    letter-spacing: normal;
   }
 }
 
@@ -256,11 +249,13 @@
 }
 
 /* Editorial accent word used in headings across the store */
+/* Accent word in headings: "Everything in THE DROP" style */
 @utility text-outline-primary {
   font-family: var(--font-display);
-  font-style: italic;
   font-weight: 800;
-  color: var(--color-brand);
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  color: inherit;
 }
 @utility text-outline-red {
   font-family: var(--font-display);

@@ -1,71 +1,49 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
+import CardStack from "./ui/CardStack";
 
-const tones = {
-  cloud: "bg-cloud",
-  butter: "bg-butter",
-  lilac: "bg-lilac",
-  mint: "bg-mint",
-  blush: "bg-blush",
-  ink: "bg-ink text-white",
-};
-
-/** Rounded editorial header used at the top of catalog and content pages. */
-const PageHero = ({
-  eyebrow,
-  title,
-  accent,
-  description,
-  crumbs = [],
-  tone = "cloud",
-  image,
-  children,
-}) => (
-  <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-    <div
-      className={`relative overflow-hidden rounded-[32px] ${tones[tone]} px-6 py-10 sm:px-10 sm:py-14`}
-    >
-      <div className="stagger-in relative z-10 max-w-2xl">
+/**
+ * Field Day style page header: a light lead-in line over a bold uppercase word,
+ * with an optional fan of products (or any custom `aside`) on the right.
+ */
+const PageHero = ({ eyebrow, title, accent, description, crumbs = [], products = [], aside, children }) => (
+  <section className="mx-auto w-full max-w-7xl px-5 pb-6 pt-8 font-outfit sm:px-6 md:pt-14 lg:px-8">
+    <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
+      <div className="stagger-in">
         {crumbs.length > 0 && (
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-5 flex flex-wrap items-center gap-1 text-xs font-semibold opacity-70"
-          >
-            <Link to="/" className="hover:underline">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-muted">
+            <Link to="/" className="transition-colors hover:text-ink">
               Home
             </Link>
             {crumbs.map((c) => (
               <React.Fragment key={c}>
-                <ChevronRight size={13} />
-                <span className="capitalize">{c}</span>
+                <ChevronRight size={12} />
+                <span className="capitalize text-ink">{c}</span>
               </React.Fragment>
             ))}
           </nav>
         )}
-        {eyebrow && (
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-ink backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-            {eyebrow}
-          </span>
-        )}
-        <h1 className="font-display text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
-          {title} {accent && <span className="text-outline-primary">{accent}</span>}
+        {eyebrow && <p className="mt-6 text-[11px] uppercase tracking-[0.2em] text-muted">{eyebrow}</p>}
+        <h1 className="mt-2">
+          {title && <span className="block text-3xl font-light tracking-tight md:text-5xl">{title}</span>}
+          {accent && (
+            <span className="block text-[15vw] font-bold uppercase leading-[0.9] tracking-[-0.035em] sm:text-7xl md:text-8xl">
+              {accent}
+            </span>
+          )}
         </h1>
-        {description && (
-          <p className="mt-4 max-w-lg text-sm leading-relaxed opacity-75 sm:text-base">
-            {description}
-          </p>
-        )}
-        {children}
+        {description && <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink/65">{description}</p>}
+        {children && <div className="mt-7">{children}</div>}
       </div>
-      {image && (
-        <img
-          src={image}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-6 right-0 hidden h-[115%] w-auto max-w-[48%] animate-float-in object-contain object-bottom [animation-delay:150ms] md:block"
-        />
+      {aside ? (
+        <div className="animate-float-in [animation-delay:150ms]">{aside}</div>
+      ) : (
+        products.length > 0 && (
+          <div className="flex justify-center md:justify-end">
+            <CardStack products={products} size={132} className="max-w-full scale-90 sm:scale-100" />
+          </div>
+        )
       )}
     </div>
   </section>

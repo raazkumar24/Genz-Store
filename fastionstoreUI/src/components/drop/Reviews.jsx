@@ -1,6 +1,6 @@
 import React from "react";
 import { Star } from "lucide-react";
-import { coverImage, displayName, primaryCategory, toneFor } from "./adapt";
+import { coverImage, displayName, primaryCategory, toneForProduct } from "./adapt";
 import Reveal from "../ui/Reveal";
 
 // Editorial testimonials, matched to a live product by category keyword.
@@ -47,14 +47,14 @@ export default function Reviews({ products, onOpen }) {
             >
               <figure
                 className="flex gap-4 rounded-[24px] p-4 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.35)] ring-1 ring-black/5 md:gap-6 md:p-5"
-                style={{ backgroundColor: toneFor(r.index).tint }}
+                style={{ backgroundColor: toneForProduct(r.product).tint }}
               >
                 <button
                   type="button"
                   onClick={() => onOpen(r.index)}
                   aria-label={`Quick view ${displayName(r.product)}`}
                   className="w-24 shrink-0 overflow-hidden rounded-[14px] md:w-36"
-                  style={{ backgroundColor: toneFor(r.index).backdrop }}
+                  style={{ backgroundColor: toneForProduct(r.product).backdrop }}
                 >
                   <img src={coverImage(r.product)} alt="" className="aspect-[4/5] size-full object-cover" />
                 </button>

@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { Mail, Shield, User as UserIcon, LogOut, Settings, Package, Info } from 'lucide-react';
 import { getStoredUser, getUserRole, isLoggedIn, clearAuth } from '../utils/auth';
-import { Card, Badge, BackButton } from '../components/ui';
+import { BackButton } from '../components/ui';
 
 /**
  * User Profile Page
@@ -33,142 +33,91 @@ const User = () => {
         window.location.href = '/';
     };
 
-    return (
-        <section className="min-h-screen bg-canvas px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
+    const rows = [
+        [UserIcon, 'Full name', displayName],
+        [Mail, 'Email address', email],
+        [Shield, 'Account role', role],
+    ];
 
-            {/* Subtle dot grid background */}
-            <div className="absolute inset-0 z-0 opacity-[0.025] pointer-events-none">
-                <div className="h-full w-full bg-[radial-gradient(circle_at_1px_1px,var(--color-text)_1px,transparent_0)] bg-[length:32px_32px]" />
+    return (
+        <div className="mx-auto w-full max-w-5xl px-5 pb-16 pt-8 font-outfit sm:px-6 md:pt-14 lg:px-8">
+            <div className="stagger-in mb-10">
+                <BackButton />
+                <h1 className="mt-6">
+                    <span className="block text-[11px] uppercase tracking-[0.2em] text-muted">My account</span>
+                    <span className="mt-2 block text-3xl font-light tracking-tight md:text-5xl">Hey, {displayName.split(' ')[0]}</span>
+                    <span className="block text-6xl font-bold uppercase leading-[0.9] tracking-[-0.035em] md:text-8xl">Profile</span>
+                </h1>
             </div>
 
-            <div className="relative z-10 mx-auto max-w-4xl">
-                {/* Back Button */}
-                <div className="mb-6">
-                    <BackButton />
+            <div className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
+                <div className="flex animate-rise flex-col items-center gap-5 rounded-[28px] bg-white p-8 text-center">
+                    <span className="grid size-24 rotate-[-4deg] place-items-center rounded-[22px] bg-marigold text-4xl font-semibold text-white shadow-[0_18px_36px_-18px_rgba(0,0,0,0.4)]">
+                        {initials}
+                    </span>
+                    <div>
+                        <h2 className="text-2xl font-semibold tracking-tight">{displayName}</h2>
+                        <p className="mt-1 break-all text-sm text-muted">{email}</p>
+                    </div>
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${isAdmin ? 'bg-ink text-white' : 'bg-canvas'}`}>
+                        <Shield size={13} /> {isAdmin ? 'Administrator' : 'Customer'}
+                    </span>
+                    {isAdmin && (
+                        <Link
+                            to="/admin/products"
+                            className="flex w-full items-center justify-center gap-2 rounded-full bg-canvas px-4 py-3 text-sm font-medium transition hover:bg-ink hover:text-white"
+                        >
+                            <Settings size={16} /> Admin panel
+                        </Link>
+                    )}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full items-center justify-center gap-2 rounded-full bg-brand/10 px-4 py-3 text-sm font-medium text-brand transition hover:bg-brand hover:text-white"
+                    >
+                        <LogOut size={16} /> Log out
+                    </button>
                 </div>
 
-                {/* ── Page Header ── */}
-                <div className="mb-10">
-                    <div className="mb-4 inline-flex items-center gap-2 rounded-2xl bg-ink text-white px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-widest shadow-xs">
-                        <UserIcon size={13} className="text-[var(--color-primary)]" />
-                        <span>MY ACCOUNT</span>
+                <div className="animate-rise rounded-[28px] bg-white p-6 [animation-delay:80ms] sm:p-8">
+                    <h2 className="text-lg font-semibold">Account details</h2>
+                    <dl className="mt-6 divide-y divide-line">
+                        {rows.map(([Icon, label, value]) => (
+                            <div key={label} className="flex items-center gap-4 py-4">
+                                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-canvas">
+                                    <Icon size={18} className="text-muted" />
+                                </span>
+                                <div className="min-w-0">
+                                    <dt className="text-[11px] uppercase tracking-[0.12em] text-muted">{label}</dt>
+                                    <dd className="mt-0.5 break-all font-medium capitalize">{value}</dd>
+                                </div>
+                            </div>
+                        ))}
+                        <div className="flex items-center gap-4 py-4">
+                            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-canvas">
+                                <Package size={18} className="text-muted" />
+                            </span>
+                            <div>
+                                <dt className="text-[11px] uppercase tracking-[0.12em] text-muted">My orders</dt>
+                                <dd className="mt-0.5 text-sm text-muted">Coming soon</dd>
+                            </div>
+                        </div>
+                    </dl>
+                    <div className="mt-6 grid gap-2 sm:grid-cols-2">
+                        <Link to="/wishlist" className="rounded-full bg-canvas px-4 py-3 text-center text-sm font-medium transition hover:bg-ink hover:text-white">
+                            View wishlist
+                        </Link>
+                        <Link to="/cart" className="rounded-full bg-ink px-4 py-3 text-center text-sm font-medium text-white transition-transform hover:scale-[1.02]">
+                            Go to bag
+                        </Link>
                     </div>
-                    <h1
-                        className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight break-words"
-                        style={{ fontFamily: 'var(--font-heading)' }}
-                    >
-                        User <span className="text-outline-primary ml-1">Profile</span>
-                    </h1>
-                    <p className="mt-2 text-sm text-gray-500">
-                        Your account information and settings.
+                    <p className="mt-6 flex items-center gap-1.5 text-xs text-muted">
+                        <Info size={13} className="shrink-0" />
+                        Email updated after login? Log out and back in to see fresh data.
                     </p>
                 </div>
-
-                <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
-
-                    {/* ── Left Card — Avatar & Name ── */}
-                    <Card className="p-8 flex flex-col items-center text-center gap-5">
-
-                        {/* Avatar circle with initials */}
-                        <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-[var(--color-primary)] text-white text-4xl font-extrabold shadow-lg select-none">
-                            {initials}
-                        </div>
-
-                        <div>
-                            <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-heading)' }}>
-                                {displayName}
-                            </h2>
-                            <p className="mt-1 text-sm text-gray-500 break-all">{email}</p>
-                        </div>
-
-                        {/* Role badge */}
-                        <Badge variant={isAdmin ? 'primary' : 'secondary'} className="flex items-center gap-1.5 px-3 py-1.5">
-                            <Shield size={13} />
-                            {isAdmin ? 'Administrator' : 'Customer'}
-                        </Badge>
-
-                        {/* Admin shortcut */}
-                        {isAdmin && (
-                            <Link
-                                to="/admin/products"
-                                className="w-full flex items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-                            >
-                                <Settings size={16} />
-                                Admin Panel
-                            </Link>
-                        )}
-
-                        {/* Logout */}
-                        <button
-                            onClick={handleLogout}
-                            className="w-full flex items-center justify-center gap-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-100 transition-colors"
-                        >
-                            <LogOut size={16} />
-                            Logout
-                        </button>
-                    </Card>
-
-                    {/* ── Right Card — Details ── */}
-                    <Card className="p-8">
-                        <h2 className="text-lg font-bold text-gray-900 border-b border-gray-100 pb-4 mb-6">
-                            Account Details
-                        </h2>
-
-                        <div className="space-y-4">
-                            {/* Name row */}
-                            <div className="flex items-center gap-4 rounded-2xl bg-gray-50 p-4">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white border border-gray-200 shadow-sm shrink-0">
-                                    <UserIcon size={20} className="text-gray-500" />
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Full Name</p>
-                                    <p className="mt-0.5 font-semibold text-gray-900">{displayName}</p>
-                                </div>
-                            </div>
-
-                            {/* Email row */}
-                            <div className="flex items-center gap-4 rounded-2xl bg-gray-50 p-4">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white border border-gray-200 shadow-sm shrink-0">
-                                    <Mail size={20} className="text-gray-500" />
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Email Address</p>
-                                    <p className="mt-0.5 font-semibold text-gray-900 break-all">{email}</p>
-                                </div>
-                            </div>
-
-                            {/* Role row */}
-                            <div className="flex items-center gap-4 rounded-2xl bg-gray-50 p-4">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white border border-gray-200 shadow-sm shrink-0">
-                                    <Shield size={20} className="text-gray-500" />
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Account Role</p>
-                                    <p className="mt-0.5 font-semibold text-gray-900 capitalize">{role}</p>
-                                </div>
-                            </div>
-
-                            {/* Orders placeholder (future feature) */}
-                            <div className="flex items-center gap-4 rounded-2xl border border-dashed border-gray-200 bg-gray-50/50 p-4">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white border border-gray-200 shadow-sm shrink-0">
-                                    <Package size={20} className="text-gray-400" />
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">My Orders</p>
-                                    <p className="mt-0.5 text-sm text-gray-400 italic">Coming soon…</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* ── Note about email update ── */}
-                        <p className="mt-6 text-xs text-gray-400 flex items-center gap-1.5">
-                            <Info size={13} className="shrink-0 text-gray-400" />
-                            <span>Email updated after login? Logout and login again to see fresh data.</span>
-                        </p>
-                    </Card>
-                </div>
             </div>
-        </section>
+        </div>
     );
 };
 

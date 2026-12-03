@@ -20,21 +20,6 @@ const initialFilters = {
   sortBy: "latest",
 };
 
-const TONE_BY_SLUG = {
-  "oversized-tees": "cloud",
-  hoodies: "lilac",
-  cargos: "mint",
-  men: "butter",
-  women: "blush",
-};
-
-const IMAGE_BY_SLUG = {
-  "oversized-tees": "/models/model1.png",
-  hoodies: "/models/model3.png",
-  men: "/models/model4.png",
-  women: "/models/model2.png",
-};
-
 // Matches a product against a collection slug (gender, tees, hoodies, cargos, or free-form tags)
 const inCollection = (p, slug) => {
   const q = slug.toLowerCase().replace(/-/g, " ").trim();
@@ -82,23 +67,22 @@ const Collection = () => {
   return (
     <div className="w-full">
       <PageHero
-        tone={TONE_BY_SLUG[collectionName] || "cloud"}
         crumbs={["Collections", title]}
         eyebrow={`${base.length} ${base.length === 1 ? "style" : "styles"}`}
-        title={<span className="capitalize">{title}</span>}
-        accent="collection"
+        title="The collection"
+        accent={title}
         description="Heavyweight fabrics, relaxed silhouettes and colourways that go with everything else you own."
-        image={IMAGE_BY_SLUG[collectionName]}
+        products={base}
       >
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           {COLLECTION_LINKS.map((c) => {
             const active = c.to.endsWith(`/${collectionName}`);
             return (
               <Link
                 key={c.to}
                 to={c.to}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  active ? "bg-ink text-white" : "bg-white/70 text-ink backdrop-blur hover:bg-white"
+                className={`rounded-full px-4 py-2 text-xs font-medium transition ${
+                  active ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-black/5 hover:bg-ink/5"
                 }`}
               >
                 {c.label}
@@ -107,7 +91,7 @@ const Collection = () => {
           })}
         </div>
       </PageHero>
-      <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-6 lg:px-8">
         <div className="mb-8">
           <ProductFilters
             filters={filters}

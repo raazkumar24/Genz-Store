@@ -1,15 +1,17 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
+/** "Everything in / THE DROP" style section heading shared across pages. */
 const SectionHeader = ({ eyebrow, title, accent, link, linkLabel = "View all", children }) => (
-  <div className="mb-7 flex flex-col gap-4 sm:mb-9 sm:flex-row sm:items-end sm:justify-between">
+  <div className="mb-8 flex flex-col gap-4 font-outfit sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
     <div>
-      {eyebrow && (
-        <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-muted">{eyebrow}</p>
-      )}
-      <h2 className="font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-5xl">
-        {title} {accent && <span className="text-outline-primary">{accent}</span>}
+      {eyebrow && <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-muted">{eyebrow}</p>}
+      <h2>
+        {title && <span className="block text-2xl font-light tracking-tight md:text-3xl">{title}</span>}
+        {accent && (
+          <span className="block text-4xl font-bold uppercase leading-[0.9] tracking-[-0.03em] md:text-6xl">{accent}</span>
+        )}
       </h2>
     </div>
     <div className="flex items-center gap-2">
@@ -17,9 +19,9 @@ const SectionHeader = ({ eyebrow, title, accent, link, linkLabel = "View all", c
       {link && (
         <Link
           to={link}
-          className="group inline-flex items-center gap-2 rounded-full border border-ink/15 px-5 py-2.5 text-sm font-bold transition hover:border-ink hover:bg-ink hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
         >
-          {linkLabel} <ArrowRight size={15} className="transition group-hover:translate-x-0.5" />
+          {linkLabel} <ArrowUpRight size={15} />
         </Link>
       )}
     </div>

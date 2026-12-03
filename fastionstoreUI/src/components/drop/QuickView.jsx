@@ -5,7 +5,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Heart, ShoppingBag, X } from "
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { formatPrice, getPricing, isNewArrival, onImageError } from "../../utils/product";
-import { capitalise, colourOptions, coverImage, displayName, optimiseImage, primaryCategory, productKey, stockNote, toneFor } from "./adapt";
+import { capitalise, colourOptions, coverImage, displayName, optimiseImage, primaryCategory, productKey, stockNote, toneForProduct } from "./adapt";
 
 /** Full-screen, colour-washed product view (rendered in a portal above route transitions). */
 export default function QuickView({ products, index, onIndex, onClose }) {
@@ -18,7 +18,7 @@ export default function QuickView({ products, index, onIndex, onClose }) {
 
 function Body({ products, index, onIndex, onClose }) {
   const product = products[index];
-  const tone = toneFor(index);
+  const tone = toneForProduct(product);
   const options = colourOptions(product);
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
@@ -243,7 +243,7 @@ function Body({ products, index, onIndex, onClose }) {
               className={`h-12 w-9 overflow-hidden rounded-lg transition-all md:h-14 md:w-11 ${
                 i === index ? "-translate-y-1 ring-2 ring-ink" : "opacity-60 hover:opacity-100"
               }`}
-              style={{ backgroundColor: toneFor(i).backdrop }}
+              style={{ backgroundColor: toneForProduct(p).backdrop }}
             >
               <img src={coverImage(p, 120)} alt="" onError={onImageError} className="size-full object-cover" />
             </button>

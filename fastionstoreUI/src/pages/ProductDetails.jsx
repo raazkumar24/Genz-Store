@@ -24,7 +24,8 @@ import { useWishlist } from "../context/WishlistContext";
 import { useToast } from "../context/ToastContext";
 import ProductAccordion from "../components/ProductAccordion";
 import SimilarProducts from "../components/SimilarProducts";
-import { CardSkeleton } from "../components/ProductGrid";
+import { displayName, optimiseImage, primaryCategory, toneForProduct } from "../components/drop/adapt";
+import { EASE_OUT } from "../utils/motion";
 import {
   colorToHex,
   formatPrice,
@@ -214,15 +215,11 @@ const ProductDetails = () => {
 
   if (loading && !product) {
     return (
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-6 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <CardSkeleton />
-        <div className="space-y-4 pt-4">
-          {[60, 90, 40, 100, 70].map((w) => (
-            <div
-              key={w}
-              className="h-6 animate-pulse rounded-full bg-[#e9e3d9]"
-              style={{ width: `${w}%` }}
-            />
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-10 font-outfit sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div className="aspect-[4/5] animate-pulse rounded-[24px] bg-line" />
+        <div className="space-y-4 pt-6">
+          {[40, 90, 30, 100, 70].map((w) => (
+            <div key={w} className="h-6 animate-pulse rounded-full bg-line" style={{ width: `${w}%` }} />
           ))}
         </div>
       </div>
@@ -231,14 +228,13 @@ const ProductDetails = () => {
 
   if (!product) {
     return (
-      <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center">
-        <h1 className="font-display text-5xl font-extrabold tracking-tight">Fit not found</h1>
-        <p className="mt-3 text-muted">
-          This piece may have sold out or moved. Plenty more in the rotation though.
-        </p>
+      <div className="mx-auto flex max-w-xl flex-col items-center px-5 py-24 text-center font-outfit">
+        <p className="text-3xl font-light tracking-tight">Fit not</p>
+        <h1 className="text-6xl font-bold uppercase tracking-[-0.03em]">Found</h1>
+        <p className="mt-4 text-muted">This piece may have sold out or moved. Plenty more in the rotation though.</p>
         <Link
           to="/new-arrivals"
-          className="mt-8 rounded-full bg-ink px-6 py-3 text-sm font-bold text-white hover:bg-brand"
+          className="mt-8 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition-transform hover:scale-105"
         >
           Browse new arrivals
         </Link>
@@ -248,291 +244,287 @@ const ProductDetails = () => {
 
   const details = product.productDetails || {};
   const highlights = details.topHighlights?.filter(Boolean) || [];
-  const meta = [
-    details.fit || product.fit,
-    details.gsm || product.gsm,
-    details.material || product.material,
-  ].filter(Boolean);
+  const meta = [details.fit || product.fit, details.gsm || product.gsm, details.material || product.material].filter(
+    Boolean,
+  );
   const step = (d) => setQuantity((q) => Math.min(Math.max(1, q + d), Math.max(1, stock || 1)));
+  const tone = toneForProduct(product);
+  const name = displayName(product);
+  const total = images.length;
+  const go = (d) => setImageIndex((i) => (i + d + total) % total);
 
   return (
-    <div className="w-full pb-28 md:pb-0">
-      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-4 flex flex-wrap items-center gap-1 text-xs font-semibold text-muted"
-        >
-          <Link to="/" className="hover:text-ink">
-            Home
-          </Link>
-          <ChevronRight size={13} />
-          <Link to="/new-arrivals" className="hover:text-ink">
-            Shop
-          </Link>
-          <ChevronRight size={13} />
-          <span className="line-clamp-1 text-ink">{product.name}</span>
-        </nav>
+    <div className="w-full pb-28 font-outfit md:pb-0">
+      {/* Colour-washed buy area, same language as the quick view */}
+      <section className="transition-colors duration-500" style={{ backgroundColor: tone.tint }}>
+        <div className="mx-auto max-w-7xl px-5 pb-14 pt-6 sm:px-6 lg:px-8 lg:pb-20">
+          <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1 text-xs text-ink/55">
+            <Link to="/" className="hover:text-ink">
+              Home
+            </Link>
+            <ChevronRight size={12} />
+            <Link to="/new-arrivals" className="hover:text-ink">
+              Shop
+            </Link>
+            <ChevronRight size={12} />
+            <span className="text-ink">{primaryCategory(product)}</span>
+          </nav>
 
-        <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-          {/* Gallery */}
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <div className="relative overflow-hidden rounded-[32px] bg-[#ece6dc]">
-              <div className="aspect-[4/5]">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={images[imageIndex]}
-                    src={images[imageIndex]}
-                    alt={`${product.name} — view ${imageIndex + 1}`}
-                    onError={onImageError}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="h-full w-full cursor-zoom-in object-cover object-top"
-                    onClick={() => setLightbox(true)}
-                  />
-                </AnimatePresence>
+          <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+            {/* Gallery */}
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <div className="flex gap-3">
+                {total > 1 && (
+                  <div className="hidden w-16 shrink-0 flex-col gap-2 md:flex">
+                    {images.map((img, i) => (
+                      <button
+                        key={img + i}
+                        type="button"
+                        onClick={() => setImageIndex(i)}
+                        aria-label={`View image ${i + 1}`}
+                        aria-current={i === imageIndex}
+                        className={`aspect-[3/4] overflow-hidden rounded-xl transition ${
+                          i === imageIndex ? "ring-2 ring-ink ring-offset-2" : "opacity-55 hover:opacity-100"
+                        }`}
+                        style={{ backgroundColor: tone.backdrop, "--tw-ring-offset-color": tone.tint }}
+                      >
+                        <img src={optimiseImage(img, 160)} alt="" onError={onImageError} className="size-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="relative min-w-0 flex-1">
+                  <div
+                    className="relative aspect-[4/5] overflow-hidden rounded-[24px] shadow-[0_40px_80px_-36px_rgba(0,0,0,0.45)]"
+                    style={{ backgroundColor: tone.backdrop }}
+                  >
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.img
+                        key={images[imageIndex]}
+                        src={optimiseImage(images[imageIndex], 1200)}
+                        alt={`${name} — view ${imageIndex + 1}`}
+                        onError={onImageError}
+                        initial={{ opacity: 0, scale: 1.04 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.45, ease: EASE_OUT }}
+                        className="absolute inset-0 size-full cursor-zoom-in object-cover"
+                        onClick={() => setLightbox(true)}
+                      />
+                    </AnimatePresence>
+
+                    <div className="pointer-events-none absolute left-4 top-4 flex gap-1.5">
+                      {pricing.onSale && (
+                        <span className="rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold">-{pricing.discount}%</span>
+                      )}
+                      {colorVariant?.isNewArrival && (
+                        <span className="rounded-full bg-ink px-3 py-1.5 text-[11px] font-semibold text-white">New</span>
+                      )}
+                    </div>
+
+                    <div className="absolute right-4 top-4 flex flex-col gap-2">
+                      {[
+                        [fav ? "Remove from wishlist" : "Add to wishlist", () => toggleWishlist(product), <Heart key="h" size={18} className={fav ? "fill-brand text-brand" : ""} />],
+                        ["Share", share, <Share2 key="s" size={17} />],
+                        ["Zoom", () => setLightbox(true), <ZoomIn key="z" size={17} />],
+                      ].map(([label, onClick, icon]) => (
+                        <button
+                          key={label}
+                          type="button"
+                          onClick={onClick}
+                          aria-label={label}
+                          className="grid size-10 place-items-center rounded-full bg-white/90 shadow-sm transition hover:scale-110"
+                        >
+                          {icon}
+                        </button>
+                      ))}
+                    </div>
+
+                    {total > 1 && (
+                      <div className="absolute inset-x-4 bottom-4 flex items-center justify-between">
+                        <button
+                          type="button"
+                          aria-label="Previous image"
+                          onClick={() => go(-1)}
+                          className="grid size-10 place-items-center rounded-full bg-white/90 transition hover:bg-ink hover:text-white"
+                        >
+                          <ChevronLeft size={18} />
+                        </button>
+                        <span className="flex gap-1.5">
+                          {images.map((_, i) => (
+                            <span
+                              key={i}
+                              className={`h-1.5 rounded-full transition-all duration-300 ${i === imageIndex ? "w-5 bg-white" : "w-1.5 bg-white/60"}`}
+                            />
+                          ))}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Next image"
+                          onClick={() => go(1)}
+                          className="grid size-10 place-items-center rounded-full bg-white/90 transition hover:bg-ink hover:text-white"
+                        >
+                          <ChevronRight size={18} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {total > 1 && (
+                    <div className="hide-scrollbar mt-3 flex gap-2 overflow-x-auto md:hidden">
+                      {images.map((img, i) => (
+                        <button
+                          key={img + i}
+                          type="button"
+                          onClick={() => setImageIndex(i)}
+                          aria-label={`View image ${i + 1}`}
+                          className={`h-20 w-16 shrink-0 overflow-hidden rounded-xl transition ${
+                            i === imageIndex ? "ring-2 ring-ink" : "opacity-55"
+                          }`}
+                          style={{ backgroundColor: tone.backdrop }}
+                        >
+                          <img src={optimiseImage(img, 160)} alt="" onError={onImageError} className="size-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className="absolute left-4 top-4 flex gap-2">
+            </div>
+
+            {/* Buy box */}
+            <div className="stagger-in lg:pt-4">
+              <p className="text-[11px] text-ink/55">
+                {[product.brand, primaryCategory(product), product.gender, colorVariant?.isNewArrival && "New this week"]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              <div>
+                <h1 className="mt-3 text-4xl font-bold uppercase leading-[0.95] tracking-[-0.025em] sm:text-5xl lg:text-6xl">
+                  {name}
+                </h1>
+                {name !== product.name && <p className="mt-3 max-w-lg text-sm text-ink/55">{product.name}</p>}
+                {meta.length > 0 && <p className="mt-2 text-sm text-ink/55">{meta.join(" · ")}</p>}
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="text-3xl font-semibold tabular-nums">{formatPrice(pricing.final)}</span>
                 {pricing.onSale && (
-                  <span className="rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-white">
-                    -{pricing.discount}%
-                  </span>
+                  <>
+                    <span className="text-lg tabular-nums text-ink/40 line-through">{formatPrice(pricing.price)}</span>
+                    <span className="rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold text-white">
+                      Save {formatPrice(pricing.price - pricing.final)}
+                    </span>
+                  </>
                 )}
-                {colorVariant?.isNewArrival && (
-                  <span className="rounded-full bg-white px-3 py-1.5 text-xs font-bold">New</span>
-                )}
+                <span className="w-full text-xs text-ink/50">Inclusive of all taxes</span>
               </div>
-              <div className="absolute right-4 top-4 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleWishlist(product)}
-                  aria-label={fav ? "Remove from wishlist" : "Add to wishlist"}
-                  className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm transition hover:scale-105"
-                >
-                  <Heart size={19} className={fav ? "fill-brand text-brand" : ""} />
-                </button>
-                <button
-                  type="button"
-                  onClick={share}
-                  aria-label="Share"
-                  className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm transition hover:scale-105"
-                >
-                  <Share2 size={18} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLightbox(true)}
-                  aria-label="Zoom"
-                  className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm transition hover:scale-105"
-                >
-                  <ZoomIn size={18} />
-                </button>
-              </div>
-              {images.length > 1 && (
-                <div className="absolute inset-x-4 bottom-4 flex items-center justify-between">
+
+              {product.description && (
+                <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-ink/70">{product.description}</p>
+              )}
+
+              {colors.length > 0 && (
+                <fieldset className="mt-7">
+                  <legend className="text-[11px] font-semibold uppercase tracking-[0.12em]">
+                    Colour <span className="font-normal normal-case tracking-normal text-ink/55">· {selectedColor}</span>
+                  </legend>
+                  <div className="mt-3 flex flex-wrap gap-2.5">
+                    {colors.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        title={c}
+                        aria-label={c}
+                        aria-pressed={c === selectedColor}
+                        onClick={() => selectColor(c)}
+                        className={`size-10 rounded-full ring-offset-2 transition ${
+                          c === selectedColor ? "ring-2 ring-ink" : "ring-1 ring-black/15 hover:scale-110"
+                        }`}
+                        style={{ backgroundColor: colorToHex(c), "--tw-ring-offset-color": tone.tint }}
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              <fieldset className="mt-6">
+                <div className="flex items-center justify-between">
+                  <legend className="text-[11px] font-semibold uppercase tracking-[0.12em]">
+                    Size <span className="font-normal normal-case tracking-normal text-ink/55">· {selectedSize || "Select"}</span>
+                  </legend>
                   <button
                     type="button"
-                    aria-label="Previous image"
-                    onClick={() => setImageIndex((i) => (i - 1 + images.length) % images.length)}
-                    className="grid h-10 w-10 place-items-center rounded-full bg-white/90 backdrop-blur"
+                    onClick={() => setSizeChart(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium underline-offset-4 hover:underline"
                   >
-                    <ChevronLeft size={18} />
-                  </button>
-                  <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-bold tabular-nums backdrop-blur">
-                    {imageIndex + 1} / {images.length}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Next image"
-                    onClick={() => setImageIndex((i) => (i + 1) % images.length)}
-                    className="grid h-10 w-10 place-items-center rounded-full bg-white/90 backdrop-blur"
-                  >
-                    <ChevronRight size={18} />
+                    <Ruler size={14} /> Size guide
                   </button>
                 </div>
-              )}
-            </div>
-            {images.length > 1 && (
-              <div className="mt-3 flex gap-2 overflow-x-auto hide-scrollbar">
-                {images.map((img, i) => (
-                  <button
-                    key={img + i}
-                    type="button"
-                    onClick={() => setImageIndex(i)}
-                    aria-label={`View image ${i + 1}`}
-                    className={`h-20 w-16 shrink-0 overflow-hidden rounded-2xl bg-[#ece6dc] transition sm:h-24 sm:w-20 ${
-                      i === imageIndex
-                        ? "ring-2 ring-ink ring-offset-2 ring-offset-canvas"
-                        : "opacity-60 hover:opacity-100"
-                    }`}
-                  >
-                    <img
-                      src={img}
-                      alt=""
-                      onError={onImageError}
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Buy box */}
-          <div className="lg:pt-2">
-            <div className="flex flex-wrap items-center gap-2">
-              {product.brand && (
-                <span className="rounded-full bg-white px-3 py-1 text-xs font-bold">
-                  {product.brand}
-                </span>
-              )}
-              {product.gender && (
-                <span className="rounded-full bg-white px-3 py-1 text-xs font-bold">
-                  {product.gender}
-                </span>
-              )}
-            </div>
-            <h1 className="mt-4 font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.035em] sm:text-5xl">
-              {product.name}
-            </h1>
-            {meta.length > 0 && (
-              <p className="mt-3 text-sm font-semibold text-muted">{meta.join(" · ")}</p>
-            )}
-
-            <div className="mt-6 flex flex-wrap items-baseline gap-3">
-              <span className="font-display text-4xl font-extrabold">
-                {formatPrice(pricing.final)}
-              </span>
-              {pricing.onSale && (
-                <>
-                  <span className="text-lg text-muted line-through">
-                    {formatPrice(pricing.price)}
-                  </span>
-                  <span className="rounded-full bg-mint px-2.5 py-1 text-xs font-bold text-green-800">
-                    You save {formatPrice(pricing.price - pricing.final)}
-                  </span>
-                </>
-              )}
-            </div>
-            <p className="mt-1 text-xs text-muted">Inclusive of all taxes</p>
-
-            {colors.length > 0 && (
-              <div className="mt-8">
-                <p className="mb-3 text-sm font-bold">
-                  Colour:{" "}
-                  <span className="font-semibold capitalize text-muted">{selectedColor}</span>
-                </p>
-                <div className="flex flex-wrap gap-2.5">
-                  {colors.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      title={c}
-                      aria-label={c}
-                      aria-pressed={c === selectedColor}
-                      onClick={() => selectColor(c)}
-                      className={`h-11 w-11 rounded-full border border-black/10 transition ${
-                        c === selectedColor
-                          ? "ring-2 ring-ink ring-offset-[3px] ring-offset-canvas"
-                          : "hover:scale-110"
-                      }`}
-                      style={{ backgroundColor: colorToHex(c) }}
-                    />
-                  ))}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {sizesForColor.map(([size, qty]) => {
+                    const out = qty <= 0;
+                    const active = size === selectedSize;
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        disabled={out}
+                        aria-pressed={active}
+                        onClick={() => selectSize(size)}
+                        className={`h-10 min-w-12 rounded-[12px] px-3 text-sm font-medium transition ${
+                          active
+                            ? "bg-ink text-white"
+                            : out
+                              ? "cursor-not-allowed text-ink/30 line-through"
+                              : "bg-white/80 hover:bg-white"
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
                 </div>
-              </div>
-            )}
+                {selectedVariant && stock > 0 && stock <= 5 && (
+                  <p className="mt-3 text-sm font-medium text-brand">Only {stock} left in this size</p>
+                )}
+              </fieldset>
 
-            <div className="mt-7">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="text-sm font-bold">
-                  Size: <span className="font-semibold text-muted">{selectedSize || "Select"}</span>
-                </p>
+              <div className="mt-8 hidden flex-wrap items-center gap-2 md:flex">
+                <div className="flex items-center rounded-full bg-white/80">
+                  <button type="button" onClick={() => step(-1)} aria-label="Decrease quantity" className="grid size-12 place-items-center">
+                    <Minus size={15} />
+                  </button>
+                  <span className="w-6 text-center font-medium tabular-nums">{quantity}</span>
+                  <button type="button" onClick={() => step(1)} aria-label="Increase quantity" className="grid size-12 place-items-center">
+                    <Plus size={15} />
+                  </button>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setSizeChart(true)}
-                  className="inline-flex items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline"
+                  onClick={handleAdd}
+                  className={`inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium text-white transition-all duration-300 hover:scale-[1.02] active:scale-95 ${
+                    justAdded ? "bg-green-700" : "bg-ink"
+                  }`}
                 >
-                  <Ruler size={15} /> Size guide
+                  {justAdded ? <Check size={17} /> : <ShoppingBag size={17} />}
+                  {justAdded ? "Added to bag" : `Add to bag · ${formatPrice(pricing.final * quantity)}`}
                 </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {sizesForColor.map(([size, qty]) => {
-                  const out = qty <= 0;
-                  const active = size === selectedSize;
-                  return (
-                    <button
-                      key={size}
-                      type="button"
-                      disabled={out}
-                      aria-pressed={active}
-                      onClick={() => selectSize(size)}
-                      className={`relative h-12 min-w-14 rounded-2xl border px-4 text-sm font-bold transition ${
-                        active
-                          ? "border-ink bg-ink text-white"
-                          : out
-                            ? "cursor-not-allowed border-line bg-transparent text-muted/50 line-through"
-                            : "border-line bg-white hover:border-ink"
-                      }`}
-                    >
-                      {size}
-                    </button>
-                  );
-                })}
-              </div>
-              {selectedVariant && stock > 0 && stock <= 5 && (
-                <p className="mt-3 text-sm font-bold text-brand">Only {stock} left in this size</p>
-              )}
-            </div>
-
-            <div className="mt-8 hidden gap-3 md:flex">
-              <div className="flex items-center rounded-full border border-line bg-white">
                 <button
                   type="button"
-                  onClick={() => step(-1)}
-                  aria-label="Decrease quantity"
-                  className="grid h-14 w-12 place-items-center"
+                  onClick={handleBuy}
+                  className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-medium transition hover:bg-ink hover:text-white"
                 >
-                  <Minus size={16} />
-                </button>
-                <span className="w-8 text-center font-bold tabular-nums">{quantity}</span>
-                <button
-                  type="button"
-                  onClick={() => step(1)}
-                  aria-label="Increase quantity"
-                  className="grid h-14 w-12 place-items-center"
-                >
-                  <Plus size={16} />
+                  Buy now
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={handleAdd}
-                className={`inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full text-sm font-bold text-white transition ${
-                  justAdded ? "bg-green-600" : "bg-ink hover:bg-ink-soft"
-                }`}
-              >
-                {justAdded ? <Check size={18} /> : <ShoppingBag size={18} />}
-                {justAdded ? "Added to bag" : "Add to bag"}
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={handleBuy}
-              className="mt-3 hidden h-14 w-full items-center justify-center rounded-full bg-brand text-sm font-bold text-white transition hover:bg-brand-dark md:flex"
-            >
-              Buy now
-            </button>
 
-            <form
-              onSubmit={checkPincode}
-              className="mt-8 rounded-[24px] border border-line bg-white p-5"
-            >
-              <label htmlFor="pincode" className="flex items-center gap-2 text-sm font-bold">
-                <MapPin size={16} /> Check delivery
-              </label>
-              <div className="mt-3 flex gap-2">
+              <form onSubmit={checkPincode} className="mt-6 flex max-w-md items-center rounded-full bg-white/80 p-1.5">
+                <label htmlFor="pincode" className="flex items-center gap-2 pl-3 text-ink/55">
+                  <MapPin size={16} />
+                  <span className="sr-only">Check delivery pincode</span>
+                </label>
                 <input
                   id="pincode"
                   inputMode="numeric"
@@ -542,77 +534,71 @@ const ProductDetails = () => {
                     setPincode(e.target.value.replace(/\D/g, ""));
                     setPincodeOk(false);
                   }}
-                  placeholder="Enter pincode"
-                  className="h-11 flex-1 rounded-full border border-line bg-canvas px-4 text-sm font-semibold outline-none focus:border-ink"
+                  placeholder="Pincode for delivery date"
+                  className="h-10 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-ink/40"
                 />
-                <button
-                  type="submit"
-                  className="rounded-full bg-ink px-5 text-sm font-bold text-white hover:bg-brand"
-                >
+                <button type="submit" className="h-10 rounded-full bg-ink px-5 text-sm font-medium text-white">
                   Check
                 </button>
-              </div>
+              </form>
               {pincodeOk && (
-                <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-green-700">
+                <p className="mt-3 flex items-center gap-1.5 text-sm text-green-800">
                   <Check size={15} /> Delivery in 3–5 days. Free shipping over ₹999.
                 </p>
               )}
-            </form>
 
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {[
-                [Truck, "Free shipping", "over ₹999"],
-                [RotateCcw, "14-day", "exchange"],
-                [ShieldCheck, "Secure", "checkout"],
-              ].map(([Icon, a, b]) => (
-                <div
-                  key={a}
-                  className="flex flex-col items-center rounded-[20px] bg-white/60 px-2 py-4 text-center"
-                >
-                  <Icon size={19} />
-                  <p className="mt-2 text-xs font-bold">{a}</p>
-                  <p className="text-[11px] text-muted">{b}</p>
-                </div>
-              ))}
+              <ul className="mt-6 grid max-w-md grid-cols-3 gap-2 text-center">
+                {[
+                  [Truck, "Free shipping", "over ₹999"],
+                  [RotateCcw, "14-day", "exchange"],
+                  [ShieldCheck, "Secure", "checkout"],
+                ].map(([Icon, a, b]) => (
+                  <li key={a} className="rounded-2xl bg-white/50 px-2 py-3">
+                    <Icon size={17} className="mx-auto" />
+                    <p className="mt-1.5 text-xs font-medium">{a}</p>
+                    <p className="text-[11px] text-ink/50">{b}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
-
-            {(product.description || highlights.length > 0) && (
-              <div className="mt-8">
-                {product.description && (
-                  <p className="text-[15px] leading-relaxed text-ink/80">{product.description}</p>
-                )}
-                {highlights.length > 0 && (
-                  <ul className="mt-4 space-y-2">
-                    {highlights.map((h) => (
-                      <li key={h} className="flex items-start gap-2.5 text-sm">
-                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-butter">
-                          <Check size={12} />
-                        </span>
-                        {h}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
           </div>
         </div>
+      </section>
 
-        <div className="mt-16">
+      {/* Details */}
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-muted">The details</p>
+            <h2 className="mt-2">
+              <span className="block text-2xl font-light tracking-tight md:text-3xl">Made to</span>
+              <span className="block text-4xl font-bold uppercase leading-[0.9] tracking-[-0.03em] md:text-6xl">Last</span>
+            </h2>
+            {highlights.length > 0 && (
+              <ul className="mt-6 space-y-2.5">
+                {highlights.map((h) => (
+                  <li key={h} className="flex items-start gap-2.5 text-sm text-ink/75">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full" style={{ backgroundColor: tone.tint }}>
+                      <Check size={12} />
+                    </span>
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           <ProductAccordion product={product} />
         </div>
-      </div>
+      </section>
 
       <SimilarProducts currentProduct={product} allProducts={products} />
 
       {/* Mobile sticky buy bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 p-3 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 bg-canvas/95 p-3 shadow-[0_-12px_30px_-20px_rgba(0,0,0,0.3)] md:hidden">
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1 pl-1">
-            <p className="font-display text-xl font-extrabold leading-none">
-              {formatPrice(pricing.final)}
-            </p>
-            <p className="mt-0.5 truncate text-[11px] font-semibold text-muted">
+            <p className="text-xl font-semibold leading-none tabular-nums">{formatPrice(pricing.final)}</p>
+            <p className="mt-1 truncate text-[11px] text-muted">
               {selectedSize ? `Size ${selectedSize}` : "Select size"} · {selectedColor}
             </p>
           </div>
@@ -620,42 +606,34 @@ const ProductDetails = () => {
             type="button"
             onClick={handleAdd}
             aria-label="Add to bag"
-            className={`grid h-12 w-12 place-items-center rounded-full text-white ${justAdded ? "bg-green-600" : "bg-ink"}`}
+            className={`grid size-12 place-items-center rounded-full text-white transition ${justAdded ? "bg-green-700" : "bg-ink"}`}
           >
             {justAdded ? <Check size={18} /> : <ShoppingBag size={18} />}
           </button>
-          <button
-            type="button"
-            onClick={handleBuy}
-            className="h-12 rounded-full bg-brand px-6 text-sm font-bold text-white"
-          >
+          <button type="button" onClick={handleBuy} className="h-12 rounded-full bg-brand px-6 text-sm font-medium text-white">
             Buy now
           </button>
         </div>
       </div>
 
-      <Modal
-        open={lightbox}
-        onClose={() => setLightbox(false)}
-        label="Image viewer"
-        className="max-w-4xl"
-      >
+      <Modal open={lightbox} onClose={() => setLightbox(false)} label="Image viewer" className="max-w-4xl">
         <div className="relative mx-auto flex max-h-[92vh] flex-col items-center p-4">
           <button
             type="button"
             onClick={() => setLightbox(false)}
             aria-label="Close"
-            className="absolute right-6 top-6 z-10 grid h-11 w-11 place-items-center rounded-full bg-white"
+            className="absolute right-6 top-6 z-10 grid size-10 place-items-center rounded-full bg-white"
           >
             <X size={18} />
           </button>
           <img
             src={images[imageIndex]}
-            alt={product.name}
+            alt={name}
             onError={onImageError}
-            className="max-h-[78vh] w-auto rounded-[28px] object-contain"
+            className="max-h-[78vh] w-auto rounded-[24px] object-contain"
+            style={{ backgroundColor: tone.backdrop }}
           />
-          {images.length > 1 && (
+          {total > 1 && (
             <div className="mt-4 flex gap-2">
               {images.map((img, i) => (
                 <button
@@ -663,14 +641,9 @@ const ProductDetails = () => {
                   type="button"
                   onClick={() => setImageIndex(i)}
                   aria-label={`View image ${i + 1}`}
-                  className={`h-16 w-14 overflow-hidden rounded-xl ${i === imageIndex ? "ring-2 ring-white" : "opacity-50"}`}
+                  className={`h-16 w-12 overflow-hidden rounded-lg transition ${i === imageIndex ? "ring-2 ring-white" : "opacity-50"}`}
                 >
-                  <img
-                    src={img}
-                    alt=""
-                    onError={onImageError}
-                    className="h-full w-full object-cover"
-                  />
+                  <img src={optimiseImage(img, 160)} alt="" onError={onImageError} className="size-full object-cover" />
                 </button>
               ))}
             </div>
@@ -678,25 +651,19 @@ const ProductDetails = () => {
         </div>
       </Modal>
 
-      <Modal
-        open={sizeChart}
-        onClose={() => setSizeChart(false)}
-        label="Size guide"
-        className="max-w-xl"
-      >
-        <div className="rounded-t-[28px] bg-white p-6 sm:rounded-[28px] sm:p-8">
+      <Modal open={sizeChart} onClose={() => setSizeChart(false)} label="Size guide" className="max-w-xl">
+        <div className="rounded-t-[28px] bg-paper p-6 font-outfit sm:rounded-[28px] sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="font-display text-3xl font-extrabold">Size guide</h2>
-              <p className="mt-1 text-sm text-muted">
-                Oversized fit — size down for a regular look.
-              </p>
+              <p className="text-2xl font-light tracking-tight">Size</p>
+              <h2 className="text-4xl font-bold uppercase leading-none tracking-[-0.03em]">Guide</h2>
+              <p className="mt-2 text-sm text-muted">Oversized fit — size down for a regular look.</p>
             </div>
             <button
               type="button"
               onClick={() => setSizeChart(false)}
               aria-label="Close"
-              className="grid h-10 w-10 place-items-center rounded-full bg-canvas"
+              className="grid size-10 place-items-center rounded-full bg-ink text-white"
             >
               <X size={18} />
             </button>
@@ -707,18 +674,18 @@ const ProductDetails = () => {
                 key={u}
                 type="button"
                 onClick={() => setUnit(u)}
-                className={`rounded-full px-4 py-1.5 text-xs font-bold uppercase ${unit === u ? "bg-ink text-white" : ""}`}
+                className={`rounded-full px-4 py-1.5 text-xs font-medium uppercase transition ${unit === u ? "bg-ink text-white" : ""}`}
               >
                 {u}
               </button>
             ))}
           </div>
-          <div className="mt-4 overflow-hidden rounded-2xl border border-line">
+          <div className="mt-4 overflow-hidden rounded-2xl ring-1 ring-line">
             <table className="w-full text-sm">
-              <thead className="bg-canvas text-left text-xs font-bold uppercase tracking-wider text-muted">
+              <thead className="bg-canvas text-left text-[11px] uppercase tracking-wider text-muted">
                 <tr>
                   {["Size", "Chest", "Length", "Shoulder", "Sleeve"].map((h) => (
-                    <th key={h} className="px-4 py-3">
+                    <th key={h} className="px-4 py-3 font-medium">
                       {h}
                     </th>
                   ))}
@@ -726,11 +693,8 @@ const ProductDetails = () => {
               </thead>
               <tbody>
                 {SIZE_CHART.map(([size, values]) => (
-                  <tr
-                    key={size}
-                    className={`border-t border-line ${size === selectedSize ? "bg-butter/50" : ""}`}
-                  >
-                    <td className="px-4 py-3 font-bold">{size}</td>
+                  <tr key={size} className={`border-t border-line ${size === selectedSize ? "bg-butter/50" : ""}`}>
+                    <td className="px-4 py-3 font-semibold">{size}</td>
                     {values.map((v, i) => (
                       <td key={i} className="px-4 py-3 tabular-nums">
                         {unit === "in" ? `${v}"` : `${Math.round(v * 2.54 * 2) / 2} cm`}

@@ -1,13 +1,11 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Plus } from "lucide-react";
-import { useCart } from "../../context/CartContext";
-import { colorToHex, formatPrice, getPricing, isOutOfStock, uniqueColors } from "../../utils/product";
-import { colourOptions, coverImage, displayName, primaryCategory, productKey, toneFor } from "./adapt";
+import { ArrowUpRight } from "lucide-react";
+import ProductCard from "../ProductCard";
+import { primaryCategory, productKey, toneFor } from "./adapt";
 import Reveal from "../ui/Reveal";
 
 export default function DropGrid({ products, loading, error, onRetry, onOpen }) {
-  const { addToCart } = useCart();
   const [filter, setFilter] = useState("All");
 
   const categories = useMemo(
@@ -21,13 +19,6 @@ export default function DropGrid({ products, loading, error, onRetry, onOpen }) 
         .filter(({ product }) => filter === "All" || primaryCategory(product) === filter),
     [products, filter],
   );
-
-  const quickAdd = (product) => {
-    const option = colourOptions(product)[0];
-    const pick = option?.sizes.find((s) => s.inStock) || option?.sizes[0];
-    if (!pick) return;
-    addToCart(product, pick.variant, 1, pick.size, pick.variant.color);
-  };
 
   return (
     <section id="catalog" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 font-outfit md:px-10 md:py-28">
@@ -83,80 +74,11 @@ export default function DropGrid({ products, loading, error, onRetry, onOpen }) 
                   <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-line" />
                 </div>
               ))
-            : tiles.map(({ product, index }, i) => {
-                const { final, price, onSale, discount } = getPricing(product);
-                const soldOut = isOutOfStock(product);
-                const colours = uniqueColors(product);
-                const firstSize = colourOptions(product)[0]?.sizes.find((s) => s.inStock)?.size;
-                return (
-                  <article
-                    key={productKey(product)}
-                    className="group animate-rise"
-                    style={{ animationDelay: `${i * 50}ms` }}
-                  >
-                    <div
-                      className="relative aspect-[3/4] overflow-hidden rounded-[18px]"
-                      style={{ backgroundColor: toneFor(index).backdrop }}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => onOpen(index)}
-                        aria-label={`Quick view ${displayName(product)}`}
-                        className="absolute inset-0"
-                      >
-                        <img
-                          src={coverImage(product)}
-                          alt=""
-                          loading="lazy"
-                          className={`size-full object-cover transition-transform duration-700 group-hover:scale-105 ${
-                            soldOut ? "opacity-60 grayscale" : ""
-                          }`}
-                        />
-                      </button>
-                      {(onSale || soldOut) && (
-                        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold">
-                          {soldOut ? "Sold out" : `-${discount}%`}
-                        </span>
-                      )}
-                      {!soldOut && firstSize && (
-                        <button
-                          type="button"
-                          onClick={() => quickAdd(product)}
-                          className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-white px-3.5 py-2 text-xs font-semibold shadow-md transition-all hover:bg-ink hover:text-white md:translate-y-3 md:opacity-0 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:group-hover:translate-y-0 md:group-hover:opacity-100"
-                        >
-                          Add {firstSize} <Plus size={14} />
-                        </button>
-                      )}
-                    </div>
-                    <div className="mt-3 flex items-baseline justify-between gap-2">
-                      <h3 title={product.name} className="line-clamp-1 font-outfit text-sm font-medium md:text-base">
-                        {displayName(product)}
-                      </h3>
-                      <p className="shrink-0 text-sm tabular-nums">
-                        {onSale && (
-                          <span className="mr-1.5 hidden text-xs text-muted line-through sm:inline">
-                            {formatPrice(price)}
-                          </span>
-                        )}
-                        {formatPrice(final)}
-                      </p>
-                    </div>
-                    <div className="mt-1 flex items-center gap-2 text-xs text-muted">
-                      <span className="flex -space-x-1">
-                        {colours.slice(0, 4).map((c) => (
-                          <span
-                            key={c}
-                            title={c}
-                            className="size-3 rounded-full ring-2 ring-canvas"
-                            style={{ backgroundColor: colorToHex(c) }}
-                          />
-                        ))}
-                      </span>
-                      {primaryCategory(product)}
-                    </div>
-                  </article>
-                );
-              })}
+            : tiles.map(({ product, index }, i) => (
+                <div key={productKey(product)} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
+                  <ProductCard product={product} onQuickView={() => onOpen(index)} />
+                </div>
+              ))}
         </div>
       )}
 
