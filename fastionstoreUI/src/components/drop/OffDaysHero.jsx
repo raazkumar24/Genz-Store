@@ -22,7 +22,7 @@ const HeroAction = ({ to, className, children }) =>
  * colour, the fan opens up, and the cursor adds a light parallax.
  * Everything is CSS-driven, so nothing runs on scroll.
  */
-export default function OffDaysHero({ products, config, onOpen }) {
+export default function OffDaysHero({ products, config, onOpen, embedded = false }) {
   const hero = { ...DEFAULT_OFF_DAYS_HERO, ...(config || {}) };
   const leadText = hero.leadText || DEFAULT_OFF_DAYS_HERO.leadText;
   const headline = hero.headline || DEFAULT_OFF_DAYS_HERO.headline;
@@ -80,6 +80,8 @@ export default function OffDaysHero({ products, config, onOpen }) {
     return { x: c * cardW * 0.97, y: c * c * 7, r: c * 5, z: 10 - Math.round(Math.abs(c) * 2), spread: c * 18 };
   };
 
+  const d = (ms) => `${Math.round(ms * (embedded ? 0.55 : 1))}ms`;
+
   // Cursor parallax via CSS variables: one rAF per move, no React renders.
   const onPointerMove = (e) => {
     if (e.pointerType !== "mouse") return;
@@ -111,7 +113,9 @@ export default function OffDaysHero({ products, config, onOpen }) {
       ref={sectionRef}
       onPointerMove={onPointerMove}
       aria-label={`${leadText} ${headline}`}
-      className="relative flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center overflow-hidden px-5 pb-20 pt-6 font-outfit transition-colors duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+      className={`relative flex flex-col items-center justify-center overflow-hidden px-5 pb-16 pt-4 font-outfit transition-colors duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+        embedded ? "h-full min-h-full" : "min-h-[calc(100svh-4rem)] pb-20 pt-6"
+      }`}
       style={{ backgroundColor: activeTone ? activeTone.tint : "transparent" }}
     >
       {/* Soft halo in the hovered product's colour */}
@@ -127,14 +131,14 @@ export default function OffDaysHero({ products, config, onOpen }) {
       >
         <span className="block text-3xl font-light tracking-tight md:text-5xl" aria-label={leadText}>
           {leadText.split("").map((c, i) => (
-            <span key={i} aria-hidden className="animate-fade" style={{ animationDelay: `${200 + i * 55}ms` }}>
+            <span key={i} aria-hidden className="animate-fade" style={{ animationDelay: d(200 + i * 55) }}>
               {c}
             </span>
           ))}
         </span>
         <span
           className="block animate-reveal-up text-[15vw] font-bold uppercase leading-[0.9] tracking-[-0.03em] md:text-[clamp(64px,7.5vw,120px)]"
-          style={{ animationDelay: "650ms" }}
+          style={{ animationDelay: d(650) }}
         >
           {headline}
         </span>
@@ -150,7 +154,7 @@ export default function OffDaysHero({ products, config, onOpen }) {
             <Sticker
               to="/sale"
               rot="-12deg"
-              delay={1250}
+              delay={embedded ? 680 : 1250}
               className="bg-sky"
               style={{ left: mobile ? "4%" : `calc(50% - ${cardW * 3.15}px)`, top: mobile ? -36 : -cardH * 0.12 }}
             >
@@ -161,7 +165,7 @@ export default function OffDaysHero({ products, config, onOpen }) {
             <Sticker
               to="/new-arrivals"
               rot="11deg"
-              delay={1350}
+              delay={embedded ? 760 : 1350}
               className="bg-marigold"
               style={{ right: mobile ? "4%" : `calc(50% - ${cardW * 3.1}px)`, top: mobile ? -32 : -cardH * 0.02 }}
             >
@@ -191,13 +195,13 @@ export default function OffDaysHero({ products, config, onOpen }) {
                   "--tx": `${s.x}px`,
                   "--ty": `${s.y}px`,
                   "--tr": `${s.r}deg`,
-                  animationDelay: `${300 + i * 90}ms`,
+                  animationDelay: d(300 + i * 90),
                 }}
               >
                 {/* idle drift */}
                 <span
                   className="block size-full animate-float"
-                  style={{ animationDelay: `${1600 + i * 450}ms`, animationDuration: `${5 + (i % 3)}s` }}
+                  style={{ animationDelay: d(1600 + i * 450), animationDuration: `${5 + (i % 3)}s` }}
                 >
                   {/* fan opens while the stage is hovered */}
                   <span
@@ -216,7 +220,7 @@ export default function OffDaysHero({ products, config, onOpen }) {
                       />
                       <span
                         className="absolute right-2 top-2 animate-fade rounded-full bg-white px-2 py-1 text-[9px] font-semibold shadow-sm md:text-[10px]"
-                        style={{ animationDelay: `${1300 + i * 60}ms` }}
+                        style={{ animationDelay: d(1300 + i * 60) }}
                       >
                         Buy now
                       </span>
@@ -235,7 +239,7 @@ export default function OffDaysHero({ products, config, onOpen }) {
 
       <div
         className="relative mt-10 flex animate-rise flex-col items-center gap-4 text-center md:mt-10"
-        style={{ animationDelay: "1100ms" }}
+        style={{ animationDelay: d(1100) }}
       >
         {description && (
           <p className="max-w-[300px] text-sm leading-snug text-ink/70">{description}</p>
@@ -261,7 +265,7 @@ export default function OffDaysHero({ products, config, onOpen }) {
       {/* Running strip of store promises */}
       <div
         className="absolute inset-x-0 bottom-0 animate-fade overflow-hidden border-t border-ink/10 py-3"
-        style={{ animationDelay: "1500ms" }}
+        style={{ animationDelay: d(1500) }}
         aria-label={ticker.join(". ")}
       >
         <div className="flex w-max animate-marquee" aria-hidden>

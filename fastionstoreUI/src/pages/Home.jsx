@@ -5,7 +5,7 @@ import { useProducts } from "../context/ProductContext";
 import ProductFilters, { applyProductFilters } from "../components/ProductFilters";
 import ProductGrid from "../components/ProductGrid";
 import { useHeroConfig } from "../components/home/useHeroConfig";
-import OffDaysHero from "../components/drop/OffDaysHero";
+import LetterZoomHero from "../components/drop/LetterZoomHero";
 import Moods from "../components/drop/Moods";
 import DayOff from "../components/drop/DayOff";
 import DropGrid from "../components/drop/DropGrid";
@@ -44,7 +44,7 @@ function DropHome() {
 
   return (
     <div className="drop-home w-full">
-      <OffDaysHero products={products} config={heroConfig.offDaysHero} loading={loading} onOpen={setQuick} />
+      <LetterZoomHero products={products} config={heroConfig.offDaysHero} onOpen={setQuick} />
       <Moods slides={heroConfig.slides} />
       <DayOff catalog={heroConfig.archivedCatalog} />
       <DropGrid products={products} loading={loading} error={error} onRetry={refetch} onOpen={setQuick} />
