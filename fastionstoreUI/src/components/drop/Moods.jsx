@@ -5,6 +5,7 @@ import { formatHeroImageUrl } from "../../services/heroShowcaseService";
 import { softCase } from "../home/useHeroConfig";
 import { optimiseImage, toneFor } from "./adapt";
 import { useScrollValue } from "./useScroll";
+import Magnetic from "../ui/Magnetic";
 
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six"];
 
@@ -51,6 +52,7 @@ export default function Moods({ slides = [] }) {
                   to={m.primaryLink || "/new-arrivals"}
                   tabIndex={offset === 0 ? 0 : -1}
                   aria-label={softCase(m.title)}
+                  data-cursor="Shop"
                   className="absolute inset-0 overflow-hidden rounded-[22px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.4)] transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] will-change-transform"
                   style={{
                     backgroundColor: toneFor(i + 2).backdrop,
@@ -62,7 +64,7 @@ export default function Moods({ slides = [] }) {
                     pointerEvents: offset === 0 ? "auto" : "none",
                   }}
                 >
-                  <img src={optimiseImage(formatHeroImageUrl(m.image), 900)} alt="" className="size-full object-contain" />
+                  <img src={optimiseImage(formatHeroImageUrl(m.image), 900)} alt="" loading="lazy" decoding="async" className="size-full object-contain" />
                 </Link>
               );
             })}
@@ -89,12 +91,14 @@ export default function Moods({ slides = [] }) {
                   <p className="mt-1 line-clamp-3 max-w-[280px] text-sm text-muted">{mood.specDetail}</p>
                 </div>
               )}
-              <Link
-                to={mood.primaryLink || "/new-arrivals"}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white transition-transform hover:scale-[1.03]"
-              >
-                {softCase(mood.primaryCta || "Shop the look")} <ArrowUpRight size={15} />
-              </Link>
+              <Magnetic className="mt-3">
+                <Link
+                  to={mood.primaryLink || "/new-arrivals"}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand"
+                >
+                  {softCase(mood.primaryCta || "Shop the look")} <ArrowUpRight size={15} />
+                </Link>
+              </Magnetic>
             </div>
           </div>
         </div>

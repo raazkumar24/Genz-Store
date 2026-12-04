@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@200..900&display=swap");
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 /* ---------- Design tokens ---------- */
 @theme {
@@ -178,6 +179,10 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  /* Lenis owns the easing; native smooth-scroll on top of it makes every jump lag. */
+  html.lenis {
+    scroll-behavior: auto;
+  }
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
@@ -348,6 +353,33 @@
 }
 .hero-out :is(.animate-fade, .animate-rise, .animate-pop) {
   animation-duration: 0.35s;
+}
+
+/* Card -> product page: the photo frame morphs while the rest of the page cross-fades */
+/* The cursor bubble stands in for the pointer over photos (only set on mouse devices) */
+.has-cursor-bubble [data-cursor] {
+  cursor: none;
+}
+
+::view-transition-group(product-hero) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(product-hero),
+::view-transition-new(product-hero) {
+  height: 100%;
+  animation-duration: 0.6s;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 @utility hide-scrollbar {

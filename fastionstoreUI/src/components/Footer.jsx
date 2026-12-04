@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { Wordmark } from "./Navbar";
+import Magnetic from "./ui/Magnetic";
 
 const COLUMNS = [
   {
@@ -43,7 +45,26 @@ const PERKS = [
   { icon: ShieldCheck, title: "Secure checkout", text: "UPI, cards & COD" },
 ];
 
-const Footer = () => (
+const WORD = ["G", "E", "N", "Z"];
+
+/** One letter of the footer wordmark; later letters start lower, so the word rises in a ripple. */
+function RisingLetter({ char, index, progress, still }) {
+  const y = useTransform(progress, [0, 1], [`${70 + index * 28}%`, "0%"]);
+  const rotate = useTransform(progress, [0, 1], [index % 2 ? 6 : -6, 0]);
+  return (
+    <motion.span className="inline-block" style={still ? undefined : { y, rotate }}>
+      {char}
+    </motion.span>
+  );
+}
+
+const Footer = () => {
+  const panelRef = useRef(null);
+  const still = useReducedMotion();
+  // 0 when the panel's top enters the viewport, 1 once its bottom is fully in view.
+  const { scrollYProgress } = useScroll({ target: panelRef, offset: ["start end", "end end"] });
+
+  return (
   <footer className="mt-16 font-outfit">
     <div className="mx-auto mb-10 grid max-w-7xl gap-6 px-5 sm:grid-cols-3 sm:px-6 lg:px-8">
       {PERKS.map(({ icon: Icon, title, text }) => (
@@ -59,7 +80,7 @@ const Footer = () => (
       ))}
     </div>
 
-    <div className="relative overflow-hidden rounded-t-[32px] bg-paper">
+    <div ref={panelRef} className="relative overflow-hidden rounded-t-[32px] bg-paper">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-[22vw] pt-14 sm:px-6 md:pb-[13vw] lg:grid-cols-[1.3fr_2fr] lg:px-8 lg:pt-20">
         <div>
           <Wordmark className="text-2xl" />
@@ -67,12 +88,14 @@ const Footer = () => (
             Heavyweight clothes for days off. Made in small runs, every Friday.
             Designed in India, worn everywhere.
           </p>
-          <Link
-            to="/register"
-            className="mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-white transition-transform hover:scale-105"
-          >
-            Join the crew — get 10% off <ArrowUpRight size={15} />
-          </Link>
+          <Magnetic className="mt-7">
+            <Link
+              to="/register"
+              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-brand"
+            >
+              Join the crew — get 10% off <ArrowUpRight size={15} />
+            </Link>
+          </Magnetic>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           {COLUMNS.map((col) => (
@@ -99,7 +122,9 @@ const Footer = () => (
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -bottom-[0.16em] select-none whitespace-nowrap text-center text-[20vw] font-black leading-none tracking-[-0.05em] text-ink/[0.05]"
       >
-        GENZ
+        {WORD.map((char, i) => (
+          <RisingLetter key={char} char={char} index={i} progress={scrollYProgress} still={still} />
+        ))}
       </p>
       <div className="relative mx-auto flex max-w-7xl flex-col gap-1 px-5 pb-5 text-[11px] text-muted sm:flex-row sm:justify-between sm:px-6 lg:px-8">
         <p>© {new Date().getFullYear()} GenZ Store. All rights reserved.</p>
@@ -107,6 +132,7 @@ const Footer = () => (
       </div>
     </div>
   </footer>
-);
+  );
+};
 
 export default Footer;

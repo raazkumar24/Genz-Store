@@ -26,7 +26,13 @@ const ProductGrid = ({
   const list = limit ? products.slice(0, limit) : products;
 
   if (loading && list.length === 0) {
-    return null;
+    return (
+      <div className={gridClass} aria-busy="true">
+        {Array.from({ length: limit || 8 }, (_, i) => (
+          <CardSkeleton key={i} />
+        ))}
+      </div>
+    );
   }
 
   if (error && products.length === 0) {

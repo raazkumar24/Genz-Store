@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowUpRight, Heart, LogOut, Search, Shield, User, X } from "lucide-react";
 import { clearAuth, getStoredUser, isAdminUser, isLoggedIn as hasAuthToken } from "../utils/auth";
 import { useCart } from "../context/CartContext";
@@ -48,6 +48,16 @@ const IconButton = ({ as: Tag = "button", label, count, className = "", children
   </Tag>
 );
 
+/** Underline that glides to whichever nav link is active. */
+const ActiveUnderline = () => (
+  <motion.span
+    layoutId="nav-underline"
+    aria-hidden
+    className="absolute inset-x-0 bottom-0.5 h-[2px] rounded-full bg-ink"
+    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+  />
+);
+
 const Navbar = () => {
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
@@ -64,6 +74,27 @@ const Navbar = () => {
   }));
   const accountRef = useRef(null);
   const megaTimer = useRef(null);
+
+  // Slide the bar away while scrolling down, bring it back on any scroll up.
+  const [navHidden, setNavHidden] = useState(false);
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    // Sections that pin themselves under the bar (e.g. the GENZ letter hero) need it in place.
+    const pinned = [...document.querySelectorAll("[data-keep-nav]")].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.top < 80 && r.bottom > 80;
+    });
+    if (y < 120 || pinned || megaOpen || accountOpen || drawerOpen) setNavHidden(false);
+    else if (y - prev > 6) setNavHidden(true);
+    else if (prev - y > 6) setNavHidden(false);
+  });
+
+  useEffect(() => {
+    const show = () => setNavHidden(false);
+    window.addEventListener("genz:cart-add", show);
+    return () => window.removeEventListener("genz:cart-add", show);
+  }, []);
 
   useEffect(() => {
     const sync = () =>
@@ -135,9 +166,9 @@ const Navbar = () => {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 font-outfit transition-colors duration-300 ${
+        className={`sticky top-0 z-50 font-outfit transition-[translate,background-color] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
           megaOpen ? "bg-canvas/95" : "bg-canvas"
-        }`}
+        } ${navHidden ? "-translate-y-full" : ""}`}
       >
         <nav
           className="relative mx-auto flex h-14 max-w-[1400px] items-center justify-between px-4 sm:h-16 sm:px-6 md:px-10"
@@ -156,14 +187,20 @@ const Navbar = () => {
                     className={linkClass(megaOpen || shopActive)}
                   >
                     {l.label}
+                    {shopActive && <ActiveUnderline />}
                   </button>
                 </li>
               ) : (
                 <li key={l.to}>
                   <NavLink to={l.to} end={l.end} className={({ isActive }) => linkClass(isActive)}>
-                    {l.label}
-                    {l.hot && (
-                      <span className="absolute -right-2 top-1.5 size-1.5 rounded-full bg-brand" />
+                    {({ isActive }) => (
+                      <>
+                        {l.label}
+                        {l.hot && (
+                          <span className="absolute -right-2 top-1.5 size-1.5 rounded-full bg-brand" />
+                        )}
+                        {isActive && <ActiveUnderline />}
+                      </>
                     )}
                   </NavLink>
                 </li>
@@ -237,7 +274,7 @@ const Navbar = () => {
               </AnimatePresence>
             </div>
 
-            <IconButton as={Link} to="/cart" label="Bag" count={cartCount}>
+            <IconButton as={Link} to="/cart" label="Bag" count={cartCount} data-bag-target="">
               <BagIcon />
             </IconButton>
 

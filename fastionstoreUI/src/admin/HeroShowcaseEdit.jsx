@@ -14,10 +14,10 @@ import {
   LayoutPanelLeft,
   Loader2,
   MessageSquare,
+  PanelTop,
   Plus,
   RotateCcw,
   Search,
-  Sparkles,
   Trash2,
   Type,
   Upload,
@@ -691,7 +691,7 @@ const OffDaysHeroPreview = ({ products = [], config }) => {
 
 const TABS = [
   { id: "letters", label: "GENZ intro", icon: Type },
-  { id: "hero", label: "Hero (Off days)", icon: Sparkles },
+  { id: "hero", label: "Hero (Off days)", icon: PanelTop },
   { id: "slides", label: "Moods (Slides)", icon: LayoutPanelLeft },
   { id: "lookbook", label: "A day off (Lookbook)", icon: Layers },
   { id: "nextdrop", label: "Next drop", icon: Clock },

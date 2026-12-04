@@ -131,7 +131,7 @@ function Body({ products, index, onIndex, onClose }) {
               }`}
               style={{ backgroundColor: toneForProduct(p).backdrop }}
             >
-              <img src={coverImage(p, 120)} alt="" onError={onImageError} className="size-full object-cover" />
+              <img src={coverImage(p, 120)} alt="" loading="lazy" decoding="async" onError={onImageError} className="size-full object-cover" />
             </button>
           ))}
         </div>

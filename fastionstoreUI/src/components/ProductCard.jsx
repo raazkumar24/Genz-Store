@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useViewTransitionState } from "react-router-dom";
 import { Heart, Plus, Check, Flame, X } from "lucide-react";
 import { displayName, optimiseImage, primaryCategory } from "./drop/adapt";
 import { useCart } from "../context/CartContext";
@@ -59,6 +59,8 @@ const ProductCard = ({ product, onQuickView }) => {
   const trending = activeVariant?.isTrending;
   const inBag = isInCart(product._id);
   const url = `/products/${product._id}${activeVariant?._id ? `?variant=${activeVariant._id}` : ""}`;
+  // Only the card being opened carries the shared name, so its photo morphs into the product page.
+  const morphing = useViewTransitionState(`/products/${product._id}`);
 
   const quickAdd = (size, variant) => {
     addToCart(product, variant, 1, size, variant.color);
@@ -72,13 +74,21 @@ const ProductCard = ({ product, onQuickView }) => {
   const name = displayName(product);
   const openImage = onQuickView
     ? { as: "button", props: { type: "button", onClick: () => onQuickView(product) } }
-    : { as: Link, props: { to: url } };
+    : { as: Link, props: { to: url, viewTransition: true } };
   const ImageTarget = openImage.as;
 
   return (
     <article className="group relative flex flex-col font-outfit">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-[18px] bg-line">
-        <ImageTarget {...openImage.props} className="absolute inset-0 block size-full" aria-label={`View ${name}`}>
+      <div
+        className="relative aspect-[3/4] overflow-hidden rounded-[18px] bg-line"
+        style={morphing ? { viewTransitionName: "product-hero" } : undefined}
+      >
+        <ImageTarget
+          {...openImage.props}
+          data-cursor={onQuickView ? "Quick view" : "View"}
+          className="absolute inset-0 block size-full"
+          aria-label={`View ${name}`}
+        >
           <img
             src={optimiseImage(primary, 640)}
             alt={name}
@@ -185,7 +195,7 @@ const ProductCard = ({ product, onQuickView }) => {
 
       <div className="flex flex-1 flex-col pt-3">
         <div className="flex items-baseline justify-between gap-3">
-          <Link to={url} title={product.name} className="line-clamp-1 text-sm font-medium transition-colors hover:text-brand md:text-[15px]">
+          <Link to={url} viewTransition title={product.name} className="line-clamp-1 text-sm font-medium transition-colors hover:text-brand md:text-[15px]">
             {name}
           </Link>
           <p className="shrink-0 text-sm tabular-nums">

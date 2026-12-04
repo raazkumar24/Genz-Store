@@ -6,6 +6,11 @@ import Register from "./pages/Register";
 import ProductDetails from "./pages/ProductDetails";
 import User from "./pages/User";
 import Navbar from "./components/Navbar";
+import SmoothScroll from "./components/SmoothScroll";
+import ScrollProgress from "./components/ScrollProgress";
+import FlyToBag from "./components/FlyToBag";
+import CursorBubble from "./components/CursorBubble";
+import { smoothScrollTo } from "./utils/smoothScroll";
 import AdminRoute from "./components/AdminRoute";
 import ProductList from "./admin/Productlist";
 import ProductEdit from "./admin/ProductEdit";
@@ -41,13 +46,17 @@ function AppContent() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
 
-  // Start each new page at the top before it paints (bypasses html smooth-scroll).
+  // Start each new page at the top before it paints, cancelling any glide in progress.
   useLayoutEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    smoothScrollTo(0, { immediate: true });
   }, [location.pathname]);
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
+      <SmoothScroll enabled={!isAdminRoute} />
+      {!isAdminRoute && <ScrollProgress />}
+      {!isAdminRoute && <FlyToBag />}
+      {!isAdminRoute && <CursorBubble />}
       {/* Outline filter for .text-stroke numerals (clean edges, no overlapping contours) */}
       <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
         <filter id="genz-outline" colorInterpolationFilters="sRGB">

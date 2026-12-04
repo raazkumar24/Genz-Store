@@ -274,6 +274,9 @@ export const CartProvider = ({ children }) => {
       debouncedSync(updatedItems);
     }
 
+    // Lets the fly-to-bag animation (and the navbar) react without coupling to cart state.
+    window.dispatchEvent(new CustomEvent("genz:cart-add", { detail: { image } }));
+
     addToast([size && `Size ${String(size).toUpperCase()}`, displayName(product)].filter(Boolean).join(" · "), "cart", {
       icon: "cart",
       title: "Added to bag",

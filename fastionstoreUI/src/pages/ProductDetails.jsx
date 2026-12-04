@@ -66,6 +66,7 @@ const ProductDetails = () => {
           products={products}
           initialVariantId={searchParams.get("variant")}
           initialSize={searchParams.get("size")}
+          morphTarget
           onSelect={(p) => navigate(`/products/${p._id}`)}
         />
       </div>

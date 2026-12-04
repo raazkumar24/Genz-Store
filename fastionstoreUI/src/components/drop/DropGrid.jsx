@@ -1,11 +1,15 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
+import { motion } from "motion/react";
 import ProductCard from "../ProductCard";
+import { CardSkeleton } from "../ProductGrid";
 import { primaryCategory, productKey } from "./adapt";
 import Reveal from "../ui/Reveal";
+import Magnetic from "../ui/Magnetic";
+import { EASE_OUT } from "../../utils/motion";
 
-export default function DropGrid({ products, error, onRetry, onOpen }) {
+export default function DropGrid({ products, loading, error, onRetry, onOpen }) {
   const [filter, setFilter] = useState("All");
 
   const categories = useMemo(
@@ -37,17 +41,31 @@ export default function DropGrid({ products, error, onRetry, onOpen }) {
               role="tab"
               aria-selected={filter === c}
               onClick={() => setFilter(c)}
-              className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${
-                filter === c ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-black/5 hover:bg-ink/5"
+              className={`relative rounded-full px-4 py-2 text-xs font-medium transition-colors duration-300 active:scale-95 ${
+                filter === c ? "text-white" : "bg-white text-ink ring-1 ring-black/5 hover:bg-ink/5"
               }`}
             >
-              {c}
+              {/* Shared pill glides between tabs instead of snapping */}
+              {filter === c && (
+                <motion.span
+                  layoutId="drop-filter-pill"
+                  className="absolute inset-0 rounded-full bg-ink"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <span className="relative">{c}</span>
             </button>
           ))}
         </div>
       </Reveal>
 
-      {error && !products.length ? (
+      {loading && !products.length ? (
+        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-14 md:grid-cols-4 md:gap-x-6 md:gap-y-12" aria-busy="true">
+          {Array.from({ length: 8 }, (_, i) => (
+            <CardSkeleton key={i} />
+          ))}
+        </div>
+      ) : error && !products.length ? (
         <div className="mt-12 rounded-3xl bg-white p-10 text-center">
           <p className="text-lg font-medium">The drop didn't load.</p>
           <p className="mt-1 text-sm text-muted">{error}</p>
@@ -65,20 +83,28 @@ export default function DropGrid({ products, error, onRetry, onOpen }) {
           className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-14 md:grid-cols-4 md:gap-x-6 md:gap-y-12"
         >
           {tiles.map(({ product, index }, i) => (
-            <div key={productKey(product)} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
+            <motion.div
+              key={productKey(product)}
+              initial={{ opacity: 0, y: 32, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+              transition={{ duration: 0.7, delay: (i % 4) * 0.07, ease: EASE_OUT }}
+            >
               <ProductCard product={product} onQuickView={() => onOpen(index)} />
-            </div>
+            </motion.div>
           ))}
         </div>
       ) : null}
 
       <div className="mt-14 flex justify-center">
-        <Link
-          to="/new-arrivals"
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-3 text-sm font-medium ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
-        >
-          Browse new arrivals <ArrowUpRight size={15} />
-        </Link>
+        <Magnetic>
+          <Link
+            to="/new-arrivals"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-3 text-sm font-medium ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
+          >
+            Browse new arrivals <ArrowUpRight size={15} />
+          </Link>
+        </Magnetic>
       </div>
     </section>
   );

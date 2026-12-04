@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   Check,
@@ -16,6 +17,7 @@ import { useToast } from "../context/ToastContext";
 import { formatPrice, onImageError, resolveImage } from "../utils/product";
 import { displayName, optimiseImage, toneForProduct } from "../components/drop/adapt";
 import EmptyDrop from "../components/ui/EmptyDrop";
+import { EASE_OUT } from "../utils/motion";
 
 const FREE_SHIPPING_AT = 999;
 const SHIPPING_FEE = 79;
@@ -96,7 +98,7 @@ const Cart = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
-        <div className="min-w-0 space-y-3">
+        <div className="relative min-w-0 space-y-3">
           <div className="rounded-[22px] bg-white p-4 sm:p-5">
             <div className="flex items-center gap-3 text-sm">
               <Truck size={18} className={`shrink-0 ${freeShip ? "text-green-600" : ""}`} />
@@ -119,11 +121,21 @@ const Cart = () => {
             </div>
           </div>
 
-          {cartItems.map((item) => {
+          {/* popLayout lifts a removed item out of the flow so the rest slide up while it leaves */}
+          <AnimatePresence mode="popLayout">
+          {cartItems.map((item, index) => {
             const key = `${item.productId}-${item.variantId}-${item.size}-${item.color}`;
             const atMax = item.quantity >= (item.maxStock || 99);
             return (
-              <article key={key} className="flex animate-rise gap-3 rounded-[22px] bg-white p-3 sm:gap-4 sm:p-4">
+              <motion.article
+                key={key}
+                layout
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -80, scale: 0.94, transition: { duration: 0.32, ease: [0.4, 0, 1, 1] } }}
+                transition={{ duration: 0.5, ease: EASE_OUT, delay: Math.min(index, 6) * 0.05, layout: { type: "spring", stiffness: 420, damping: 38 } }}
+                className="flex gap-3 rounded-[22px] bg-white p-3 sm:gap-4 sm:p-4"
+              >
                 <Link
                   to={`/products/${item.productId}${item.variantId ? `?variant=${item.variantId}` : ""}`}
                   className="h-28 w-20 shrink-0 overflow-hidden rounded-[14px] sm:h-40 sm:w-32"
@@ -132,6 +144,8 @@ const Cart = () => {
                   <img
                     src={optimiseImage(resolveImage(item.image), 320) || "/models/model1.png"}
                     alt={item.name}
+                    loading="lazy"
+                    decoding="async"
                     onError={onImageError}
                     className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
                   />
@@ -215,9 +229,10 @@ const Cart = () => {
                     </div>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
+          </AnimatePresence>
         </div>
 
         <aside className="min-w-0 space-y-3 lg:sticky lg:top-24">

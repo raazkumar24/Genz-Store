@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useViewTransitionState } from "react-router-dom";
 import {
   Check,
   ChevronDown,
@@ -72,6 +72,7 @@ export function similarTo(product, all = [], count = 4) {
  * product page: gallery, buy box, an in-place "Full details" panel and
  * similar pieces. `onSelect(product)` decides what picking a similar piece does.
  * Set `animateIn={false}` when a parent already animates the swap.
+ * Set `morphTarget` on the product page so a card's photo can morph into the gallery.
  */
 export default function ProductView({
   product,
@@ -83,8 +84,13 @@ export default function ProductView({
   onPrev,
   onNext,
   animateIn = true,
+  morphTarget = false,
 }) {
   const navigate = useNavigate();
+  // Arriving through a card-to-page morph: the morph is the entrance, so skip the rise/fade.
+  const morphing = useViewTransitionState(`/products/${product._id}`);
+  const [arrivedByMorph] = useState(() => morphTarget && morphing);
+  const riseIn = animateIn && !arrivedByMorph;
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { addToast } = useToast();
@@ -187,10 +193,10 @@ export default function ProductView({
         )}
 
         {/* Gallery */}
-        <div className={`relative mx-auto w-full max-w-[360px] md:mr-0 md:max-w-[440px] ${animateIn ? "animate-rise" : ""}`}>
+        <div className={`relative mx-auto w-full max-w-[360px] md:mr-0 md:max-w-[440px] ${riseIn ? "animate-rise" : ""}`}>
           <div
             className="relative aspect-[3/4] overflow-hidden rounded-[22px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.45)]"
-            style={{ backgroundColor: tone.backdrop }}
+            style={{ backgroundColor: tone.backdrop, viewTransitionName: morphTarget ? "product-hero" : undefined }}
             {...swipe}
           >
             <img
@@ -200,7 +206,7 @@ export default function ProductView({
               onError={onImageError}
               onClick={() => setZoom(true)}
               draggable={false}
-              className="size-full animate-fade cursor-zoom-in object-cover"
+              className={`size-full cursor-zoom-in object-cover ${arrivedByMorph ? "" : "animate-fade"}`}
             />
 
             <div className="pointer-events-none absolute left-3 top-3 flex gap-1.5">
@@ -258,7 +264,7 @@ export default function ProductView({
                   }`}
                   style={{ backgroundColor: tone.backdrop, "--tw-ring-offset-color": tone.tint }}
                 >
-                  <img src={optimiseImage(img, 160)} alt="" onError={onImageError} className="size-full object-cover" />
+                  <img src={optimiseImage(img, 160)} alt="" loading="lazy" decoding="async" onError={onImageError} className="size-full object-cover" />
                 </button>
               ))}
             </div>

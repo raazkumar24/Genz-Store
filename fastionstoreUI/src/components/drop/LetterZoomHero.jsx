@@ -3,6 +3,7 @@ import { ArrowDown } from "lucide-react";
 import OffDaysHero from "./OffDaysHero";
 import { coverImage, optimiseImage } from "./adapt";
 import { DEFAULT_LETTER_HERO, formatHeroImageUrl } from "../../services/heroShowcaseService";
+import { smoothScrollTo } from "../../utils/smoothScroll";
 
 const TILTS = ["-6deg", "5deg", "-4deg", "6deg", "-5deg", "4deg"];
 
@@ -106,11 +107,12 @@ export default function LetterZoomHero({ products = [], config, letterConfig, on
     const stickyH = Math.max(1, window.innerHeight - stickyOffset);
     const targetTop =
       window.scrollY + el.getBoundingClientRect().top + (el.offsetHeight - stickyH) - stickyOffset;
-    window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    // A slower, eased glide so the zoom through the letters is actually visible.
+    smoothScrollTo(Math.max(0, targetTop), { duration: 2.2 });
   };
 
   return (
-    <section ref={wrapperRef} aria-label="GENZ Store Hero" className="relative h-[205svh] w-full font-outfit">
+    <section ref={wrapperRef} data-keep-nav aria-label="GENZ Store Hero" className="relative h-[205svh] w-full font-outfit">
       <div className="sticky top-14 h-[calc(100svh-3.5rem)] w-full overflow-hidden bg-canvas sm:top-16 sm:h-[calc(100svh-4rem)]">
         {/* Layer 1: "Made for Off days" hero — plays in on zoom-through, plays back out on the way up */}
         <div

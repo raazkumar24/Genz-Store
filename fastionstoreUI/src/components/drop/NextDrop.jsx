@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "../ui/Reveal";
+import Magnetic from "../ui/Magnetic";
 import { DEFAULT_NEXT_DROP } from "../../services/heroShowcaseService";
 
 const nextWeeklyDrop = (now, targetDay = 5, timeStr = "18:00") => {
@@ -88,20 +89,24 @@ export default function NextDrop({ config }) {
         {(cfg.primaryCta || cfg.secondaryCta) && (
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {cfg.primaryCta && (
-              <ActionLink
-                to={cfg.primaryLink || "/register"}
-                className="rounded-full bg-ink px-5 py-3 text-sm font-medium text-white transition-transform hover:scale-[1.03]"
-              >
-                {cfg.primaryCta}
-              </ActionLink>
+              <Magnetic>
+                <ActionLink
+                  to={cfg.primaryLink || "/register"}
+                  className="inline-block rounded-full bg-ink px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-brand"
+                >
+                  {cfg.primaryCta}
+                </ActionLink>
+              </Magnetic>
             )}
             {cfg.secondaryCta && (
-              <ActionLink
-                to={cfg.secondaryLink || "/new-arrivals"}
-                className="rounded-full bg-white px-5 py-3 text-sm font-medium ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
-              >
-                {cfg.secondaryCta}
-              </ActionLink>
+              <Magnetic>
+                <ActionLink
+                  to={cfg.secondaryLink || "/new-arrivals"}
+                  className="inline-block rounded-full bg-white px-5 py-3 text-sm font-medium ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
+                >
+                  {cfg.secondaryCta}
+                </ActionLink>
+              </Magnetic>
             )}
           </div>
         )}
