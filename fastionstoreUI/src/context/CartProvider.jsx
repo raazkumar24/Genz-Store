@@ -91,10 +91,16 @@ export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(loadSavedCart);
   const { addToast } = useToast();
 
-  // Track if backend sync is in-flight to avoid double calls
+  // Track if backend sync / writes are in-flight to prevent races or loops
   const syncTimeout = useRef(null);
+  const qtyTimeoutRef = useRef(null);
   const hasMountedRef = useRef(false);
   const skipBroadcastRef = useRef(false);
+  const pendingWritesRef = useRef(0);
+  const lastMutationAtRef = useRef(0);
+  const lastBackendSyncAtRef = useRef(0);
+  const cartItemsRef = useRef(cartItems);
+  cartItemsRef.current = cartItems;
 
   // ─── Save to localStorage whenever cartItems changes ───────────────────────
   useEffect(() => {
@@ -116,29 +122,53 @@ export const CartProvider = ({ children }) => {
     emitTabEvent("CART_UPDATED", cartItems);
   }, [cartItems]);
 
-  const syncFromBackend = useCallback(async () => {
+  const syncFromBackend = useCallback(async ({ mergeGuest = false, force = false } = {}) => {
+    const now = Date.now();
+    if (!force) {
+      if (pendingWritesRef.current > 0) return;
+      if (now - lastMutationAtRef.current < 3000) return;
+      if (now - lastBackendSyncAtRef.current < 4000) return;
+    }
+
     try {
+      const token = localStorage.getItem("token");
+      const hasToken = Boolean(token && token !== "undefined" && token !== "null");
       const userRaw = localStorage.getItem("user");
       const user = userRaw ? JSON.parse(userRaw) : null;
-      const userId = user?.id || user?._id || getGuestId();
+      const userId = (hasToken && (user?.id || user?._id)) || getGuestId();
+
+      // When signing in with local guest items, push them to the account cart first
+      if (mergeGuest && hasToken && cartItemsRef.current.length > 0) {
+        await syncCartAPI(cartItemsRef.current);
+      }
 
       const data = await fetchCartAPI(userId);
       if (data && Array.isArray(data.items)) {
+        lastBackendSyncAtRef.current = Date.now();
+        // Skip applying stale fetch if user mutated cart while this request was in flight
+        if (pendingWritesRef.current > 0 || Date.now() - lastMutationAtRef.current < 2500) {
+          return;
+        }
         const backendItems = data.items.map(normalizeCartItem).filter(Boolean);
-        // Merge backend items with local items (backend wins on duplicates)
         setCartItems((prev) => {
+          // For authenticated sessions, server is source-of-truth so cross-device updates/removals apply cleanly
+          if (hasToken && !mergeGuest) {
+            return JSON.stringify(prev) === JSON.stringify(backendItems) ? prev : backendItems;
+          }
+          // Initial / guest merge keeps local items not yet pushed
           const merged = [...backendItems];
           prev.forEach((localItem) => {
             const localProdId = String(localItem.productId || localItem._id || "").trim();
             const exists = merged.some(
-              (bi) => String(bi.productId || bi._id || "").trim() === localProdId &&
+              (bi) =>
+                String(bi.productId || bi._id || "").trim() === localProdId &&
                 String(bi.variantId || "") === String(localItem.variantId || "") &&
                 String(bi.size || "").toLowerCase() === String(localItem.size || "").toLowerCase() &&
-                String(bi.color || "").toLowerCase() === String(localItem.color || "").toLowerCase()
+                String(bi.color || "").toLowerCase() === String(localItem.color || "").toLowerCase(),
             );
             if (!exists) merged.push(localItem);
           });
-          return merged;
+          return JSON.stringify(prev) === JSON.stringify(merged) ? prev : merged;
         });
       }
     } catch (e) {
@@ -146,11 +176,13 @@ export const CartProvider = ({ children }) => {
     }
   }, []);
 
-  // ─── On mount and on auth change: fetch from backend and merge ───────────────
+  // ─── On mount, auth change, tab focus, and active cross-device sync ────────
   useEffect(() => {
-    syncFromBackend();
+    syncFromBackend({ force: true });
 
     const clearOnLogout = () => {
+      if (syncTimeout.current) clearTimeout(syncTimeout.current);
+      if (qtyTimeoutRef.current) clearTimeout(qtyTimeoutRef.current);
       skipBroadcastRef.current = true;
       setCartItems([]);
       try {
@@ -163,17 +195,25 @@ export const CartProvider = ({ children }) => {
 
     const handleAuthChange = () => {
       const token = localStorage.getItem("token");
-      if (token) {
-        syncFromBackend();
+      if (token && token !== "undefined" && token !== "null") {
+        syncFromBackend({ mergeGuest: true, force: true });
       } else {
         clearOnLogout();
       }
     };
 
+    const syncIfLoggedIn = () => {
+      const token = localStorage.getItem("token");
+      if (token && token !== "undefined" && token !== "null" && document.visibilityState === "visible") {
+        syncFromBackend();
+      }
+    };
+
     window.addEventListener("authChange", handleAuthChange);
+    const intervalId = window.setInterval(syncIfLoggedIn, 20_000);
     const unsubscribe = subscribeTabEvents(
       {
-        AUTH_LOGIN: () => syncFromBackend(),
+        AUTH_LOGIN: () => syncFromBackend({ mergeGuest: true, force: true }),
         AUTH_LOGOUT: clearOnLogout,
         CART_UPDATED: (items) => {
           if (Array.isArray(items)) {
@@ -186,10 +226,11 @@ export const CartProvider = ({ children }) => {
           setCartItems(loadSavedCart());
         },
       },
-      { storageKeys: ["genz_cart", "fashionstore_cart"] },
+      { storageKeys: ["genz_cart", "fashionstore_cart"], onFocus: syncIfLoggedIn },
     );
 
     return () => {
+      window.clearInterval(intervalId);
       window.removeEventListener("authChange", handleAuthChange);
       unsubscribe();
     };
@@ -250,8 +291,7 @@ export const CartProvider = ({ children }) => {
     const normSize = String(size || "").trim().toLowerCase();
     const normColor = String(color || "").trim().toLowerCase();
 
-    let updatedItems;
-
+    lastMutationAtRef.current = Date.now();
     setCartItems((prev) => {
       const existingIndex = prev.findIndex((item) => {
         const itemProdId = String(item.productId || item._id || "").trim();
@@ -293,13 +333,8 @@ export const CartProvider = ({ children }) => {
         next = [...prev, newItem];
       }
 
-      updatedItems = next;
       return next;
     });
-
-    if (updatedItems) {
-      debouncedSync(updatedItems);
-    }
 
     // Lets the fly-to-bag animation (and the navbar) react without coupling to cart state.
     window.dispatchEvent(new CustomEvent("genz:cart-add", { detail: { image } }));
@@ -311,25 +346,34 @@ export const CartProvider = ({ children }) => {
       action: { label: "View bag", to: "/cart" },
     });
 
-    // Async backend save — fire and forget with debounce
-    setTimeout(() => {
-      addToCartAPI({
-        productId,
-        variantId,
-        name,
-        image,
-        price,
-        color,
-        size,
-        quantity,
-        maxStock,
-      }).catch(() => {});
-    }, 0);
+    // Async backend save with tracking & fallback full-cart sync if cold-start failed
+    pendingWritesRef.current += 1;
+    addToCartAPI({
+      productId,
+      variantId,
+      name,
+      image,
+      price,
+      color,
+      size,
+      quantity,
+      maxStock,
+    })
+      .then((res) => {
+        if (!res) debouncedSync(cartItemsRef.current);
+      })
+      .catch(() => {
+        debouncedSync(cartItemsRef.current);
+      })
+      .finally(() => {
+        pendingWritesRef.current = Math.max(0, pendingWritesRef.current - 1);
+      });
   };
 
   // ─── removeFromCart ──────────────────────────────────────────────────────────
   const removeFromCart = (productId, variantId = null, size = null, color = null) => {
     if (!productId) return;
+    lastMutationAtRef.current = Date.now();
     const prodIdStr = String(productId).trim();
     const targetSize = size ? String(size).trim().toLowerCase() : null;
     const targetVariant = variantId ? String(variantId).trim() : null;
@@ -360,7 +404,12 @@ export const CartProvider = ({ children }) => {
     addToast("Item removed from your bag", "info");
 
     // Backend remove
-    removeFromCartAPI({ productId: prodIdStr, variantId, size, color }).catch(() => {});
+    pendingWritesRef.current += 1;
+    removeFromCartAPI({ productId: prodIdStr, variantId, size, color })
+      .catch(() => {})
+      .finally(() => {
+        pendingWritesRef.current = Math.max(0, pendingWritesRef.current - 1);
+      });
   };
 
   // ─── updateQuantity ──────────────────────────────────────────────────────────
@@ -371,6 +420,7 @@ export const CartProvider = ({ children }) => {
       return;
     }
 
+    lastMutationAtRef.current = Date.now();
     const prodIdStr = String(productId || "").trim();
     const targetSize = size ? String(size).trim().toLowerCase() : null;
     const targetVariant = variantId ? String(variantId).trim() : null;
@@ -397,19 +447,26 @@ export const CartProvider = ({ children }) => {
     );
 
     // Backend update (debounced)
-    setTimeout(() => {
+    if (qtyTimeoutRef.current) clearTimeout(qtyTimeoutRef.current);
+    qtyTimeoutRef.current = setTimeout(() => {
+      pendingWritesRef.current += 1;
       updateCartAPI({
         productId: prodIdStr,
         variantId,
         size,
         color: itemColor,
         quantity: nextQty,
-      }).catch(() => {});
-    }, 500);
+      })
+        .catch(() => {})
+        .finally(() => {
+          pendingWritesRef.current = Math.max(0, pendingWritesRef.current - 1);
+        });
+    }, 450);
   };
 
   // ─── clearCart ───────────────────────────────────────────────────────────────
   const clearCart = () => {
+    lastMutationAtRef.current = Date.now();
     setCartItems([]);
     try {
       localStorage.removeItem("genz_cart");
@@ -417,7 +474,12 @@ export const CartProvider = ({ children }) => {
     } catch (e) {
       console.error(e);
     }
-    clearCartAPI().catch(() => {});
+    pendingWritesRef.current += 1;
+    clearCartAPI()
+      .catch(() => {})
+      .finally(() => {
+        pendingWritesRef.current = Math.max(0, pendingWritesRef.current - 1);
+      });
   };
 
   // ─── isInCart ────────────────────────────────────────────────────────────────

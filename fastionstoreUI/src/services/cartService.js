@@ -38,11 +38,13 @@ const handleAuthError = (error) => {
   }
 };
 
+const CART_TIMEOUT_MS = 25000;
+
 export const addToCartAPI = async (cartItem) => {
   try {
     const response = await axios.post(`${API_URL}/cart/add`, cartItem, {
       headers: getCartHeaders(),
-      timeout: 8000,
+      timeout: CART_TIMEOUT_MS,
     });
     return response.data;
   } catch (error) {
@@ -56,7 +58,7 @@ export const updateCartAPI = async (cartItem) => {
   try {
     const response = await axios.put(`${API_URL}/cart/update`, cartItem, {
       headers: getCartHeaders(),
-      timeout: 8000,
+      timeout: CART_TIMEOUT_MS,
     });
     return response.data;
   } catch (error) {
@@ -71,7 +73,7 @@ export const removeFromCartAPI = async (cartItem) => {
     const response = await axios.delete(`${API_URL}/cart/remove`, {
       headers: getCartHeaders(),
       data: cartItem,
-      timeout: 8000,
+      timeout: CART_TIMEOUT_MS,
     });
     return response.data;
   } catch (error) {
@@ -86,7 +88,7 @@ export const fetchCartAPI = async (userId = null) => {
     const url = userId ? `${API_URL}/cart/${userId}` : `${API_URL}/cart`;
     const response = await axios.get(url, {
       headers: getCartHeaders(),
-      timeout: 8000,
+      timeout: CART_TIMEOUT_MS,
     });
     return response.data;
   } catch (error) {
@@ -100,7 +102,7 @@ export const clearCartAPI = async () => {
   try {
     const response = await axios.post(`${API_URL}/cart/clear`, {}, {
       headers: getCartHeaders(),
-      timeout: 8000,
+      timeout: CART_TIMEOUT_MS,
     });
     return response.data;
   } catch (error) {
@@ -115,7 +117,7 @@ export const syncCartAPI = async (items) => {
     if (!Array.isArray(items) || items.length === 0) return null;
     const response = await axios.post(`${API_URL}/cart/sync`, { items }, {
       headers: getCartHeaders(),
-      timeout: 8000,
+      timeout: CART_TIMEOUT_MS,
     });
     return response.data;
   } catch (error) {
