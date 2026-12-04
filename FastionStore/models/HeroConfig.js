@@ -72,8 +72,43 @@ const offDaysHeroSchema = new mongoose.Schema({
   secondaryLink: { type: String, default: "/new-arrivals" },
   showDiscountSticker: { type: Boolean, default: true },
   showNewArrivalsSticker: { type: Boolean, default: true },
+  showReviews: { type: Boolean, default: false },
   fanProductIds: [{ type: String }],
   tickerItems: [{ type: String }],
+}, { _id: false });
+
+const nextDropSchema = new mongoose.Schema({
+  enabled: { type: Boolean, default: true },
+  eyebrow: { type: String, default: "Next drop" },
+  heading: { type: String, default: "Friday, 6pm" },
+  targetMode: { type: String, default: "weekly" },
+  dropDay: { type: Number, default: 5 },
+  dropTime: { type: String, default: "18:00" },
+  customTargetIso: { type: String, default: "" },
+  description: {
+    type: String,
+    default: "New pieces, made once. Make an account so your bag and wishlist are ready when they go live.",
+  },
+  primaryCta: { type: String, default: "Create account" },
+  primaryLink: { type: String, default: "/register" },
+  secondaryCta: { type: String, default: "Shop new arrivals" },
+  secondaryLink: { type: String, default: "/new-arrivals" },
+}, { _id: false });
+
+const letterTileSchema = new mongoose.Schema({
+  char: { type: String, default: "G" },
+  bg: { type: String, default: "#ee8a74" },
+  image: { type: String, default: "/models/model1.webp" },
+}, { _id: false });
+
+const letterHeroSchema = new mongoose.Schema({
+  enabled: { type: Boolean, default: true },
+  description: {
+    type: String,
+    default: "Heavyweight basics, loud graphics and small-batch drops. Built for the off days.",
+  },
+  buttonText: { type: String, default: "Scroll through the letters" },
+  letters: [letterTileSchema],
 }, { _id: false });
 
 const heroConfigSchema = new mongoose.Schema({
@@ -83,6 +118,8 @@ const heroConfigSchema = new mongoose.Schema({
   tactical: tacticalDropSchema,
   archivedCatalog: archivedCatalogSchema,
   offDaysHero: offDaysHeroSchema,
+  nextDrop: nextDropSchema,
+  letterHero: letterHeroSchema,
 }, { timestamps: true });
 
 const HeroConfig = mongoose.model('HeroConfig', heroConfigSchema);

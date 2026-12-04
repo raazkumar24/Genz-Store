@@ -155,6 +155,7 @@ export const DEFAULT_OFF_DAYS_HERO = {
   secondaryLink: "/new-arrivals",
   showDiscountSticker: true,
   showNewArrivalsSticker: true,
+  showReviews: false,
   fanProductIds: [],
   tickerItems: [
     "New pieces every Friday",
@@ -165,48 +166,127 @@ export const DEFAULT_OFF_DAYS_HERO = {
   ],
 };
 
+export const DEFAULT_NEXT_DROP = {
+  enabled: true,
+  eyebrow: "Next drop",
+  heading: "Friday, 6pm",
+  targetMode: "weekly",
+  dropDay: 5,
+  dropTime: "18:00",
+  customTargetIso: "",
+  description:
+    "New pieces, made once. Make an account so your bag and wishlist are ready when they go live.",
+  primaryCta: "Create account",
+  primaryLink: "/register",
+  secondaryCta: "Shop new arrivals",
+  secondaryLink: "/new-arrivals",
+};
+
+export const DEFAULT_LETTER_HERO = {
+  enabled: true,
+  description:
+    "Heavyweight basics, loud graphics and small-batch drops. Built for the off days.",
+  buttonText: "Scroll through the letters",
+  letters: [
+    { char: "G", bg: "#ee8a74", image: "/models/model1.webp" },
+    { char: "E", bg: "#6fb5e3", image: "/models/model3.webp" },
+    { char: "N", bg: "#b69bd6", image: "/models/model2.webp" },
+    { char: "Z", bg: "#e3a52f", image: "/collections/oversized_tees.webp" },
+  ],
+};
+
 export const DEFAULT_MASTER_CONFIG = {
   slides: DEFAULT_HERO_SLIDES,
   spotlight: DEFAULT_HERO_SPOTLIGHT,
   tactical: DEFAULT_TACTICAL_DROP,
   archivedCatalog: DEFAULT_ARCHIVED_CATALOG,
   offDaysHero: DEFAULT_OFF_DAYS_HERO,
+  nextDrop: DEFAULT_NEXT_DROP,
+  letterHero: DEFAULT_LETTER_HERO,
 };
 
-const extractOffDaysHero = (raw) => {
-  if (raw?.offDaysHero && typeof raw.offDaysHero === "object") {
-    return {
-      ...DEFAULT_OFF_DAYS_HERO,
-      ...raw.offDaysHero,
-      fanProductIds: Array.isArray(raw.offDaysHero.fanProductIds)
-        ? raw.offDaysHero.fanProductIds
-        : DEFAULT_OFF_DAYS_HERO.fanProductIds,
-      tickerItems: Array.isArray(raw.offDaysHero.tickerItems)
-        ? raw.offDaysHero.tickerItems
-        : DEFAULT_OFF_DAYS_HERO.tickerItems,
-    };
-  }
-  // Compatibility fallback for backends without an explicit offDaysHero field yet
+const parseCompatPayload = (raw) => {
   if (raw?.spotlight?.cardTheme === "off_days_v1" && raw.spotlight.customImage) {
     try {
       const parsed = JSON.parse(raw.spotlight.customImage);
-      if (parsed && typeof parsed === "object") {
-        return {
-          ...DEFAULT_OFF_DAYS_HERO,
-          ...parsed,
-          fanProductIds: Array.isArray(parsed.fanProductIds)
-            ? parsed.fanProductIds
-            : DEFAULT_OFF_DAYS_HERO.fanProductIds,
-          tickerItems: Array.isArray(parsed.tickerItems)
-            ? parsed.tickerItems
-            : DEFAULT_OFF_DAYS_HERO.tickerItems,
-        };
-      }
+      if (parsed && typeof parsed === "object") return parsed;
     } catch {
       // Ignore malformed compatibility JSON
     }
   }
+  return null;
+};
+
+const extractOffDaysHero = (raw) => {
+  const compat = parseCompatPayload(raw);
+  const src =
+    raw?.offDaysHero && typeof raw.offDaysHero === "object"
+      ? raw.offDaysHero
+      : compat;
+
+  if (src) {
+    const { __nextDrop: _ignored, __letterHero: _ignoredLetter, ...rest } = src;
+    return {
+      ...DEFAULT_OFF_DAYS_HERO,
+      ...rest,
+      fanProductIds: Array.isArray(rest.fanProductIds)
+        ? rest.fanProductIds
+        : DEFAULT_OFF_DAYS_HERO.fanProductIds,
+      tickerItems: Array.isArray(rest.tickerItems)
+        ? rest.tickerItems
+        : DEFAULT_OFF_DAYS_HERO.tickerItems,
+    };
+  }
   return DEFAULT_OFF_DAYS_HERO;
+};
+
+const extractNextDrop = (raw) => {
+  const compat = parseCompatPayload(raw);
+  const src =
+    raw?.nextDrop && typeof raw.nextDrop === "object"
+      ? raw.nextDrop
+      : compat?.__nextDrop && typeof compat.__nextDrop === "object"
+        ? compat.__nextDrop
+        : null;
+
+  if (src) {
+    return {
+      ...DEFAULT_NEXT_DROP,
+      ...src,
+      enabled: src.enabled !== false,
+      dropDay: Number.isFinite(Number(src.dropDay)) ? Number(src.dropDay) : DEFAULT_NEXT_DROP.dropDay,
+    };
+  }
+  return DEFAULT_NEXT_DROP;
+};
+
+const extractLetterHero = (raw) => {
+  const compat = parseCompatPayload(raw);
+  const src =
+    raw?.letterHero && typeof raw.letterHero === "object"
+      ? raw.letterHero
+      : compat?.__letterHero && typeof compat.__letterHero === "object"
+        ? compat.__letterHero
+        : null;
+
+  if (src) {
+    const rawLetters = Array.isArray(src.letters) && src.letters.length > 0
+      ? src.letters
+      : DEFAULT_LETTER_HERO.letters;
+    return {
+      ...DEFAULT_LETTER_HERO,
+      ...src,
+      enabled: src.enabled !== false,
+      letters: rawLetters.map((item, i) => ({
+        ...DEFAULT_LETTER_HERO.letters[i % DEFAULT_LETTER_HERO.letters.length],
+        ...(item || {}),
+        char: String(item?.char || DEFAULT_LETTER_HERO.letters[i % DEFAULT_LETTER_HERO.letters.length].char)
+          .slice(0, 1)
+          .toUpperCase(),
+      })),
+    };
+  }
+  return DEFAULT_LETTER_HERO;
 };
 
 /**
@@ -227,6 +307,8 @@ const sanitizeConfig = (raw) => {
           : DEFAULT_ARCHIVED_CATALOG.cards,
     },
     offDaysHero: extractOffDaysHero(raw),
+    nextDrop: extractNextDrop(raw),
+    letterHero: extractLetterHero(raw),
   };
 };
 
@@ -320,6 +402,18 @@ export const saveHeroMasterConfig = async (config) => {
     ...(current.offDaysHero || {}),
     ...(config.offDaysHero || {}),
   };
+  const nextDropConfig = {
+    ...DEFAULT_NEXT_DROP,
+    ...(current.nextDrop || {}),
+    ...(config.nextDrop || {}),
+  };
+  const nextLetterHero = extractLetterHero({
+    letterHero: {
+      ...DEFAULT_LETTER_HERO,
+      ...(current.letterHero || {}),
+      ...(config.letterHero || {}),
+    },
+  });
   const merged = {
     slides:
       Array.isArray(config.slides) && config.slides.length > 0
@@ -329,7 +423,11 @@ export const saveHeroMasterConfig = async (config) => {
       ...current.spotlight,
       ...(config.spotlight || {}),
       cardTheme: "off_days_v1",
-      customImage: JSON.stringify(nextOffDaysHero),
+      customImage: JSON.stringify({
+        ...nextOffDaysHero,
+        __nextDrop: nextDropConfig,
+        __letterHero: nextLetterHero,
+      }),
     },
     tactical: { ...current.tactical, ...(config.tactical || {}) },
     archivedCatalog: {
@@ -337,6 +435,8 @@ export const saveHeroMasterConfig = async (config) => {
       ...(config.archivedCatalog || {}),
     },
     offDaysHero: nextOffDaysHero,
+    nextDrop: nextDropConfig,
+    letterHero: nextLetterHero,
   };
 
   // 1. Optimistic local cache & event trigger for instant preview

@@ -4,12 +4,22 @@ dotenv.config();
 
 let isConnected = false;
 
+mongoose.connection.on("connected", () => {
+  isConnected = true;
+});
+mongoose.connection.on("disconnected", () => {
+  isConnected = false;
+});
+
 const connectDB = async () => {
   try {
     mongoose.set('bufferCommands', false); // fail fast if not connected
     if (process.env.MONGO_URI) {
       const conn = await mongoose.connect(process.env.MONGO_URI, {
-        serverSelectionTimeoutMS: 3000,
+        serverSelectionTimeoutMS: 5000,
+        socketTimeoutMS: 45000,
+        maxPoolSize: 10,
+        minPoolSize: 2,
       });
       isConnected = true;
       console.log(`MongoDB Connected: ${conn.connection.host}`);

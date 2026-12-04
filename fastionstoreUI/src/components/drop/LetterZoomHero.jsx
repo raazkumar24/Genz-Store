@@ -1,14 +1,10 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import OffDaysHero from "./OffDaysHero";
-import { coverImage } from "./adapt";
+import { coverImage, optimiseImage } from "./adapt";
+import { DEFAULT_LETTER_HERO, formatHeroImageUrl } from "../../services/heroShowcaseService";
 
-const LETTERS = [
-  { char: "G", bg: "#ee8a74", fallback: "/models/model1.webp" },
-  { char: "E", bg: "#6fb5e3", fallback: "/models/model3.webp" },
-  { char: "N", bg: "#b69bd6", fallback: "/models/model2.webp" },
-  { char: "Z", bg: "#e3a52f", fallback: "/collections/oversized_tees.webp" },
-];
+const TILTS = ["-6deg", "5deg", "-4deg", "6deg", "-5deg", "4deg"];
 
 const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 
@@ -16,7 +12,14 @@ const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
  * Full-bleed GENZ letter-stencil hero that zooms through the letters on scroll
  * and triggers the "Made for Off days" entrance animations as the letters fly past.
  */
-export default function LetterZoomHero({ products = [], config, onOpen }) {
+export default function LetterZoomHero({ products = [], config, letterConfig, onOpen }) {
+  const heroCfg = { ...DEFAULT_LETTER_HERO, ...(letterConfig || {}) };
+  const letters =
+    Array.isArray(heroCfg.letters) && heroCfg.letters.length > 0
+      ? heroCfg.letters
+      : DEFAULT_LETTER_HERO.letters;
+  const description = heroCfg.description ?? DEFAULT_LETTER_HERO.description;
+  const buttonText = heroCfg.buttonText || DEFAULT_LETTER_HERO.buttonText;
   const uid = useId().replace(/:/g, "");
   const wrapperRef = useRef(null);
   const lettersRef = useRef(null);
@@ -129,31 +132,51 @@ export default function LetterZoomHero({ products = [], config, onOpen }) {
           <span
             ref={glowRef}
             aria-hidden
-            className="pointer-events-none absolute left-1/2 top-[44%] h-[58vmin] w-[78vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-3xl will-change-[opacity]"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(190,170,226,0.65) 0%, rgba(207,227,255,0.28) 50%, transparent 75%)",
-            }}
-          />
+            className="pointer-events-none absolute left-1/2 top-[44%] h-[58vmin] w-[78vmin] -translate-x-1/2 -translate-y-1/2 will-change-[opacity]"
+          >
+            <span
+              className="block size-full animate-fade rounded-full blur-3xl"
+              style={{
+                animationDuration: "900ms",
+                background:
+                  "radial-gradient(circle, rgba(190,170,226,0.65) 0%, rgba(207,227,255,0.28) 50%, transparent 75%)",
+              }}
+            />
+          </span>
 
           {/* Zooming GENZ letterforms */}
           <div
             ref={lettersRef}
-            className="relative grid w-full max-w-[360px] grid-cols-4 items-center gap-2 will-change-[transform,opacity] sm:max-w-[620px] sm:gap-3.5 md:max-w-[780px] md:gap-5"
-            style={{ transformOrigin: "50% 48%" }}
+            className="relative grid w-full max-w-[360px] items-center gap-2 will-change-[transform,opacity] sm:max-w-[620px] sm:gap-3.5 md:max-w-[780px] md:gap-5"
+            style={{
+              transformOrigin: "50% 48%",
+              gridTemplateColumns: `repeat(${letters.length}, minmax(0, 1fr))`,
+            }}
           >
-            {LETTERS.map((item, idx) => {
-              const maskId = `${uid}-letter-${item.char}`;
-              const productImg = products[idx] ? coverImage(products[idx], 700) : null;
-              const imgSrc = item.fallback || productImg;
+            {letters.map((item, idx) => {
+              const char = String(item?.char || "G").slice(0, 1).toUpperCase();
+              const maskId = `${uid}-letter-${idx}`;
+              const rawImg = item?.image || item?.fallback;
+              const imgSrc = rawImg
+                ? optimiseImage(formatHeroImageUrl(rawImg), 800)
+                : products[idx]
+                  ? coverImage(products[idx], 700)
+                  : null;
 
               return (
-                <div key={item.char} className="relative aspect-[2/3] w-full select-none">
+                <div
+                  key={`${idx}-${char}`}
+                  className="relative aspect-[2/3] w-full select-none animate-letter-in"
+                  style={{
+                    "--lr": TILTS[idx % TILTS.length],
+                    animationDelay: `${70 + idx * 90}ms`,
+                  }}
+                >
                   <svg
                     viewBox="0 0 160 240"
                     className="size-full overflow-visible"
                     role="img"
-                    aria-label={item.char}
+                    aria-label={char}
                   >
                     <defs>
                       <mask id={maskId}>
@@ -167,12 +190,12 @@ export default function LetterZoomHero({ products = [], config, onOpen }) {
                           fontWeight="900"
                           fontSize="290"
                         >
-                          {item.char}
+                          {char}
                         </text>
                       </mask>
                     </defs>
                     <g mask={`url(#${maskId})`}>
-                      <rect width="160" height="240" fill={item.bg} />
+                      <rect width="160" height="240" fill={item?.bg || "#ee8a74"} />
                       {imgSrc && (
                         <image
                           href={imgSrc}
@@ -195,15 +218,21 @@ export default function LetterZoomHero({ products = [], config, onOpen }) {
             ref={copyRef}
             className="pointer-events-auto relative mt-7 flex flex-col items-center text-center will-change-[transform,opacity] sm:mt-9"
           >
-            <p className="max-w-[340px] text-[13px] leading-relaxed text-ink/75 sm:max-w-md sm:text-[15px]">
-              Heavyweight basics, loud graphics and small-batch drops. Built for the off days.
-            </p>
+            {description && (
+              <p
+                className="max-w-[340px] animate-rise text-[13px] leading-relaxed text-ink/75 sm:max-w-md sm:text-[15px]"
+                style={{ animationDelay: "440ms" }}
+              >
+                {description}
+              </p>
+            )}
             <button
               type="button"
               onClick={scrollThrough}
-              className="mt-5 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/75 px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink backdrop-blur-sm transition hover:border-ink hover:bg-ink hover:text-white sm:px-6 sm:py-3 sm:text-[11px]"
+              style={{ animationDelay: "560ms" }}
+              className="mt-5 inline-flex animate-rise items-center gap-2 rounded-full border border-ink/15 bg-white/75 px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink backdrop-blur-sm transition hover:border-ink hover:bg-ink hover:text-white sm:px-6 sm:py-3 sm:text-[11px]"
             >
-              Scroll through the letters <ArrowDown size={13} />
+              {buttonText} <ArrowDown size={13} />
             </button>
           </div>
         </div>

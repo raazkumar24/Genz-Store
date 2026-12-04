@@ -65,10 +65,23 @@ export const defaultCollections = [
 
 let inMemoryCollections = JSON.parse(JSON.stringify(defaultCollections));
 
+const COLLECTION_CACHE_TTL_MS = 60_000;
+let collectionCache = null;
+let collectionCacheAt = 0;
+
+function invalidateCollectionCache() {
+  collectionCache = null;
+  collectionCacheAt = 0;
+}
+
 // 🌍 Get All Collections (auto-seeds defaults if empty)
 export const getAllCollections = async (req, res) => {
   try {
-    let collections = await Collection.find().sort({ order: 1 });
+    if (collectionCache && Date.now() - collectionCacheAt < COLLECTION_CACHE_TTL_MS) {
+      return res.status(200).json(collectionCache);
+    }
+
+    let collections = await Collection.find().sort({ order: 1 }).lean();
     
     if (!collections || collections.length === 0) {
       try {
@@ -76,6 +89,11 @@ export const getAllCollections = async (req, res) => {
       } catch (e) {
         collections = inMemoryCollections;
       }
+    }
+
+    if (collections && collections.length > 0) {
+      collectionCache = collections;
+      collectionCacheAt = Date.now();
     }
 
     return res.status(200).json(collections);
@@ -133,10 +151,12 @@ export const createCollection = async (req, res) => {
       const newCollection = new Collection(collectionData);
       await newCollection.save();
       inMemoryCollections.push(newCollection.toObject());
+      invalidateCollectionCache();
       return res.status(201).json({ message: "Collection created successfully", collection: newCollection });
     } catch (dbErr) {
       console.warn("MongoDB Collection save warning, kept in memory store:", dbErr.message);
       inMemoryCollections.push(collectionData);
+      invalidateCollectionCache();
       return res.status(201).json({ message: "Collection created successfully", collection: collectionData });
     }
   } catch (error) {
@@ -187,6 +207,7 @@ export const updateCollection = async (req, res) => {
       return res.status(404).json({ message: "Collection not found" });
     }
 
+    invalidateCollectionCache();
     res.status(200).json({ message: "Collection updated successfully", collection: updated });
   } catch (error) {
     console.error("Error updating collection:", error);
@@ -205,6 +226,7 @@ export const deleteCollection = async (req, res) => {
     }
 
     inMemoryCollections = inMemoryCollections.filter(c => c._id !== id && String(c._id) !== String(id));
+    invalidateCollectionCache();
     res.status(200).json({ message: "Collection deleted successfully" });
   } catch (error) {
     console.error("Error deleting collection:", error);
@@ -222,6 +244,7 @@ export const resetDefaultCollections = async (req, res) => {
       // ignore
     }
     inMemoryCollections = JSON.parse(JSON.stringify(defaultCollections));
+    invalidateCollectionCache();
     res.status(200).json({ message: "Collections reset to defaults successfully", collections: inMemoryCollections });
   } catch (error) {
     console.error("Error resetting collections:", error);

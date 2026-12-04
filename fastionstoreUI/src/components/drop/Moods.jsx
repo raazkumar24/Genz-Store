@@ -62,7 +62,7 @@ export default function Moods({ slides = [] }) {
                     pointerEvents: offset === 0 ? "auto" : "none",
                   }}
                 >
-                  <img src={optimiseImage(formatHeroImageUrl(m.image), 900)} alt="" className="size-full object-cover" />
+                  <img src={optimiseImage(formatHeroImageUrl(m.image), 900)} alt="" className="size-full object-contain" />
                 </Link>
               );
             })}

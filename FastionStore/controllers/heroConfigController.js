@@ -125,6 +125,7 @@ export const DEFAULT_OFF_DAYS_HERO = {
   secondaryLink: "/new-arrivals",
   showDiscountSticker: true,
   showNewArrivalsSticker: true,
+  showReviews: false,
   fanProductIds: [],
   tickerItems: [
     "New pieces every Friday",
@@ -135,20 +136,63 @@ export const DEFAULT_OFF_DAYS_HERO = {
   ],
 };
 
+export const DEFAULT_NEXT_DROP = {
+  enabled: true,
+  eyebrow: "Next drop",
+  heading: "Friday, 6pm",
+  targetMode: "weekly",
+  dropDay: 5,
+  dropTime: "18:00",
+  customTargetIso: "",
+  description:
+    "New pieces, made once. Make an account so your bag and wishlist are ready when they go live.",
+  primaryCta: "Create account",
+  primaryLink: "/register",
+  secondaryCta: "Shop new arrivals",
+  secondaryLink: "/new-arrivals",
+};
+
+export const DEFAULT_LETTER_HERO = {
+  enabled: true,
+  description: "Heavyweight basics, loud graphics and small-batch drops. Built for the off days.",
+  buttonText: "Scroll through the letters",
+  letters: [
+    { char: "G", bg: "#ee8a74", image: "/models/model1.webp" },
+    { char: "E", bg: "#6fb5e3", image: "/models/model3.webp" },
+    { char: "N", bg: "#b69bd6", image: "/models/model2.webp" },
+    { char: "Z", bg: "#e3a52f", image: "/collections/oversized_tees.webp" },
+  ],
+};
+
 export const DEFAULT_MASTER_CONFIG = {
   slides: DEFAULT_HERO_SLIDES,
   spotlight: DEFAULT_HERO_SPOTLIGHT,
   tactical: DEFAULT_TACTICAL_DROP,
   archivedCatalog: DEFAULT_ARCHIVED_CATALOG,
   offDaysHero: DEFAULT_OFF_DAYS_HERO,
+  nextDrop: DEFAULT_NEXT_DROP,
+  letterHero: DEFAULT_LETTER_HERO,
 };
 
 let inMemoryHeroConfig = JSON.parse(JSON.stringify(DEFAULT_MASTER_CONFIG));
 
+const HERO_CACHE_TTL_MS = 60_000;
+let heroConfigCache = null;
+let heroConfigCacheAt = 0;
+
+function invalidateHeroCache() {
+  heroConfigCache = null;
+  heroConfigCacheAt = 0;
+}
+
 // 🌍 Get Hero & Lookbook Configuration (Public)
 export const getHeroConfig = async (req, res) => {
   try {
-    let config = await HeroConfig.findOne({ configKey: "master_hero_config" });
+    if (heroConfigCache && Date.now() - heroConfigCacheAt < HERO_CACHE_TTL_MS) {
+      return res.status(200).json(heroConfigCache);
+    }
+
+    let config = await HeroConfig.findOne({ configKey: "master_hero_config" }).lean();
 
     if (!config) {
       try {
@@ -161,13 +205,19 @@ export const getHeroConfig = async (req, res) => {
       }
     }
 
-    return res.status(200).json({
+    const payload = {
       slides: config.slides || DEFAULT_HERO_SLIDES,
       spotlight: config.spotlight || DEFAULT_HERO_SPOTLIGHT,
       tactical: config.tactical || DEFAULT_TACTICAL_DROP,
       archivedCatalog: config.archivedCatalog || DEFAULT_ARCHIVED_CATALOG,
       offDaysHero: config.offDaysHero || DEFAULT_OFF_DAYS_HERO,
-    });
+      nextDrop: config.nextDrop || DEFAULT_NEXT_DROP,
+      letterHero: config.letterHero || DEFAULT_LETTER_HERO,
+    };
+
+    heroConfigCache = payload;
+    heroConfigCacheAt = Date.now();
+    return res.status(200).json(payload);
   } catch (error) {
     console.error("Error fetching hero config:", error);
     return res.status(200).json(inMemoryHeroConfig);
@@ -177,7 +227,7 @@ export const getHeroConfig = async (req, res) => {
 // 👑 Update Hero & Lookbook Configuration (Admin Only)
 export const updateHeroConfig = async (req, res) => {
   try {
-    const { slides, spotlight, tactical, archivedCatalog, offDaysHero } = req.body;
+    const { slides, spotlight, tactical, archivedCatalog, offDaysHero, nextDrop, letterHero } = req.body;
 
     const updateData = {};
     if (Array.isArray(slides) && slides.length > 0) updateData.slides = slides;
@@ -185,6 +235,8 @@ export const updateHeroConfig = async (req, res) => {
     if (tactical && typeof tactical === "object") updateData.tactical = tactical;
     if (archivedCatalog && typeof archivedCatalog === "object") updateData.archivedCatalog = archivedCatalog;
     if (offDaysHero && typeof offDaysHero === "object") updateData.offDaysHero = offDaysHero;
+    if (nextDrop && typeof nextDrop === "object") updateData.nextDrop = nextDrop;
+    if (letterHero && typeof letterHero === "object") updateData.letterHero = letterHero;
 
     let updated = null;
     try {
@@ -202,6 +254,7 @@ export const updateHeroConfig = async (req, res) => {
       ...inMemoryHeroConfig,
       ...updateData,
     };
+    invalidateHeroCache();
 
     return res.status(200).json({
       success: true,
@@ -260,6 +313,7 @@ export const resetHeroConfig = async (req, res) => {
     }
 
     inMemoryHeroConfig = JSON.parse(JSON.stringify(DEFAULT_MASTER_CONFIG));
+    invalidateHeroCache();
 
     return res.status(200).json({
       success: true,

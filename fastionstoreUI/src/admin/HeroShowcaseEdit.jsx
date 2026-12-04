@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowLeft,
@@ -6,16 +6,20 @@ import {
   ArrowUp,
   ArrowUpRight,
   Check,
+  Clock,
   Eye,
+  EyeOff,
   Image as ImageIcon,
   Layers,
   LayoutPanelLeft,
   Loader2,
+  MessageSquare,
   Plus,
   RotateCcw,
   Search,
   Sparkles,
   Trash2,
+  Type,
   Upload,
   X,
 } from "lucide-react";
@@ -24,8 +28,9 @@ import { useToast } from "../context/ToastContext";
 import {
   DEFAULT_ARCHIVED_CATALOG,
   DEFAULT_HERO_SLIDES,
+  DEFAULT_LETTER_HERO,
+  DEFAULT_NEXT_DROP,
   DEFAULT_OFF_DAYS_HERO,
-  DEFAULT_TACTICAL_DROP,
   fetchHeroMasterConfig,
   formatHeroImageUrl,
   getHeroMasterConfig,
@@ -33,10 +38,23 @@ import {
   saveHeroMasterConfig,
   uploadHeroImageFile,
 } from "../services/heroShowcaseService";
-import { formatPrice, getPricing, isNewArrival, resolveImage } from "../utils/product";
+import {
+  formatPrice,
+  getPricing,
+  isNewArrival,
+  resolveImage,
+} from "../utils/product";
 import { softCase } from "../components/home/useHeroConfig";
-import { coverImage, displayName, optimiseImage, productKey, toneFor } from "../components/drop/adapt";
+import {
+  coverImage,
+  displayName,
+  optimiseImage,
+  productKey,
+  toneFor,
+} from "../components/drop/adapt";
 import DayOff from "../components/drop/DayOff";
+import NextDrop from "../components/drop/NextDrop";
+import Reviews from "../components/drop/Reviews";
 
 const MODEL_PRESETS = [
   { name: "Model 1", path: "/models/model1.png" },
@@ -44,6 +62,15 @@ const MODEL_PRESETS = [
   { name: "Model 3", path: "/models/model3.png" },
   { name: "Model 4", path: "/models/model4.png" },
   { name: "Squad", path: "/models/squad_5_models.png" },
+];
+
+const LETTER_BG_SWATCHES = [
+  "#ee8a74",
+  "#6fb5e3",
+  "#b69bd6",
+  "#e3a52f",
+  "#9ccbb0",
+  "#141414",
 ];
 
 const LOOKBOOK_PRESETS = {
@@ -159,12 +186,20 @@ const Field = ({ label, hint, count, max, className = "", children }) => (
 );
 
 const Panel = ({ title, description, actions, children, className = "" }) => (
-  <section className={`rounded-[26px] bg-white p-5 ring-1 ring-black/5 sm:p-6 ${className}`}>
+  <section
+    className={`rounded-[26px] bg-white p-5 ring-1 ring-black/5 sm:p-6 ${className}`}
+  >
     {(title || actions) && (
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          {title && <h3 className="text-xl font-bold tracking-tight">{title}</h3>}
-          {description && <p className="mt-0.5 text-xs text-muted sm:text-sm">{description}</p>}
+          {title && (
+            <h3 className="text-xl font-bold tracking-tight">{title}</h3>
+          )}
+          {description && (
+            <p className="mt-0.5 text-xs text-muted sm:text-sm">
+              {description}
+            </p>
+          )}
         </div>
         {actions}
       </div>
@@ -193,7 +228,12 @@ const compressLocally = (file) =>
           canvas.width = width;
           canvas.height = height;
           canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL(file.type === "image/png" ? "image/png" : "image/webp", 0.85));
+          resolve(
+            canvas.toDataURL(
+              file.type === "image/png" ? "image/png" : "image/webp",
+              0.85,
+            ),
+          );
         } catch {
           resolve(src);
         }
@@ -302,7 +342,11 @@ const ImageField = ({
             onClick={() => fileRef.current?.click()}
             className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand disabled:opacity-60"
           >
-            {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+            {uploading ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : (
+              <Upload size={14} />
+            )}
             {uploading ? "Uploading…" : "Upload file"}
           </button>
         </div>
@@ -310,7 +354,9 @@ const ImageField = ({
 
       {(presets?.length > 0 || products?.length > 0) && (
         <div className="hide-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
-          <span className="shrink-0 pr-1 text-xs font-medium text-muted">Quick pick</span>
+          <span className="shrink-0 pr-1 text-xs font-medium text-muted">
+            Quick pick
+          </span>
           {(presets || []).map((p) => (
             <button
               key={p.path}
@@ -318,7 +364,9 @@ const ImageField = ({
               title={p.name}
               onClick={() => onChange(p.path)}
               className={`grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 bg-canvas transition ${
-                value === p.path ? "border-ink" : "border-transparent hover:border-ink/30"
+                value === p.path
+                  ? "border-ink"
+                  : "border-transparent hover:border-ink/30"
               }`}
             >
               <img src={p.path} alt="" className="size-full object-contain" />
@@ -334,7 +382,9 @@ const ImageField = ({
                 title={p.name}
                 onClick={() => onChange(img)}
                 className={`grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 bg-canvas transition ${
-                  value === img ? "border-ink" : "border-transparent hover:border-ink/30"
+                  value === img
+                    ? "border-ink"
+                    : "border-transparent hover:border-ink/30"
                 }`}
               >
                 <img
@@ -388,14 +438,17 @@ const MoodsPreview = ({ slides = [], activeIndex, onSelect }) => {
 
       <div className="relative grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_auto_1fr]">
         <div className="text-center md:text-left">
-          <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-muted">Style it up</p>
+          <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-muted">
+            Style it up
+          </p>
           <h2 className="text-3xl font-semibold leading-[0.95] tracking-tight md:text-5xl">
             One drop,
             <br />
             {COUNT_WORDS[moods.length] || moods.length} moods
           </h2>
           <p className="mx-auto mt-3 hidden max-w-[240px] text-xs leading-relaxed text-muted md:mx-0 md:block">
-            Click a mood on the right to preview how shoppers scroll through them.
+            Click a mood on the right to preview how shoppers scroll through
+            them.
           </p>
         </div>
 
@@ -418,7 +471,7 @@ const MoodsPreview = ({ slides = [], activeIndex, onSelect }) => {
                 <img
                   src={optimiseImage(formatHeroImageUrl(m.image), 700)}
                   alt=""
-                  className="size-full object-cover"
+                  className="size-full object-contain"
                 />
               </div>
             );
@@ -438,19 +491,26 @@ const MoodsPreview = ({ slides = [], activeIndex, onSelect }) => {
                       : "text-ink/35 hover:text-ink/70"
                   }`}
                 >
-                  <span className="hidden text-xs tabular-nums md:inline">0{i + 1}</span>
+                  <span className="hidden text-xs tabular-nums md:inline">
+                    0{i + 1}
+                  </span>
                   {word(m)}
                 </button>
               </li>
             ))}
           </ol>
           <div className="text-center md:text-left">
-            <p className="text-base font-semibold leading-tight">{softCase(mood.title)}</p>
+            <p className="text-base font-semibold leading-tight">
+              {softCase(mood.title)}
+            </p>
             {mood.specDetail && (
-              <p className="mt-1 line-clamp-2 max-w-[260px] text-xs text-muted">{mood.specDetail}</p>
+              <p className="mt-1 line-clamp-2 max-w-[260px] text-xs text-muted">
+                {mood.specDetail}
+              </p>
             )}
             <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-medium text-white">
-              {softCase(mood.primaryCta || "Shop the look")} <ArrowUpRight size={13} />
+              {softCase(mood.primaryCta || "Shop the look")}{" "}
+              <ArrowUpRight size={13} />
             </span>
           </div>
         </div>
@@ -459,10 +519,86 @@ const MoodsPreview = ({ slides = [], activeIndex, onSelect }) => {
   );
 };
 
+/** Compact preview of the storefront GENZ zoom-through letter intro. */
+const LetterHeroPreview = ({ products = [], config }) => {
+  const uid = useId().replace(/:/g, "");
+  const hero = { ...DEFAULT_LETTER_HERO, ...(config || {}) };
+  const letters =
+    Array.isArray(hero.letters) && hero.letters.length > 0
+      ? hero.letters
+      : DEFAULT_LETTER_HERO.letters;
+
+  return (
+    <div className="relative flex flex-col items-center px-6 py-8 text-center font-outfit">
+      <div
+        className="relative grid w-full max-w-[440px] items-center gap-2.5 sm:gap-3.5"
+        style={{ gridTemplateColumns: `repeat(${letters.length}, minmax(0, 1fr))` }}
+      >
+        {letters.map((item, idx) => {
+          const char = String(item?.char || "G").slice(0, 1).toUpperCase();
+          const maskId = `${uid}-preview-letter-${idx}`;
+          const rawImg = item?.image || item?.fallback;
+          const imgSrc = rawImg
+            ? optimiseImage(formatHeroImageUrl(rawImg), 500)
+            : products[idx]
+              ? coverImage(products[idx], 400)
+              : null;
+          return (
+            <div key={`${idx}-${char}`} className="relative aspect-[2/3] w-full select-none">
+              <svg viewBox="0 0 160 240" className="size-full overflow-visible" aria-hidden>
+                <defs>
+                  <mask id={maskId}>
+                    <rect width="160" height="240" fill="black" />
+                    <text
+                      x="80"
+                      y="224"
+                      textAnchor="middle"
+                      fill="white"
+                      fontFamily="'Anton', 'Impact', 'Outfit', sans-serif"
+                      fontWeight="900"
+                      fontSize="290"
+                    >
+                      {char}
+                    </text>
+                  </mask>
+                </defs>
+                <g mask={`url(#${maskId})`}>
+                  <rect width="160" height="240" fill={item?.bg || "#ee8a74"} />
+                  {imgSrc && (
+                    <image
+                      href={imgSrc}
+                      x="0"
+                      y="0"
+                      width="160"
+                      height="240"
+                      preserveAspectRatio="xMidYMin slice"
+                    />
+                  )}
+                </g>
+              </svg>
+            </div>
+          );
+        })}
+      </div>
+
+      {hero.description && (
+        <p className="mt-5 max-w-md text-xs leading-relaxed text-ink/75 sm:text-sm">
+          {hero.description}
+        </p>
+      )}
+      <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink">
+        {hero.buttonText || DEFAULT_LETTER_HERO.buttonText} <ArrowDown size={12} />
+      </span>
+    </div>
+  );
+};
+
 /** Compact preview of the storefront "Made for Off days" hero section. */
 const OffDaysHeroPreview = ({ products = [], config }) => {
   const hero = { ...DEFAULT_OFF_DAYS_HERO, ...(config || {}) };
-  const ids = Array.isArray(hero.fanProductIds) ? hero.fanProductIds.filter(Boolean) : [];
+  const ids = Array.isArray(hero.fanProductIds)
+    ? hero.fanProductIds.filter(Boolean)
+    : [];
   const fan =
     ids.length > 0
       ? ids
@@ -471,9 +607,14 @@ const OffDaysHeroPreview = ({ products = [], config }) => {
           .slice(0, 6)
       : products.slice(0, 6);
   const resolvedFan = fan.length > 0 ? fan : products.slice(0, 6);
-  const maxDiscount = Math.max(0, ...products.map((p) => getPricing(p).discount));
+  const maxDiscount = Math.max(
+    0,
+    ...products.map((p) => getPricing(p).discount),
+  );
   const newCount = products.filter(isNewArrival).length;
-  const ticker = (hero.tickerItems || []).map((t) => String(t).trim()).filter(Boolean);
+  const ticker = (hero.tickerItems || [])
+    .map((t) => String(t).trim())
+    .filter(Boolean);
 
   return (
     <div className="relative flex flex-col items-center px-6 pb-12 pt-4 text-center font-outfit">
@@ -498,9 +639,15 @@ const OffDaysHeroPreview = ({ products = [], config }) => {
                 <div
                   key={productKey(p)}
                   className="aspect-[3/4] w-20 overflow-hidden rounded-[14px] bg-line shadow-lg ring-1 ring-black/5 sm:w-24"
-                  style={{ transform: `translateY(${c * c * 3}px) rotate(${c * 4}deg)` }}
+                  style={{
+                    transform: `translateY(${c * c * 3}px) rotate(${c * 4}deg)`,
+                  }}
                 >
-                  <img src={coverImage(p, 300)} alt={displayName(p)} className="size-full object-cover" />
+                  <img
+                    src={coverImage(p, 300)}
+                    alt={displayName(p)}
+                    className="size-full object-cover"
+                  />
                 </div>
               );
             })}
@@ -514,7 +661,9 @@ const OffDaysHeroPreview = ({ products = [], config }) => {
       )}
 
       {hero.description && (
-        <p className="mt-6 max-w-xs text-xs leading-snug text-ink/70 sm:text-sm">{hero.description}</p>
+        <p className="mt-6 max-w-xs text-xs leading-snug text-ink/70 sm:text-sm">
+          {hero.description}
+        </p>
       )}
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         <span className="rounded-full bg-ink px-5 py-2 text-xs font-medium text-white">
@@ -541,10 +690,22 @@ const OffDaysHeroPreview = ({ products = [], config }) => {
 };
 
 const TABS = [
+  { id: "letters", label: "GENZ intro", icon: Type },
   { id: "hero", label: "Hero (Off days)", icon: Sparkles },
   { id: "slides", label: "Moods (Slides)", icon: LayoutPanelLeft },
   { id: "lookbook", label: "A day off (Lookbook)", icon: Layers },
-  { id: "side", label: "Legacy side card", icon: ImageIcon },
+  { id: "nextdrop", label: "Next drop", icon: Clock },
+  { id: "reviews", label: "Group chat", icon: MessageSquare },
+];
+
+const WEEKDAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
 ];
 
 const moveItem = (list, from, to) => {
@@ -569,10 +730,14 @@ const HeroShowcaseEdit = () => {
   };
 
   const [masterConfig, setMasterConfig] = useState(getHeroMasterConfig);
-  const [savedJson, setSavedJson] = useState(() => JSON.stringify(getHeroMasterConfig()));
+  const [savedJson, setSavedJson] = useState(() =>
+    JSON.stringify(getHeroMasterConfig()),
+  );
   const [saving, setSaving] = useState(false);
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);
+  const [selectedLetterIndex, setSelectedLetterIndex] = useState(0);
   const [productSearch, setProductSearch] = useState("");
+  const [showReviewsPreview, setShowReviewsPreview] = useState(true);
 
   useEffect(() => {
     let alive = true;
@@ -601,19 +766,83 @@ const HeroShowcaseEdit = () => {
 
   const slides = masterConfig.slides || DEFAULT_HERO_SLIDES;
   const activeSlide = slides[selectedSlideIndex] || slides[0] || {};
+  const letterHero = masterConfig.letterHero || DEFAULT_LETTER_HERO;
+  const letterTiles =
+    Array.isArray(letterHero.letters) && letterHero.letters.length > 0
+      ? letterHero.letters
+      : DEFAULT_LETTER_HERO.letters;
+  const activeLetter = letterTiles[selectedLetterIndex] || letterTiles[0] || {};
   const offDaysHero = masterConfig.offDaysHero || DEFAULT_OFF_DAYS_HERO;
-  const tactical = masterConfig.tactical || DEFAULT_TACTICAL_DROP;
+  const nextDrop = masterConfig.nextDrop || DEFAULT_NEXT_DROP;
   const catalog = masterConfig.archivedCatalog || DEFAULT_ARCHIVED_CATALOG;
   const lookbookCards = catalog.cards || [];
+
+  const handleLetterHeroChange = (field, val) =>
+    setMasterConfig((prev) => ({
+      ...prev,
+      letterHero: {
+        ...(prev.letterHero || DEFAULT_LETTER_HERO),
+        [field]: val,
+      },
+    }));
+
+  const setLettersList = (letters) => handleLetterHeroChange("letters", letters);
+
+  const handleLetterTileChange = (index, field, val) =>
+    setLettersList(
+      letterTiles.map((item, i) => (i === index ? { ...item, [field]: val } : item)),
+    );
+
+  const handleAddLetter = () => {
+    if (letterTiles.length >= 6)
+      return addToast("Up to 6 letters look best on mobile & desktop.", "warning");
+    const fallback =
+      DEFAULT_LETTER_HERO.letters[letterTiles.length % DEFAULT_LETTER_HERO.letters.length];
+    const next = [
+      ...letterTiles,
+      {
+        char: "X",
+        bg: LETTER_BG_SWATCHES[letterTiles.length % LETTER_BG_SWATCHES.length],
+        image: fallback.image,
+      },
+    ];
+    setLettersList(next);
+    setSelectedLetterIndex(next.length - 1);
+  };
+
+  const handleRemoveLetter = (index) => {
+    if (letterTiles.length <= 2)
+      return addToast("Keep at least 2 letters for the stencil intro.", "warning");
+    const next = letterTiles.filter((_, i) => i !== index);
+    setLettersList(next);
+    setSelectedLetterIndex(Math.min(selectedLetterIndex, next.length - 1));
+  };
+
+  const handleMoveLetter = (dir) => {
+    const to = selectedLetterIndex + dir;
+    if (to < 0 || to >= letterTiles.length) return;
+    setLettersList(moveItem(letterTiles, selectedLetterIndex, to));
+    setSelectedLetterIndex(to);
+  };
 
   const handleOffDaysChange = (field, val) =>
     setMasterConfig((prev) => ({
       ...prev,
-      offDaysHero: { ...(prev.offDaysHero || DEFAULT_OFF_DAYS_HERO), [field]: val },
+      offDaysHero: {
+        ...(prev.offDaysHero || DEFAULT_OFF_DAYS_HERO),
+        [field]: val,
+      },
+    }));
+
+  const handleNextDropChange = (field, val) =>
+    setMasterConfig((prev) => ({
+      ...prev,
+      nextDrop: { ...(prev.nextDrop || DEFAULT_NEXT_DROP), [field]: val },
     }));
 
   const fanIds = useMemo(
-    () => (Array.isArray(offDaysHero.fanProductIds) ? offDaysHero.fanProductIds : []),
+    () =>
+      Array.isArray(offDaysHero.fanProductIds) ? offDaysHero.fanProductIds : [],
     [offDaysHero.fanProductIds],
   );
   const selectedFanProducts = useMemo(
@@ -650,23 +879,29 @@ const HeroShowcaseEdit = () => {
       tickerItems.map((item, i) => (i === index ? val : item)),
     );
 
-  const handleAddTicker = () => handleOffDaysChange("tickerItems", [...tickerItems, "New promise"]);
+  const handleAddTicker = () =>
+    handleOffDaysChange("tickerItems", [...tickerItems, "New promise"]);
 
   const handleRemoveTicker = (index) => {
-    if (tickerItems.length <= 1) return addToast("Keep at least one ticker item.", "warning");
+    if (tickerItems.length <= 1)
+      return addToast("Keep at least one ticker item.", "warning");
     handleOffDaysChange(
       "tickerItems",
       tickerItems.filter((_, i) => i !== index),
     );
   };
 
-  const setSlides = (next) => setMasterConfig((prev) => ({ ...prev, slides: next }));
+  const setSlides = (next) =>
+    setMasterConfig((prev) => ({ ...prev, slides: next }));
 
   const handleSlideChange = (field, val) =>
     setMasterConfig((prev) => {
       const list = [...(prev.slides || DEFAULT_HERO_SLIDES)];
       if (list[selectedSlideIndex]) {
-        list[selectedSlideIndex] = { ...list[selectedSlideIndex], [field]: val };
+        list[selectedSlideIndex] = {
+          ...list[selectedSlideIndex],
+          [field]: val,
+        };
       }
       return { ...prev, slides: list };
     });
@@ -691,7 +926,8 @@ const HeroShowcaseEdit = () => {
   };
 
   const handleRemoveSlide = () => {
-    if (slides.length <= 1) return addToast("Moods needs at least one slide.", "warning");
+    if (slides.length <= 1)
+      return addToast("Moods needs at least one slide.", "warning");
     setSlides(slides.filter((_, i) => i !== selectedSlideIndex));
     setSelectedSlideIndex((i) => Math.max(0, Math.min(i, slides.length - 2)));
   };
@@ -703,46 +939,32 @@ const HeroShowcaseEdit = () => {
     setSelectedSlideIndex(to);
   };
 
-  const handleTacticalChange = (field, val) =>
-    setMasterConfig((prev) => ({
-      ...prev,
-      tactical: { ...(prev.tactical || DEFAULT_TACTICAL_DROP), [field]: val },
-    }));
-
   const pickableProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
     return (products || [])
-      .filter((p) => !q || [p.name, ...(p.collection || [])].join(" ").toLowerCase().includes(q))
+      .filter(
+        (p) =>
+          !q ||
+          [p.name, ...(p.collection || [])].join(" ").toLowerCase().includes(q),
+      )
       .slice(0, 12);
   }, [products, productSearch]);
-
-  const handleUseProduct = (product) => {
-    const v = product.variants?.[0] || {};
-    const sale = v.isSale && Number(v.salePrice) > 0;
-    setMasterConfig((prev) => ({
-      ...prev,
-      tactical: {
-        ...(prev.tactical || DEFAULT_TACTICAL_DROP),
-        title: product.name,
-        price: String(sale ? v.salePrice : v.price || ""),
-        originalPrice: sale ? String(v.price) : "",
-        image: v.images?.[0] || product.image || "",
-        link: `/products/${product._id}`,
-      },
-    }));
-    addToast(`Side card now features “${product.name}”`, "info");
-  };
 
   const handleLookbookMetaChange = (field, val) =>
     setMasterConfig((prev) => ({
       ...prev,
-      archivedCatalog: { ...(prev.archivedCatalog || DEFAULT_ARCHIVED_CATALOG), [field]: val },
+      archivedCatalog: {
+        ...(prev.archivedCatalog || DEFAULT_ARCHIVED_CATALOG),
+        [field]: val,
+      },
     }));
 
   const setCards = (cards) => handleLookbookMetaChange("cards", cards);
 
   const handleCardChange = (index, field, val) =>
-    setCards(lookbookCards.map((c, i) => (i === index ? { ...c, [field]: val } : c)));
+    setCards(
+      lookbookCards.map((c, i) => (i === index ? { ...c, [field]: val } : c)),
+    );
 
   const handleAddCard = () =>
     setCards([
@@ -790,7 +1012,11 @@ const HeroShowcaseEdit = () => {
         addToast("Published — the homepage is updated.", "success");
       }
     } catch (err) {
-      addToast(err.response?.data?.message || "Couldn’t publish. Check your connection.", "error");
+      addToast(
+        err.response?.data?.message ||
+          "Couldn’t publish. Check your connection.",
+        "error",
+      );
     } finally {
       setSaving(false);
     }
@@ -800,12 +1026,13 @@ const HeroShowcaseEdit = () => {
     const saved = JSON.parse(savedJson);
     setMasterConfig(saved);
     setSelectedSlideIndex((i) => Math.min(i, (saved.slides || []).length - 1));
+    setSelectedLetterIndex((i) =>
+      Math.min(i, (saved.letterHero?.letters || DEFAULT_LETTER_HERO.letters).length - 1),
+    );
   };
 
   const handleReset = async () => {
-    if (
-      !window.confirm("Reset Moods slides, Day Off lookbook and legacy side card to defaults?")
-    )
+    if (!window.confirm("Reset all homepage Drop studio sections to defaults?"))
       return;
     setSaving(true);
     await resetHeroMasterConfig();
@@ -813,6 +1040,7 @@ const HeroShowcaseEdit = () => {
     setMasterConfig(cfg);
     setSavedJson(JSON.stringify(cfg));
     setSelectedSlideIndex(0);
+    setSelectedLetterIndex(0);
     setSaving(false);
     addToast("Homepage content reset to defaults.", "info");
   };
@@ -828,7 +1056,9 @@ const HeroShowcaseEdit = () => {
               type="button"
               onClick={() => setActiveTab(id)}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
-                activeTab === id ? "bg-ink text-white" : "text-muted hover:bg-canvas hover:text-ink"
+                activeTab === id
+                  ? "bg-ink text-white"
+                  : "text-muted hover:bg-canvas hover:text-ink"
               }`}
             >
               <Icon size={14} />
@@ -847,6 +1077,243 @@ const HeroShowcaseEdit = () => {
           Defaults
         </button>
       </div>
+
+      {/* ---------------- GENZ intro (Letter zoom hero) ---------------- */}
+      {activeTab === "letters" && (
+        <>
+          <LivePreview
+            note={
+              letterHero.enabled !== false
+                ? "Shown when the store opens — zooms through into “Made for Off days” on scroll"
+                : "Hidden on homepage — preview only (visitors land straight on “Made for Off days”)"
+            }
+          >
+            <LetterHeroPreview products={products} config={letterHero} />
+          </LivePreview>
+
+          <Panel
+            title="Intro copy & visibility"
+            description="Edit the tagline and button below the GENZ letters, or toggle the intro on/off."
+            actions={
+              <button
+                type="button"
+                onClick={() =>
+                  handleLetterHeroChange("enabled", letterHero.enabled === false)
+                }
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                  letterHero.enabled !== false
+                    ? "bg-mint text-green-900 hover:bg-blush hover:text-red-900"
+                    : "bg-ink text-white hover:bg-brand"
+                }`}
+              >
+                {letterHero.enabled !== false ? (
+                  <>
+                    <Eye size={14} /> Visible on Home
+                  </>
+                ) : (
+                  <>
+                    <EyeOff size={14} /> Hidden on Home
+                  </>
+                )}
+              </button>
+            }
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Intro caption"
+                hint="Shown under the letters"
+                className="sm:col-span-2"
+              >
+                <textarea
+                  rows={2}
+                  className={`${inputCls} resize-none`}
+                  value={letterHero.description ?? ""}
+                  onChange={(e) =>
+                    handleLetterHeroChange("description", e.target.value)
+                  }
+                  placeholder="Heavyweight basics, loud graphics and small-batch drops. Built for the off days."
+                />
+              </Field>
+              <Field label="Scroll button label" className="sm:col-span-2">
+                <input
+                  className={inputCls}
+                  value={letterHero.buttonText ?? ""}
+                  onChange={(e) =>
+                    handleLetterHeroChange("buttonText", e.target.value)
+                  }
+                  placeholder="Scroll through the letters"
+                />
+              </Field>
+            </div>
+          </Panel>
+
+          <div className="grid items-start gap-4 lg:grid-cols-[270px_1fr]">
+            <Panel
+              title="Letters"
+              description="Tap a letter to change its character, color or photo."
+            >
+              <div className="space-y-1.5">
+                {letterTiles.map((tile, i) => {
+                  const char = String(tile?.char || "G")
+                    .slice(0, 1)
+                    .toUpperCase();
+                  return (
+                    <button
+                      key={`${i}-${char}`}
+                      type="button"
+                      onClick={() => setSelectedLetterIndex(i)}
+                      className={`flex w-full items-center gap-3 rounded-[18px] p-2 text-left transition ${
+                        i === selectedLetterIndex
+                          ? "bg-ink text-white"
+                          : "hover:bg-canvas"
+                      }`}
+                    >
+                      <span
+                        className="grid size-10 shrink-0 place-items-center rounded-[12px] text-base font-black text-white shadow-sm"
+                        style={{ backgroundColor: tile?.bg || "#ee8a74" }}
+                      >
+                        {char}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className={`block text-[11px] font-medium ${
+                            i === selectedLetterIndex ? "text-white/60" : "text-muted"
+                          }`}
+                        >
+                          Slot 0{i + 1}
+                        </span>
+                        <span className="block truncate text-xs font-semibold">
+                          Letter “{char}”
+                        </span>
+                      </span>
+                      {tile?.image && (
+                        <img
+                          src={formatHeroImageUrl(tile.image)}
+                          alt=""
+                          className="h-10 w-8 shrink-0 rounded-lg bg-line object-cover"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={handleAddLetter}
+                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-ink/20 py-2.5 text-xs font-semibold text-muted transition hover:border-ink hover:text-ink"
+                >
+                  <Plus size={14} /> Add letter
+                </button>
+              </div>
+            </Panel>
+
+            <Panel
+              title={`Editing letter ${String(activeLetter.char || "G")
+                .slice(0, 1)
+                .toUpperCase()}`}
+              description="Customize the letter stencil character, backdrop color and photo."
+              actions={
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Move letter left"
+                    onClick={() => handleMoveLetter(-1)}
+                    disabled={selectedLetterIndex === 0}
+                    className="grid size-9 place-items-center rounded-full bg-canvas transition hover:bg-line disabled:opacity-30"
+                  >
+                    <ArrowLeft size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Move letter right"
+                    onClick={() => handleMoveLetter(1)}
+                    disabled={selectedLetterIndex >= letterTiles.length - 1}
+                    className="grid size-9 place-items-center rounded-full bg-canvas transition hover:bg-line disabled:opacity-30"
+                  >
+                    <ArrowRight size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Remove letter"
+                    onClick={() => handleRemoveLetter(selectedLetterIndex)}
+                    className="grid size-9 place-items-center rounded-full text-red-600 transition hover:bg-blush"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              }
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Character (1 letter)" hint="Shown uppercase">
+                  <input
+                    className={`${inputCls} text-center text-lg font-bold uppercase`}
+                    maxLength={1}
+                    value={activeLetter.char ?? ""}
+                    onChange={(e) =>
+                      handleLetterTileChange(
+                        selectedLetterIndex,
+                        "char",
+                        e.target.value.slice(0, 1).toUpperCase(),
+                      )
+                    }
+                    placeholder="G"
+                  />
+                </Field>
+                <Field label="Backdrop color" hint="Shown behind transparent cutouts">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      aria-label="Letter backdrop color"
+                      value={activeLetter.bg || "#ee8a74"}
+                      onChange={(e) =>
+                        handleLetterTileChange(selectedLetterIndex, "bg", e.target.value)
+                      }
+                      className="h-10 w-12 shrink-0 cursor-pointer rounded-xl border border-black/10 bg-white p-1"
+                    />
+                    <input
+                      className={inputCls}
+                      value={activeLetter.bg || ""}
+                      onChange={(e) =>
+                        handleLetterTileChange(selectedLetterIndex, "bg", e.target.value)
+                      }
+                      placeholder="#ee8a74"
+                    />
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {LETTER_BG_SWATCHES.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        aria-label={`Use color ${hex}`}
+                        onClick={() =>
+                          handleLetterTileChange(selectedLetterIndex, "bg", hex)
+                        }
+                        className={`size-6 rounded-full border-2 transition ${
+                          activeLetter.bg?.toLowerCase() === hex
+                            ? "scale-110 border-ink"
+                            : "border-white shadow-sm hover:scale-105"
+                        }`}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                </Field>
+                <div className="sm:col-span-2">
+                  <ImageField
+                    label="Letter fill image"
+                    fit="cover"
+                    value={activeLetter.image || ""}
+                    onChange={(v) =>
+                      handleLetterTileChange(selectedLetterIndex, "image", v)
+                    }
+                    presets={MODEL_PRESETS}
+                    products={products}
+                  />
+                </div>
+              </div>
+            </Panel>
+          </div>
+        </>
+      )}
 
       {/* ---------------- Hero (Made for Off days) ---------------- */}
       {activeTab === "hero" && (
@@ -868,19 +1335,29 @@ const HeroShowcaseEdit = () => {
                 description="Top editorial hero shown when shoppers land on the homepage."
               >
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Lead-in line" hint="Animated light text above headline">
+                  <Field
+                    label="Lead-in line"
+                    hint="Animated light text above headline"
+                  >
                     <input
                       className={inputCls}
                       value={offDaysHero.leadText ?? ""}
-                      onChange={(e) => handleOffDaysChange("leadText", e.target.value)}
+                      onChange={(e) =>
+                        handleOffDaysChange("leadText", e.target.value)
+                      }
                       placeholder="Made for"
                     />
                   </Field>
-                  <Field label="Main headline" hint="Large bold uppercase title">
+                  <Field
+                    label="Main headline"
+                    hint="Large bold uppercase title"
+                  >
                     <input
                       className={inputCls}
                       value={offDaysHero.headline ?? ""}
-                      onChange={(e) => handleOffDaysChange("headline", e.target.value)}
+                      onChange={(e) =>
+                        handleOffDaysChange("headline", e.target.value)
+                      }
                       placeholder="Off days"
                     />
                   </Field>
@@ -889,7 +1366,9 @@ const HeroShowcaseEdit = () => {
                       rows={2}
                       className={`${inputCls} resize-none`}
                       value={offDaysHero.description ?? ""}
-                      onChange={(e) => handleOffDaysChange("description", e.target.value)}
+                      onChange={(e) =>
+                        handleOffDaysChange("description", e.target.value)
+                      }
                       placeholder="No seasons. New pieces every Friday, in small runs, until they're gone."
                     />
                   </Field>
@@ -897,23 +1376,35 @@ const HeroShowcaseEdit = () => {
                     <input
                       className={inputCls}
                       value={offDaysHero.primaryCta ?? ""}
-                      onChange={(e) => handleOffDaysChange("primaryCta", e.target.value)}
+                      onChange={(e) =>
+                        handleOffDaysChange("primaryCta", e.target.value)
+                      }
                       placeholder="Explore the drop"
                     />
                   </Field>
-                  <Field label="Primary button link" hint="Use #catalog to scroll down">
+                  <Field
+                    label="Primary button link"
+                    hint="Use #catalog to scroll down"
+                  >
                     <input
                       className={inputCls}
                       value={offDaysHero.primaryLink ?? ""}
-                      onChange={(e) => handleOffDaysChange("primaryLink", e.target.value)}
+                      onChange={(e) =>
+                        handleOffDaysChange("primaryLink", e.target.value)
+                      }
                       placeholder="#catalog"
                     />
                   </Field>
-                  <Field label="Secondary button text" hint="Leave blank to hide">
+                  <Field
+                    label="Secondary button text"
+                    hint="Leave blank to hide"
+                  >
                     <input
                       className={inputCls}
                       value={offDaysHero.secondaryCta ?? ""}
-                      onChange={(e) => handleOffDaysChange("secondaryCta", e.target.value)}
+                      onChange={(e) =>
+                        handleOffDaysChange("secondaryCta", e.target.value)
+                      }
                       placeholder="New in"
                     />
                   </Field>
@@ -921,7 +1412,9 @@ const HeroShowcaseEdit = () => {
                     <input
                       className={inputCls}
                       value={offDaysHero.secondaryLink ?? ""}
-                      onChange={(e) => handleOffDaysChange("secondaryLink", e.target.value)}
+                      onChange={(e) =>
+                        handleOffDaysChange("secondaryLink", e.target.value)
+                      }
                       placeholder="/new-arrivals"
                     />
                   </Field>
@@ -933,22 +1426,32 @@ const HeroShowcaseEdit = () => {
                       type="checkbox"
                       checked={offDaysHero.showDiscountSticker !== false}
                       onChange={(e) =>
-                        handleOffDaysChange("showDiscountSticker", e.target.checked)
+                        handleOffDaysChange(
+                          "showDiscountSticker",
+                          e.target.checked,
+                        )
                       }
                       className="size-3.5 cursor-pointer accent-brand"
                     />
-                    <span className="font-semibold">Show “Up to X% off” sticker</span>
+                    <span className="font-semibold">
+                      Show “Up to X% off” sticker
+                    </span>
                   </label>
                   <label className="flex cursor-pointer items-center gap-2">
                     <input
                       type="checkbox"
                       checked={offDaysHero.showNewArrivalsSticker !== false}
                       onChange={(e) =>
-                        handleOffDaysChange("showNewArrivalsSticker", e.target.checked)
+                        handleOffDaysChange(
+                          "showNewArrivalsSticker",
+                          e.target.checked,
+                        )
                       }
                       className="size-3.5 cursor-pointer accent-brand"
                     />
-                    <span className="font-semibold">Show “New arrivals” sticker</span>
+                    <span className="font-semibold">
+                      Show “New arrivals” sticker
+                    </span>
                   </label>
                 </div>
               </Panel>
@@ -1031,7 +1534,10 @@ const HeroShowcaseEdit = () => {
                         aria-label="Move up"
                         disabled={i === 0}
                         onClick={() =>
-                          handleOffDaysChange("fanProductIds", moveItem(fanIds, i, i - 1))
+                          handleOffDaysChange(
+                            "fanProductIds",
+                            moveItem(fanIds, i, i - 1),
+                          )
                         }
                         className="grid size-7 place-items-center rounded-full bg-canvas disabled:opacity-30"
                       >
@@ -1042,7 +1548,10 @@ const HeroShowcaseEdit = () => {
                         aria-label="Move down"
                         disabled={i === selectedFanProducts.length - 1}
                         onClick={() =>
-                          handleOffDaysChange("fanProductIds", moveItem(fanIds, i, i + 1))
+                          handleOffDaysChange(
+                            "fanProductIds",
+                            moveItem(fanIds, i, i + 1),
+                          )
                         }
                         className="grid size-7 place-items-center rounded-full bg-canvas disabled:opacity-30"
                       >
@@ -1133,7 +1642,10 @@ const HeroShowcaseEdit = () => {
           </LivePreview>
 
           <div className="grid items-start gap-4 lg:grid-cols-[270px_1fr]">
-            <Panel title="Moods" description={`First ${MOODS_VISIBLE} show on homepage.`}>
+            <Panel
+              title="Moods"
+              description={`First ${MOODS_VISIBLE} show on homepage.`}
+            >
               <div className="space-y-1.5">
                 {slides.map((s, i) => {
                   const hidden = i >= MOODS_VISIBLE;
@@ -1143,12 +1655,16 @@ const HeroShowcaseEdit = () => {
                       type="button"
                       onClick={() => setSelectedSlideIndex(i)}
                       className={`flex w-full items-center gap-3 rounded-[18px] p-2 text-left transition ${
-                        i === selectedSlideIndex ? "bg-ink text-white" : "hover:bg-canvas"
+                        i === selectedSlideIndex
+                          ? "bg-ink text-white"
+                          : "hover:bg-canvas"
                       } ${hidden ? "opacity-55" : ""}`}
                     >
                       <span className="grid h-12 w-10 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-line">
                         <img
-                          src={formatHeroImageUrl(s.image) || "/models/model1.png"}
+                          src={
+                            formatHeroImageUrl(s.image) || "/models/model1.png"
+                          }
                           alt=""
                           className="size-full object-cover"
                         />
@@ -1157,7 +1673,8 @@ const HeroShowcaseEdit = () => {
                         <span
                           className={`block text-[11px] font-medium ${i === selectedSlideIndex ? "text-white/60" : "text-muted"}`}
                         >
-                          0{i + 1} · {(s.tag || s.badge || "Mood").split(/\s+/)[0]}
+                          0{i + 1} ·{" "}
+                          {(s.tag || s.badge || "Mood").split(/\s+/)[0]}
                           {hidden ? " (hidden)" : ""}
                         </span>
                         <span className="line-clamp-2 text-xs font-semibold leading-tight">
@@ -1211,7 +1728,10 @@ const HeroShowcaseEdit = () => {
               }
             >
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Tag (Mood label)" hint="First word appears in the mood list & backdrop">
+                <Field
+                  label="Tag (Mood label)"
+                  hint="First word appears in the mood list & backdrop"
+                >
                   <input
                     className={inputCls}
                     value={activeSlide.tag || ""}
@@ -1251,14 +1771,18 @@ const HeroShowcaseEdit = () => {
                     rows={2}
                     className={`${inputCls} resize-none`}
                     value={activeSlide.specDetail || ""}
-                    onChange={(e) => handleSlideChange("specDetail", e.target.value)}
+                    onChange={(e) =>
+                      handleSlideChange("specDetail", e.target.value)
+                    }
                   />
                 </Field>
                 <Field label="Button text">
                   <input
                     className={inputCls}
                     value={activeSlide.primaryCta || ""}
-                    onChange={(e) => handleSlideChange("primaryCta", e.target.value)}
+                    onChange={(e) =>
+                      handleSlideChange("primaryCta", e.target.value)
+                    }
                     placeholder="Shop the look"
                   />
                 </Field>
@@ -1266,7 +1790,9 @@ const HeroShowcaseEdit = () => {
                   <input
                     className={inputCls}
                     value={activeSlide.primaryLink || ""}
-                    onChange={(e) => handleSlideChange("primaryLink", e.target.value)}
+                    onChange={(e) =>
+                      handleSlideChange("primaryLink", e.target.value)
+                    }
                     placeholder="/new-arrivals"
                   />
                 </Field>
@@ -1289,7 +1815,9 @@ const HeroShowcaseEdit = () => {
       {/* ---------------- A day off (Lookbook) ---------------- */}
       {activeTab === "lookbook" && (
         <>
-          <LivePreview note={`“A day off” shows up to ${DAYOFF_VISIBLE} hour-by-hour cards`}>
+          <LivePreview
+            note={`“A day off” shows up to ${DAYOFF_VISIBLE} hour-by-hour cards`}
+          >
             <div inert className="pointer-events-none select-none">
               <DayOff catalog={catalog} />
             </div>
@@ -1318,7 +1846,9 @@ const HeroShowcaseEdit = () => {
                 <input
                   className={inputCls}
                   value={catalog.sectionTitle || ""}
-                  onChange={(e) => handleLookbookMetaChange("sectionTitle", e.target.value)}
+                  onChange={(e) =>
+                    handleLookbookMetaChange("sectionTitle", e.target.value)
+                  }
                   placeholder="This season’s"
                 />
               </Field>
@@ -1326,7 +1856,9 @@ const HeroShowcaseEdit = () => {
                 <input
                   className={inputCls}
                   value={catalog.sectionSubtitle || ""}
-                  onChange={(e) => handleLookbookMetaChange("sectionSubtitle", e.target.value)}
+                  onChange={(e) =>
+                    handleLookbookMetaChange("sectionSubtitle", e.target.value)
+                  }
                   placeholder="winter drops"
                 />
               </Field>
@@ -1334,7 +1866,9 @@ const HeroShowcaseEdit = () => {
                 <input
                   className={inputCls}
                   value={catalog.seeAllText || ""}
-                  onChange={(e) => handleLookbookMetaChange("seeAllText", e.target.value)}
+                  onChange={(e) =>
+                    handleLookbookMetaChange("seeAllText", e.target.value)
+                  }
                   placeholder="See everything"
                 />
               </Field>
@@ -1342,7 +1876,9 @@ const HeroShowcaseEdit = () => {
                 <input
                   className={inputCls}
                   value={catalog.seeAllLink || ""}
-                  onChange={(e) => handleLookbookMetaChange("seeAllLink", e.target.value)}
+                  onChange={(e) =>
+                    handleLookbookMetaChange("seeAllLink", e.target.value)
+                  }
                   placeholder="/new-arrivals"
                 />
               </Field>
@@ -1357,7 +1893,9 @@ const HeroShowcaseEdit = () => {
                 <Panel
                   key={card.id || i}
                   className={hidden ? "opacity-65" : ""}
-                  title={times[i] ? `${times[i]} · Card ${i + 1}` : `Card ${i + 1}`}
+                  title={
+                    times[i] ? `${times[i]} · Card ${i + 1}` : `Card ${i + 1}`
+                  }
                   description={
                     hidden
                       ? `Hidden — only the first ${DAYOFF_VISIBLE} show on the homepage`
@@ -1368,7 +1906,9 @@ const HeroShowcaseEdit = () => {
                       <button
                         type="button"
                         aria-label="Move card up"
-                        onClick={() => setCards(moveItem(lookbookCards, i, i - 1))}
+                        onClick={() =>
+                          setCards(moveItem(lookbookCards, i, i - 1))
+                        }
                         disabled={i === 0}
                         className="grid size-9 place-items-center rounded-full bg-canvas transition hover:bg-line disabled:opacity-30"
                       >
@@ -1377,7 +1917,9 @@ const HeroShowcaseEdit = () => {
                       <button
                         type="button"
                         aria-label="Move card down"
-                        onClick={() => setCards(moveItem(lookbookCards, i, i + 1))}
+                        onClick={() =>
+                          setCards(moveItem(lookbookCards, i, i + 1))
+                        }
                         disabled={i === lookbookCards.length - 1}
                         className="grid size-9 place-items-center rounded-full bg-canvas transition hover:bg-line disabled:opacity-30"
                       >
@@ -1399,21 +1941,30 @@ const HeroShowcaseEdit = () => {
                       <input
                         className={inputCls}
                         value={card.title || ""}
-                        onChange={(e) => handleCardChange(i, "title", e.target.value)}
+                        onChange={(e) =>
+                          handleCardChange(i, "title", e.target.value)
+                        }
                       />
                     </Field>
                     <Field label="Caption" className="sm:col-span-2">
                       <input
                         className={inputCls}
                         value={card.subtitle || ""}
-                        onChange={(e) => handleCardChange(i, "subtitle", e.target.value)}
+                        onChange={(e) =>
+                          handleCardChange(i, "subtitle", e.target.value)
+                        }
                       />
                     </Field>
-                    <Field label="Corner pill" hint="Bottom-left badge on photo">
+                    <Field
+                      label="Corner pill"
+                      hint="Bottom-left badge on photo"
+                    >
                       <input
                         className={inputCls}
                         value={card.badgeRight || ""}
-                        onChange={(e) => handleCardChange(i, "badgeRight", e.target.value)}
+                        onChange={(e) =>
+                          handleCardChange(i, "badgeRight", e.target.value)
+                        }
                         placeholder="e.g. 280 GSM fleece"
                       />
                     </Field>
@@ -1421,7 +1972,9 @@ const HeroShowcaseEdit = () => {
                       <input
                         className={inputCls}
                         value={card.buttonText || ""}
-                        onChange={(e) => handleCardChange(i, "buttonText", e.target.value)}
+                        onChange={(e) =>
+                          handleCardChange(i, "buttonText", e.target.value)
+                        }
                         placeholder="Shop this look"
                       />
                     </Field>
@@ -1429,7 +1982,9 @@ const HeroShowcaseEdit = () => {
                       <input
                         className={inputCls}
                         value={card.link || ""}
-                        onChange={(e) => handleCardChange(i, "link", e.target.value)}
+                        onChange={(e) =>
+                          handleCardChange(i, "link", e.target.value)
+                        }
                         placeholder="/new-arrivals"
                       />
                     </Field>
@@ -1460,132 +2015,285 @@ const HeroShowcaseEdit = () => {
         </>
       )}
 
-      {/* ---------------- Legacy side card ---------------- */}
-      {activeTab === "side" && (
+      {/* ---------------- Next drop countdown ---------------- */}
+      {activeTab === "nextdrop" && (
         <>
-          <div className="rounded-[22px] bg-butter px-5 py-3.5 text-xs leading-relaxed ring-1 ring-black/5 sm:text-sm">
-            <b>Note:</b> This side card was part of the previous hero layout and is stored for
-            compatibility, while the current homepage uses <b>Moods</b> and <b>A day off</b>.
-          </div>
+          <LivePreview
+            note={
+              nextDrop.enabled !== false
+                ? "Live countdown shown on the homepage"
+                : "Hidden from shoppers — preview only"
+            }
+          >
+            <div inert className="pointer-events-none select-none">
+              <NextDrop config={{ ...nextDrop, enabled: true }} />
+            </div>
+          </LivePreview>
 
-          <div className="grid items-start gap-4 lg:grid-cols-[1fr_340px]">
-            <Panel title="Legacy side card" description="Saved in the hero configuration.">
+          <div className="grid items-start gap-4 lg:grid-cols-[1.15fr_1fr]">
+            <Panel
+              title="Countdown copy & visibility"
+              description="Control the “Next drop” headline, message and CTA buttons."
+              actions={
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleNextDropChange("enabled", nextDrop.enabled === false)
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                    nextDrop.enabled !== false
+                      ? "bg-mint text-green-900 hover:bg-blush hover:text-red-900"
+                      : "bg-ink text-white hover:bg-brand"
+                  }`}
+                >
+                  {nextDrop.enabled !== false ? (
+                    <>
+                      <Eye size={14} /> Visible on Home
+                    </>
+                  ) : (
+                    <>
+                      <EyeOff size={14} /> Hidden on Home
+                    </>
+                  )}
+                </button>
+              }
+            >
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Tag">
+                <Field label="Eyebrow label">
                   <input
                     className={inputCls}
-                    value={tactical.tag || ""}
-                    onChange={(e) => handleTacticalChange("tag", e.target.value)}
-                    placeholder="Trending cargo"
-                  />
-                </Field>
-                <Field label="Subtitle">
-                  <input
-                    className={inputCls}
-                    value={tactical.subtitle || ""}
-                    onChange={(e) => handleTacticalChange("subtitle", e.target.value)}
-                    placeholder="Raw ecru · relaxed fit"
+                    value={nextDrop.eyebrow ?? ""}
+                    onChange={(e) =>
+                      handleNextDropChange("eyebrow", e.target.value)
+                    }
+                    placeholder="Next drop"
                   />
                 </Field>
                 <Field
-                  label="Title"
-                  count={(tactical.title || "").length}
-                  max={40}
-                  className="sm:col-span-2"
+                  label="Drop title"
+                  hint="Italic light heading above timer"
                 >
                   <input
                     className={inputCls}
-                    value={tactical.title || ""}
-                    onChange={(e) => handleTacticalChange("title", e.target.value)}
+                    value={nextDrop.heading ?? ""}
+                    onChange={(e) =>
+                      handleNextDropChange("heading", e.target.value)
+                    }
+                    placeholder="Friday, 6pm"
                   />
                 </Field>
-                <Field label="Price (₹)">
-                  <input
-                    type="number"
-                    min="0"
-                    className={inputCls}
-                    value={tactical.price || ""}
-                    onChange={(e) => handleTacticalChange("price", e.target.value)}
+                <Field label="Description" className="sm:col-span-2">
+                  <textarea
+                    rows={2}
+                    className={`${inputCls} resize-none`}
+                    value={nextDrop.description ?? ""}
+                    onChange={(e) =>
+                      handleNextDropChange("description", e.target.value)
+                    }
+                    placeholder="New pieces, made once. Make an account so your bag and wishlist are ready when they go live."
                   />
                 </Field>
-                <Field label="Original price (₹)">
-                  <input
-                    type="number"
-                    min="0"
-                    className={inputCls}
-                    value={tactical.originalPrice || ""}
-                    onChange={(e) => handleTacticalChange("originalPrice", e.target.value)}
-                  />
-                </Field>
-                <Field label="Link" className="sm:col-span-2">
+                <Field label="Primary button text" hint="Leave blank to hide">
                   <input
                     className={inputCls}
-                    value={tactical.link || ""}
-                    onChange={(e) => handleTacticalChange("link", e.target.value)}
-                    placeholder="/collections/cargos"
+                    value={nextDrop.primaryCta ?? ""}
+                    onChange={(e) =>
+                      handleNextDropChange("primaryCta", e.target.value)
+                    }
+                    placeholder="Create account"
                   />
                 </Field>
-                <div className="sm:col-span-2">
-                  <ImageField
-                    label="Background image"
-                    fit="cover"
-                    value={tactical.image}
-                    onChange={(v) => handleTacticalChange("image", v)}
+                <Field label="Primary button link">
+                  <input
+                    className={inputCls}
+                    value={nextDrop.primaryLink ?? ""}
+                    onChange={(e) =>
+                      handleNextDropChange("primaryLink", e.target.value)
+                    }
+                    placeholder="/register"
                   />
-                </div>
+                </Field>
+                <Field label="Secondary button text" hint="Leave blank to hide">
+                  <input
+                    className={inputCls}
+                    value={nextDrop.secondaryCta ?? ""}
+                    onChange={(e) =>
+                      handleNextDropChange("secondaryCta", e.target.value)
+                    }
+                    placeholder="Shop new arrivals"
+                  />
+                </Field>
+                <Field label="Secondary button link">
+                  <input
+                    className={inputCls}
+                    value={nextDrop.secondaryLink ?? ""}
+                    onChange={(e) =>
+                      handleNextDropChange("secondaryLink", e.target.value)
+                    }
+                    placeholder="/new-arrivals"
+                  />
+                </Field>
               </div>
             </Panel>
 
-            <Panel title="Use a product" description="Fills title, price, image and link.">
-              <label className="relative mb-3 block">
-                <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
-                <input
-                  value={productSearch}
-                  onChange={(e) => setProductSearch(e.target.value)}
-                  placeholder="Search products…"
-                  className="w-full rounded-full bg-canvas py-2.5 pl-11 pr-4 text-xs font-semibold ring-1 ring-black/5 placeholder:font-normal placeholder:text-muted focus:bg-white focus:outline-none focus:ring-ink"
-                />
-              </label>
-              <div className="max-h-[420px] space-y-1 overflow-y-auto">
-                {pickableProducts.length === 0 && (
-                  <p className="rounded-2xl bg-canvas px-4 py-6 text-center text-sm text-muted">
-                    No products found.
-                  </p>
-                )}
-                {pickableProducts.map((p) => {
-                  const v = p.variants?.[0] || {};
-                  const selected = tactical.link === `/products/${p._id}`;
-                  return (
-                    <button
-                      key={p._id}
-                      type="button"
-                      onClick={() => handleUseProduct(p)}
-                      className={`flex w-full items-center gap-3 rounded-[16px] p-2 text-left transition ${selected ? "bg-ink text-white" : "hover:bg-canvas"}`}
-                    >
-                      <span className="h-12 w-10 shrink-0 overflow-hidden rounded-[10px] bg-line">
-                        {v.images?.[0] && (
-                          <img
-                            src={resolveImage(v.images[0])}
-                            alt=""
-                            className="size-full object-cover object-top"
-                          />
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-semibold">{p.name}</span>
-                        <span
-                          className={`text-[11px] tabular-nums ${selected ? "text-white/60" : "text-muted"}`}
-                        >
-                          ₹{v.isSale && v.salePrice ? v.salePrice : v.price || 0}
-                        </span>
-                      </span>
-                      {selected && <Check size={15} className="shrink-0" />}
-                    </button>
-                  );
-                })}
+            <Panel
+              title="Countdown schedule"
+              description="Choose a weekly repeating day & time or pin an exact launch date."
+            >
+              <div className="mb-4 flex rounded-full bg-canvas p-1 text-xs font-semibold">
+                {[
+                  ["weekly", "Weekly schedule"],
+                  ["custom", "Exact date & time"],
+                ].map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => handleNextDropChange("targetMode", mode)}
+                    className={`flex-1 rounded-full py-2 transition ${
+                      (nextDrop.targetMode || "weekly") === mode
+                        ? "bg-white text-ink shadow-sm"
+                        : "text-muted"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
+
+              {(nextDrop.targetMode || "weekly") === "weekly" ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Drop day">
+                    <select
+                      className={`${inputCls} cursor-pointer`}
+                      value={nextDrop.dropDay ?? 5}
+                      onChange={(e) =>
+                        handleNextDropChange("dropDay", Number(e.target.value))
+                      }
+                    >
+                      {WEEKDAYS.map((day, idx) => (
+                        <option key={day} value={idx}>
+                          {day}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Drop time">
+                    <input
+                      type="time"
+                      className={inputCls}
+                      value={nextDrop.dropTime || "18:00"}
+                      onChange={(e) =>
+                        handleNextDropChange("dropTime", e.target.value)
+                      }
+                    />
+                  </Field>
+                  <p className="text-xs text-muted sm:col-span-2">
+                    Automatically resets every week after{" "}
+                    <b className="text-ink">
+                      {WEEKDAYS[nextDrop.dropDay ?? 5]} at{" "}
+                      {nextDrop.dropTime || "18:00"}
+                    </b>
+                    .
+                  </p>
+                </div>
+              ) : (
+                <Field
+                  label="Target launch date & time"
+                  hint="Local time in the shopper's browser."
+                >
+                  <input
+                    type="datetime-local"
+                    className={inputCls}
+                    value={nextDrop.customTargetIso || ""}
+                    onChange={(e) =>
+                      handleNextDropChange("customTargetIso", e.target.value)
+                    }
+                  />
+                </Field>
+              )}
             </Panel>
           </div>
+        </>
+      )}
+
+      {/* ---------------- Group chat (Worn & reviewed) ---------------- */}
+      {activeTab === "reviews" && (
+        <>
+          <Panel
+            title="Worn & reviewed — The group chat approves"
+            description="Control whether this section is visible on the storefront homepage, or preview it here."
+            actions={
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                    offDaysHero.showReviews
+                      ? "bg-mint text-green-900"
+                      : "bg-butter text-ink"
+                  }`}
+                >
+                  {offDaysHero.showReviews
+                    ? "Visible on Home"
+                    : "Hidden on Home"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleOffDaysChange("showReviews", !offDaysHero.showReviews)
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                    offDaysHero.showReviews
+                      ? "bg-canvas text-ink hover:bg-blush hover:text-red-900"
+                      : "bg-ink text-white hover:bg-brand"
+                  }`}
+                >
+                  {offDaysHero.showReviews ? (
+                    <>
+                      <EyeOff size={14} /> Hide on Home
+                    </>
+                  ) : (
+                    <>
+                      <Eye size={14} /> Show on Home
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowReviewsPreview((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-4 py-2 text-xs font-semibold text-ink transition hover:bg-line"
+                >
+                  {showReviewsPreview ? (
+                    <EyeOff size={14} />
+                  ) : (
+                    <Eye size={14} />
+                  )}
+                  {showReviewsPreview ? "Hide preview" : "Preview section"}
+                </button>
+              </div>
+            }
+          >
+            <p className="text-xs leading-relaxed text-muted sm:text-sm">
+              Currently{" "}
+              <b className="text-ink">
+                {offDaysHero.showReviews ? "shown" : "hidden"}
+              </b>{" "}
+              on the homepage. Toggle above and click <b>Publish</b> in the
+              bottom bar to update the live store.
+            </p>
+          </Panel>
+
+          {showReviewsPreview && (
+            <LivePreview
+              note={
+                offDaysHero.showReviews
+                  ? "Live on homepage"
+                  : "Preview only — currently hidden from shoppers"
+              }
+            >
+              <div inert className="pointer-events-none select-none">
+                <Reviews products={products} onOpen={() => {}} />
+              </div>
+            </LivePreview>
+          )}
         </>
       )}
 
@@ -1617,7 +2325,11 @@ const HeroShowcaseEdit = () => {
               disabled={saving || !dirty}
               className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2 text-xs font-semibold transition hover:bg-brand-dark disabled:bg-white/10 disabled:text-white/50"
             >
-              {saving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+              {saving ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <Check size={14} />
+              )}
               {saving ? "Publishing…" : "Publish"}
             </button>
           </div>

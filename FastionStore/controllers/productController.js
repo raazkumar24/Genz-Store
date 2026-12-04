@@ -4,6 +4,39 @@ import { defaultProducts } from "../data/defaultProducts.js";
 // In-memory working copy initialized with default products
 let inMemoryProducts = JSON.parse(JSON.stringify(defaultProducts));
 
+// Short-lived RAM cache so repeat storefront requests avoid MongoDB roundtrips
+const PRODUCT_CACHE_TTL_MS = 60_000;
+let productCache = null;
+let productCacheAt = 0;
+
+function invalidateProductCache() {
+  productCache = null;
+  productCacheAt = 0;
+}
+
+async function loadAllProducts() {
+  if (productCache && Date.now() - productCacheAt < PRODUCT_CACHE_TTL_MS) {
+    return productCache;
+  }
+
+  let products = [];
+  let fromDb = false;
+  try {
+    products = await Product.find({}).lean();
+    fromDb = true;
+  } catch (e) {
+    // Fallback to in-memory if DB offline
+  }
+
+  if (!products || products.length === 0) {
+    products = inMemoryProducts;
+  } else if (fromDb) {
+    productCache = products;
+    productCacheAt = Date.now();
+  }
+  return products;
+}
+
 // Helper to parse strings/arrays into clean unique string arrays
 function parseArrayField(input) {
   if (!input) return [];
@@ -182,15 +215,7 @@ function resolveColorHex(colorInput) {
  */
 export const getPopularColors = async (req, res) => {
   try {
-    let products = [];
-    try {
-      products = await Product.find({}).lean();
-    } catch (e) {
-      // Fallback to in-memory if DB offline
-    }
-    if (!products || products.length === 0) {
-      products = inMemoryProducts;
-    }
+    const products = await loadAllProducts();
 
     // Map each product to its canonical colors (1 count per product per canonical color)
     const counts = {};
@@ -255,17 +280,7 @@ export const getPopularColors = async (req, res) => {
 export const getAllProducts = async (req, res) => {
   try {
     const { color, category, gender, search, onSale } = req.query;
-
-    let products = [];
-    try {
-      products = await Product.find({}).lean();
-    } catch (error) {
-      // Database offline or query error, fall through to inMemoryProducts
-    }
-
-    if (!products || products.length === 0) {
-      products = inMemoryProducts;
-    }
+    const products = await loadAllProducts();
 
     let filtered = products;
 
@@ -338,6 +353,10 @@ export const getAllProducts = async (req, res) => {
 
 export const getProductById = async (req, res) => {
   const productId = req.params.id;
+  if (productCache && Date.now() - productCacheAt < PRODUCT_CACHE_TTL_MS) {
+    const cachedHit = productCache.find((p) => p._id === productId || String(p._id) === String(productId));
+    if (cachedHit) return res.json(cachedHit);
+  }
   try {
     const product = await Product.findById(productId).lean();
     if (product) {
@@ -425,10 +444,12 @@ export const addProduct = async (req, res) => {
       const product = new Product(productPayload);
       await product.save();
       inMemoryProducts.unshift(product.toObject());
+      invalidateProductCache();
       return res.status(201).json({ message: 'Product added successfully 🎉', product });
     } catch (dbErr) {
       console.warn("MongoDB Product save warning, kept in memory store:", dbErr.message);
       inMemoryProducts.unshift(productPayload);
+      invalidateProductCache();
       return res.status(201).json({ message: 'Product added successfully 🎉', product: productPayload });
     }
   } catch (error) {
@@ -510,6 +531,7 @@ export const updateProduct = async (req, res) => {
       return res.status(404).json({ message: 'Product not found ❌' });
     }
 
+    invalidateProductCache();
     res.json({ message: 'Product updated successfully 🎉', product: updatedProduct });
   } catch (error) {
     res.status(500).json({ message: 'Error updating product ❌', error: error.message });
@@ -528,6 +550,7 @@ export const deleteProduct = async (req, res) => {
 
     const initialLen = inMemoryProducts.length;
     inMemoryProducts = inMemoryProducts.filter(p => p._id !== productId && String(p._id) !== String(productId));
+    invalidateProductCache();
 
     res.json({ message: 'Product deleted successfully' });
   } catch (error) {

@@ -6,6 +6,7 @@ import ProductFilters, { applyProductFilters } from "../components/ProductFilter
 import ProductGrid from "../components/ProductGrid";
 import { useHeroConfig } from "../components/home/useHeroConfig";
 import LetterZoomHero from "../components/drop/LetterZoomHero";
+import OffDaysHero from "../components/drop/OffDaysHero";
 import Moods from "../components/drop/Moods";
 import DayOff from "../components/drop/DayOff";
 import DropGrid from "../components/drop/DropGrid";
@@ -44,13 +45,22 @@ function DropHome() {
 
   return (
     <div className="drop-home w-full">
-      <LetterZoomHero products={products} config={heroConfig.offDaysHero} onOpen={setQuick} />
+      {heroConfig.letterHero?.enabled === false ? (
+        <OffDaysHero products={products} config={heroConfig.offDaysHero} onOpen={setQuick} />
+      ) : (
+        <LetterZoomHero
+          products={products}
+          config={heroConfig.offDaysHero}
+          letterConfig={heroConfig.letterHero}
+          onOpen={setQuick}
+        />
+      )}
       <Moods slides={heroConfig.slides} />
       <DayOff catalog={heroConfig.archivedCatalog} />
       <DropGrid products={products} loading={loading} error={error} onRetry={refetch} onOpen={setQuick} />
-      <Reviews products={products} onOpen={setQuick} />
+      {heroConfig.offDaysHero?.showReviews && <Reviews products={products} onOpen={setQuick} />}
       <Marquee products={products} />
-      <NextDrop />
+      <NextDrop config={heroConfig.nextDrop} />
       <QuickView products={products} index={quick} onIndex={setQuick} onClose={() => setQuick(null)} />
     </div>
   );

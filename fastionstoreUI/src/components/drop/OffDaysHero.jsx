@@ -22,7 +22,12 @@ const HeroAction = ({ to, className, children }) =>
  * colour, the fan opens up, and the cursor adds a light parallax.
  * Everything is CSS-driven, so nothing runs on scroll.
  */
-export default function OffDaysHero({ products, config, onOpen, embedded = false }) {
+export default function OffDaysHero({
+  products,
+  config,
+  onOpen,
+  embedded = false,
+}) {
   const hero = { ...DEFAULT_OFF_DAYS_HERO, ...(config || {}) };
   const leadText = hero.leadText || DEFAULT_OFF_DAYS_HERO.leadText;
   const headline = hero.headline || DEFAULT_OFF_DAYS_HERO.headline;
@@ -30,7 +35,8 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
   const primaryCta = hero.primaryCta || DEFAULT_OFF_DAYS_HERO.primaryCta;
   const primaryLink = hero.primaryLink || DEFAULT_OFF_DAYS_HERO.primaryLink;
   const secondaryCta = hero.secondaryCta || "";
-  const secondaryLink = hero.secondaryLink || DEFAULT_OFF_DAYS_HERO.secondaryLink;
+  const secondaryLink =
+    hero.secondaryLink || DEFAULT_OFF_DAYS_HERO.secondaryLink;
 
   const { w, h } = useViewport();
   const mobile = w < 768;
@@ -41,7 +47,9 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
   const [active, setActive] = useState(null);
 
   const fanItems = useMemo(() => {
-    const ids = Array.isArray(hero.fanProductIds) ? hero.fanProductIds.filter(Boolean) : [];
+    const ids = Array.isArray(hero.fanProductIds)
+      ? hero.fanProductIds.filter(Boolean)
+      : [];
     if (ids.length > 0 && products.length > 0) {
       const picked = ids
         .map((id) => {
@@ -56,11 +64,19 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
   }, [products, hero.fanProductIds]);
 
   const slots = fanItems.length;
-  const maxDiscount = Math.max(0, ...products.map((p) => getPricing(p).discount));
+  const maxDiscount = Math.max(
+    0,
+    ...products.map((p) => getPricing(p).discount),
+  );
   const newCount = products.filter(isNewArrival).length;
-  const activeTone = active != null && fanItems[active] ? toneForProduct(fanItems[active].product) : null;
+  const activeTone =
+    active != null && fanItems[active]
+      ? toneForProduct(fanItems[active].product)
+      : null;
 
-  const cardW = mobile ? Math.min((w - 56) / 3, h * 0.135) : Math.min(200, w * 0.13, h * 0.22);
+  const cardW = mobile
+    ? Math.min((w - 56) / 3, h * 0.135)
+    : Math.min(200, w * 0.13, h * 0.22);
   const cardH = cardW * 1.3;
   const cols = mobile ? Math.min(3, slots) : slots;
   const rows = mobile ? Math.ceil(slots / Math.max(cols, 1)) : 1;
@@ -79,7 +95,13 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
         spread: 0,
       };
     }
-    return { x: c * cardW * 0.97, y: c * c * 7, r: c * 5, z: 10 - Math.round(Math.abs(c) * 2), spread: c * 18 };
+    return {
+      x: c * cardW * 0.97,
+      y: c * c * 7,
+      r: c * 5,
+      z: 10 - Math.round(Math.abs(c) * 2),
+      spread: c * 18,
+    };
   };
 
   const d = (ms) => `${Math.round(ms * (embedded ? 0.55 : 1))}ms`;
@@ -131,13 +153,28 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
       <span
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-[58%] size-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 blur-3xl transition-[opacity,background-color] duration-700"
-        style={activeTone ? { backgroundColor: activeTone.backdrop, opacity: 0.28 } : undefined}
+        style={
+          activeTone
+            ? { backgroundColor: activeTone.backdrop, opacity: 0.28 }
+            : undefined
+        }
       />
 
-      <h1 ref={titleRef} className="relative text-center transition-transform duration-500 ease-out">
-        <span className="block text-3xl font-light tracking-tight md:text-5xl" aria-label={leadText}>
+      <h1
+        ref={titleRef}
+        className="relative text-center transition-transform duration-500 ease-out"
+      >
+        <span
+          className="block text-3xl font-light tracking-tight md:text-5xl"
+          aria-label={leadText}
+        >
           {leadText.split("").map((c, i) => (
-            <span key={i} aria-hidden className="animate-fade" style={{ animationDelay: d(200 + i * 55) }}>
+            <span
+              key={i}
+              aria-hidden
+              className="animate-fade"
+              style={{ animationDelay: d(200 + i * 55) }}
+            >
               {c}
             </span>
           ))}
@@ -163,7 +200,10 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
               rot="-12deg"
               delay={embedded ? 680 : 1250}
               className="bg-sky"
-              style={{ left: mobile ? "4%" : `calc(50% - ${cardW * 3.15}px)`, top: mobile ? -36 : -cardH * 0.12 }}
+              style={{
+                left: mobile ? "4%" : `calc(50% - ${cardW * 3.15}px)`,
+                top: mobile ? -36 : -cardH * 0.12,
+              }}
             >
               Up to {maxDiscount}% off
             </Sticker>
@@ -174,7 +214,10 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
               rot="11deg"
               delay={embedded ? 760 : 1350}
               className="bg-marigold"
-              style={{ right: mobile ? "4%" : `calc(50% - ${cardW * 3.1}px)`, top: mobile ? -32 : -cardH * 0.02 }}
+              style={{
+                right: mobile ? "4%" : `calc(50% - ${cardW * 3.1}px)`,
+                top: mobile ? -32 : -cardH * 0.02,
+              }}
             >
               {newCount} new arrivals
             </Sticker>
@@ -210,16 +253,17 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
                 {/* idle drift */}
                 <span
                   className="block size-full animate-float"
-                  style={{ animationDelay: d(1600 + i * 450), animationDuration: `${5 + (i % 3)}s` }}
+                  style={{
+                    animationDelay: d(1600 + i * 450),
+                    animationDuration: `${5 + (i % 3)}s`,
+                  }}
                 >
                   {/* fan opens while the stage is hovered */}
                   <span
                     className="block size-full transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/stage:[transform:translateX(var(--spread))]"
                     style={{ "--spread": `${s.spread}px` }}
                   >
-                    <span
-                      className="relative block size-full overflow-hidden rounded-[18px] bg-line shadow-[0_18px_40px_-12px_rgba(0,0,0,0.35)] ring-1 ring-black/5 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-translate-y-5 group-hover:rotate-[-2deg] group-hover:scale-[1.05] group-hover:shadow-[0_34px_60px_-18px_rgba(0,0,0,0.45)] group-focus-visible:-translate-y-5"
-                    >
+                    <span className="relative block size-full overflow-hidden rounded-[18px] bg-line shadow-[0_18px_40px_-12px_rgba(0,0,0,0.35)] ring-1 ring-black/5 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-translate-y-5 group-hover:rotate-[-2deg] group-hover:scale-[1.05] group-hover:shadow-[0_34px_60px_-18px_rgba(0,0,0,0.45)] group-focus-visible:-translate-y-5">
                       <img
                         src={coverImage(product, 440)}
                         alt=""
@@ -234,8 +278,12 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
                         Buy now
                       </span>
                       <span className="absolute inset-x-2 bottom-2 hidden translate-y-2 rounded-xl bg-white/95 px-2.5 py-2 text-left opacity-0 shadow-md transition duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 md:block">
-                        <span className="block truncate text-[11px] font-medium leading-tight">{displayName(product)}</span>
-                        <span className="block text-[11px] tabular-nums text-muted">{formatPrice(final)}</span>
+                        <span className="block truncate text-[11px] font-medium leading-tight">
+                          {displayName(product)}
+                        </span>
+                        <span className="block text-[11px] tabular-nums text-muted">
+                          {formatPrice(final)}
+                        </span>
                       </span>
                     </span>
                   </span>
@@ -251,7 +299,9 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
         style={{ animationDelay: d(1100) }}
       >
         {description && (
-          <p className="max-w-[300px] text-sm leading-snug text-ink/70">{description}</p>
+          <p className="max-w-[300px] text-sm leading-snug text-ink/70">
+            {description}
+          </p>
         )}
         <div className="flex flex-wrap justify-center gap-2">
           <HeroAction
@@ -281,7 +331,10 @@ export default function OffDaysHero({ products, config, onOpen, embedded = false
           {[0, 1].map((copy) => (
             <div key={copy} className="flex shrink-0 items-center">
               {[...ticker, ...ticker].map((t, i) => (
-                <span key={i} className="flex items-center gap-6 px-3 text-[11px] uppercase tracking-[0.2em] text-ink/60">
+                <span
+                  key={i}
+                  className="flex items-center gap-6 px-3 text-[11px] uppercase tracking-[0.2em] text-ink/60"
+                >
                   {t}
                   <span className="size-1 rounded-full bg-brand" />
                 </span>
