@@ -9,6 +9,7 @@ import authRoutes from './routes/authRoutes.js';
 import cartRoutes from './routes/cartRoutes.js';
 import collectionRoutes from './routes/collectionRoutes.js';
 import heroConfigRoutes from './routes/heroConfigRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -78,6 +79,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/collections', collectionRoutes);
 app.use('/api/hero-config', heroConfigRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Start HTTP Server
 app.listen(PORT, () => {

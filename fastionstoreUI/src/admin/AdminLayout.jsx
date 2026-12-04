@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   AlertTriangle,
@@ -16,6 +16,12 @@ import {
   X,
 } from "lucide-react";
 import { clearAuth, getUser } from "../utils/auth";
+import { subscribeTabEvents } from "../utils/tabSync";
+import {
+  clearAdminNotifications,
+  fetchAdminNotifications,
+  getCachedAdminNotifications,
+} from "../services/notificationService";
 import { useProducts } from "../context/ProductContext";
 import { useToast } from "../context/ToastContext";
 
@@ -45,8 +51,60 @@ const AdminLayout = () => {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const location = useLocation();
   const { products } = useProducts();
-  const { notifications = [], clearNotifications } = useToast();
+  const { notifications: localNotifications = [], clearNotifications } = useToast();
+  const [serverNotifs, setServerNotifs] = useState(getCachedAdminNotifications);
+  const [serverSupported, setServerSupported] = useState(null);
   const currentUser = getUser();
+
+  const refreshNotifications = useCallback(async () => {
+    const res = await fetchAdminNotifications();
+    if (res.supported === true && Array.isArray(res.notifications)) {
+      setServerSupported(true);
+      setServerNotifs(res.notifications);
+    } else if (res.supported === false) {
+      setServerSupported(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshNotifications();
+  }, [location.pathname, refreshNotifications]);
+
+  useEffect(() => {
+    const syncVisible = () => {
+      if (document.visibilityState === "visible") refreshNotifications();
+    };
+    const intervalId = window.setInterval(syncVisible, 20_000);
+    window.addEventListener("heroConfigUpdated", refreshNotifications);
+    const unsubscribe = subscribeTabEvents(
+      {
+        PRODUCTS_UPDATED: refreshNotifications,
+        COLLECTIONS_UPDATED: refreshNotifications,
+        ADMIN_NOTIFS_UPDATED: (list) => {
+          if (Array.isArray(list)) setServerNotifs(list);
+          else refreshNotifications();
+        },
+      },
+      { onFocus: syncVisible },
+    );
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("heroConfigUpdated", refreshNotifications);
+      unsubscribe();
+    };
+  }, [refreshNotifications]);
+
+  const notifications = useMemo(() => {
+    if (serverSupported === false) return localNotifications;
+    if (serverSupported === true) return serverNotifs;
+    return serverNotifs.length > 0 ? serverNotifs : localNotifications;
+  }, [serverSupported, serverNotifs, localNotifications]);
+
+  const handleClearNotifications = async () => {
+    setServerNotifs([]);
+    clearNotifications();
+    await clearAdminNotifications();
+  };
 
   const lowStockCount = useMemo(
     () =>
@@ -276,7 +334,7 @@ const AdminLayout = () => {
                         {notifications.length > 0 && (
                           <button
                             type="button"
-                            onClick={clearNotifications}
+                            onClick={handleClearNotifications}
                             className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-muted hover:bg-canvas hover:text-brand"
                           >
                             <Trash2 size={12} /> Clear

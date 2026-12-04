@@ -1,4 +1,5 @@
 import HeroConfig from '../models/HeroConfig.js';
+import { logAdminNotification } from './notificationController.js';
 
 export const DEFAULT_HERO_SLIDES = [
   {
@@ -253,6 +254,13 @@ export const updateHeroConfig = async (req, res) => {
     };
     invalidateHeroCache();
 
+    await logAdminNotification({
+      title: 'Drop Studio Published',
+      message: 'Updated homepage Drop studio configuration',
+      type: 'success',
+      actorId: req.user?.id || '',
+    });
+
     return res.status(200).json({
       success: true,
       message: "Hero configuration updated successfully in backend database!",
@@ -311,6 +319,13 @@ export const resetHeroConfig = async (req, res) => {
 
     inMemoryHeroConfig = JSON.parse(JSON.stringify(DEFAULT_MASTER_CONFIG));
     invalidateHeroCache();
+
+    await logAdminNotification({
+      title: 'Drop Studio Reset',
+      message: 'Reset homepage Drop studio content to defaults',
+      type: 'info',
+      actorId: req.user?.id || '',
+    });
 
     return res.status(200).json({
       success: true,

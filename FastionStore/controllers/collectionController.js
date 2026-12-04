@@ -1,4 +1,5 @@
 import Collection from '../models/Collection.js';
+import { logAdminNotification } from './notificationController.js';
 
 export const defaultCollections = [
   {
@@ -152,11 +153,23 @@ export const createCollection = async (req, res) => {
       await newCollection.save();
       inMemoryCollections.push(newCollection.toObject());
       invalidateCollectionCache();
+      await logAdminNotification({
+        title: 'Collection Added',
+        message: `Created collection "${name}"`,
+        type: 'success',
+        actorId: req.user?.id || '',
+      });
       return res.status(201).json({ message: "Collection created successfully", collection: newCollection });
     } catch (dbErr) {
       console.warn("MongoDB Collection save warning, kept in memory store:", dbErr.message);
       inMemoryCollections.push(collectionData);
       invalidateCollectionCache();
+      await logAdminNotification({
+        title: 'Collection Added',
+        message: `Created collection "${name}"`,
+        type: 'success',
+        actorId: req.user?.id || '',
+      });
       return res.status(201).json({ message: "Collection created successfully", collection: collectionData });
     }
   } catch (error) {
@@ -208,6 +221,12 @@ export const updateCollection = async (req, res) => {
     }
 
     invalidateCollectionCache();
+    await logAdminNotification({
+      title: 'Collection Updated',
+      message: `Updated collection "${updated.name || 'collection'}"`,
+      type: 'success',
+      actorId: req.user?.id || '',
+    });
     res.status(200).json({ message: "Collection updated successfully", collection: updated });
   } catch (error) {
     console.error("Error updating collection:", error);
@@ -219,14 +238,24 @@ export const updateCollection = async (req, res) => {
 export const deleteCollection = async (req, res) => {
   try {
     const { id } = req.params;
+    let deletedDoc = null;
     try {
-      await Collection.findByIdAndDelete(id);
+      deletedDoc = await Collection.findByIdAndDelete(id).lean();
     } catch (dbErr) {
       // ignore
     }
 
+    const memTarget = inMemoryCollections.find(c => c._id === id || String(c._id) === String(id));
     inMemoryCollections = inMemoryCollections.filter(c => c._id !== id && String(c._id) !== String(id));
     invalidateCollectionCache();
+
+    await logAdminNotification({
+      title: 'Collection Deleted',
+      message: `Deleted collection "${deletedDoc?.name || memTarget?.name || 'collection'}"`,
+      type: 'info',
+      actorId: req.user?.id || '',
+    });
+
     res.status(200).json({ message: "Collection deleted successfully" });
   } catch (error) {
     console.error("Error deleting collection:", error);
@@ -245,6 +274,12 @@ export const resetDefaultCollections = async (req, res) => {
     }
     inMemoryCollections = JSON.parse(JSON.stringify(defaultCollections));
     invalidateCollectionCache();
+    await logAdminNotification({
+      title: 'Collections Reset',
+      message: 'Restored default store collections',
+      type: 'info',
+      actorId: req.user?.id || '',
+    });
     res.status(200).json({ message: "Collections reset to defaults successfully", collections: inMemoryCollections });
   } catch (error) {
     console.error("Error resetting collections:", error);

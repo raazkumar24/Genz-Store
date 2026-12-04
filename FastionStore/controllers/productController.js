@@ -1,5 +1,6 @@
 import Product from "../models/Product.js";
 import { defaultProducts } from "../data/defaultProducts.js";
+import { logAdminNotification } from "./notificationController.js";
 
 // In-memory working copy initialized with default products
 let inMemoryProducts = JSON.parse(JSON.stringify(defaultProducts));
@@ -445,11 +446,23 @@ export const addProduct = async (req, res) => {
       await product.save();
       inMemoryProducts.unshift(product.toObject());
       invalidateProductCache();
+      await logAdminNotification({
+        title: 'Product Added',
+        message: `Added "${productPayload.name}" to catalog`,
+        type: 'success',
+        actorId: req.user?.id || '',
+      });
       return res.status(201).json({ message: 'Product added successfully 🎉', product });
     } catch (dbErr) {
       console.warn("MongoDB Product save warning, kept in memory store:", dbErr.message);
       inMemoryProducts.unshift(productPayload);
       invalidateProductCache();
+      await logAdminNotification({
+        title: 'Product Added',
+        message: `Added "${productPayload.name}" to catalog`,
+        type: 'success',
+        actorId: req.user?.id || '',
+      });
       return res.status(201).json({ message: 'Product added successfully 🎉', product: productPayload });
     }
   } catch (error) {
@@ -532,6 +545,12 @@ export const updateProduct = async (req, res) => {
     }
 
     invalidateProductCache();
+    await logAdminNotification({
+      title: 'Product Updated',
+      message: `Updated "${updatedProduct.name || 'product'}"`,
+      type: 'success',
+      actorId: req.user?.id || '',
+    });
     res.json({ message: 'Product updated successfully 🎉', product: updatedProduct });
   } catch (error) {
     res.status(500).json({ message: 'Error updating product ❌', error: error.message });
@@ -542,15 +561,24 @@ export const deleteProduct = async (req, res) => {
   const productId = req.params.id;
 
   try {
+    let deletedDoc = null;
     try {
-      await Product.findByIdAndDelete(productId);
+      deletedDoc = await Product.findByIdAndDelete(productId).lean();
     } catch (dbErr) {
       // ignore
     }
 
-    const initialLen = inMemoryProducts.length;
+    const memTarget = inMemoryProducts.find(p => p._id === productId || String(p._id) === String(productId));
     inMemoryProducts = inMemoryProducts.filter(p => p._id !== productId && String(p._id) !== String(productId));
     invalidateProductCache();
+
+    const deletedName = deletedDoc?.name || memTarget?.name || 'product';
+    await logAdminNotification({
+      title: 'Product Removed',
+      message: `Removed "${deletedName}" from catalog`,
+      type: 'info',
+      actorId: req.user?.id || '',
+    });
 
     res.json({ message: 'Product deleted successfully' });
   } catch (error) {
