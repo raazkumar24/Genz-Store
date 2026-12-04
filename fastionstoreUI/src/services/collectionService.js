@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_URL } from './api';
+import { emitTabEvent } from '../utils/tabSync';
 
 const COLLECTIONS_CACHE_KEY = "genz_collections_cache";
 
@@ -7,7 +8,7 @@ const getAuthHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
 });
 
-const notifyCollectionsUpdated = (list) => {
+const notifyCollectionsUpdated = (list, { broadcast = false } = {}) => {
   if (Array.isArray(list)) {
     try {
       localStorage.setItem(COLLECTIONS_CACHE_KEY, JSON.stringify(list));
@@ -15,6 +16,7 @@ const notifyCollectionsUpdated = (list) => {
       // Ignore storage errors
     }
     window.dispatchEvent(new CustomEvent("collectionsUpdated", { detail: list }));
+    if (broadcast) emitTabEvent("COLLECTIONS_UPDATED", list);
   }
 };
 
@@ -94,11 +96,11 @@ export const DEFAULT_COLLECTIONS = [
   }
 ];
 
-export const fetchAllCollections = async () => {
+export const fetchAllCollections = async ({ broadcast = false } = {}) => {
   try {
     const response = await axios.get(`${API_URL}/collections`);
     if (Array.isArray(response.data)) {
-      notifyCollectionsUpdated(response.data);
+      notifyCollectionsUpdated(response.data, { broadcast });
       return response.data;
     }
     return response.data;
@@ -116,7 +118,7 @@ export const createCollection = async (collectionData) => {
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     },
   });
-  await fetchAllCollections();
+  await fetchAllCollections({ broadcast: true });
   return response.data;
 };
 
@@ -128,7 +130,7 @@ export const updateCollection = async (id, collectionData) => {
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     },
   });
-  await fetchAllCollections();
+  await fetchAllCollections({ broadcast: true });
   return response.data;
 };
 
@@ -136,7 +138,7 @@ export const deleteCollection = async (id) => {
   const response = await axios.delete(`${API_URL}/collections/${id}`, {
     headers: getAuthHeaders(),
   });
-  await fetchAllCollections();
+  await fetchAllCollections({ broadcast: true });
   return response.data;
 };
 
@@ -144,6 +146,6 @@ export const resetDefaultCollections = async () => {
   const response = await axios.post(`${API_URL}/collections/reset`, {}, {
     headers: getAuthHeaders(),
   });
-  await fetchAllCollections();
+  await fetchAllCollections({ broadcast: true });
   return response.data;
 };

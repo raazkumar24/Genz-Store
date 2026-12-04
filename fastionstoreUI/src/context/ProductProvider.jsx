@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { ProductContext } from "./ProductContext";
 import { fetchAllProducts } from "../services/productService";
+import { subscribeTabEvents } from "../utils/tabSync";
 
 // The API sleeps on Render's free tier, so the last catalogue is kept locally and
 // shown instantly while a fresh copy loads in the background.
@@ -55,6 +56,11 @@ export const ProductProvider = ({ children }) => {
 
   useEffect(() => {
     loadProducts();
+    return subscribeTabEvents({
+      PRODUCTS_UPDATED: () => {
+        loadProducts();
+      },
+    });
   }, [loadProducts]);
 
   // Keep the cache in step with the API and with admin edits made in this tab.

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_URL } from './api';
+import { emitTabEvent } from '../utils/tabSync';
 
 // Attach JWT token from localStorage for protected admin APIs
 const getAuthHeaders = () => ({
@@ -32,6 +33,7 @@ export const createProduct = async (productData) => {
       ...getAuthHeaders(),
     },
   });
+  emitTabEvent('PRODUCTS_UPDATED');
   return response.data;
 };
 
@@ -39,6 +41,7 @@ export const updateProduct = async (productId, productData) => {
   const response = await axios.put(`${API_URL}/products/${productId}`, productData, {
     headers: getAuthHeaders(),
   });
+  emitTabEvent('PRODUCTS_UPDATED');
   return response.data;
 };
 
@@ -46,5 +49,6 @@ export const deleteProduct = async (productId) => {
   const response = await axios.delete(`${API_URL}/products/${productId}`, {
     headers: getAuthHeaders(),
   });
+  emitTabEvent('PRODUCTS_UPDATED');
   return response.data;
 };

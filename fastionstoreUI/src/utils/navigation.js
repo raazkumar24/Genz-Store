@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchAllCollections, getCachedCollections } from "../services/collectionService";
 import { formatHeroImageUrl } from "../services/heroShowcaseService";
 import { optimiseImage } from "../components/drop/adapt";
+import { subscribeTabEvents } from "./tabSync";
 
 const TONES = ["bg-cloud", "bg-lilac", "bg-mint", "bg-butter", "bg-blush"];
 
@@ -75,9 +76,22 @@ export const useCollectionsNav = () => {
       if (Array.isArray(e.detail)) setLinks(mapCollections(e.detail));
     };
     window.addEventListener("collectionsUpdated", onUpdate);
+    const unsubscribe = subscribeTabEvents(
+      {
+        COLLECTIONS_UPDATED: (list) => {
+          if (Array.isArray(list)) setLinks(mapCollections(list));
+        },
+        STORAGE: () => {
+          const cached = getCachedCollections();
+          if (Array.isArray(cached)) setLinks(mapCollections(cached));
+        },
+      },
+      { storageKeys: ["genz_collections_cache"] },
+    );
     return () => {
       alive = false;
       window.removeEventListener("collectionsUpdated", onUpdate);
+      unsubscribe();
     };
   }, []);
 

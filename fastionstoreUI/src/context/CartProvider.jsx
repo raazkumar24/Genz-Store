@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { CartContext } from "./CartContext";
 import { useToast } from "./ToastContext";
 import { displayName } from "../components/drop/adapt";
+import { emitTabEvent, subscribeTabEvents } from "../utils/tabSync";
 import {
   addToCartAPI,
   updateCartAPI,
@@ -92,6 +93,8 @@ export const CartProvider = ({ children }) => {
 
   // Track if backend sync is in-flight to avoid double calls
   const syncTimeout = useRef(null);
+  const hasMountedRef = useRef(false);
+  const skipBroadcastRef = useRef(false);
 
   // ─── Save to localStorage whenever cartItems changes ───────────────────────
   useEffect(() => {
@@ -101,6 +104,16 @@ export const CartProvider = ({ children }) => {
     } catch (e) {
       console.error("Failed to save cart to localStorage", e);
     }
+
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    if (skipBroadcastRef.current) {
+      skipBroadcastRef.current = false;
+      return;
+    }
+    emitTabEvent("CART_UPDATED", cartItems);
   }, [cartItems]);
 
   const syncFromBackend = useCallback(async () => {
@@ -137,36 +150,50 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     syncFromBackend();
 
+    const clearOnLogout = () => {
+      skipBroadcastRef.current = true;
+      setCartItems([]);
+      try {
+        localStorage.removeItem("genz_cart");
+        localStorage.removeItem("fashionstore_cart");
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
     const handleAuthChange = () => {
       const token = localStorage.getItem("token");
       if (token) {
         syncFromBackend();
       } else {
-        // User logged out — clear cart
-        setCartItems([]);
-        try {
-          localStorage.removeItem("genz_cart");
-          localStorage.removeItem("fashionstore_cart");
-        } catch (e) {
-          console.error(e);
-        }
+        clearOnLogout();
       }
     };
 
     window.addEventListener("authChange", handleAuthChange);
-    return () => window.removeEventListener("authChange", handleAuthChange);
-  }, [syncFromBackend]);
+    const unsubscribe = subscribeTabEvents(
+      {
+        AUTH_LOGIN: () => syncFromBackend(),
+        AUTH_LOGOUT: clearOnLogout,
+        CART_UPDATED: (items) => {
+          if (Array.isArray(items)) {
+            skipBroadcastRef.current = true;
+            setCartItems(items.map(normalizeCartItem).filter(Boolean));
+          }
+        },
+        STORAGE: () => {
+          skipBroadcastRef.current = true;
+          setCartItems(loadSavedCart());
+        },
+      },
+      { storageKeys: ["genz_cart", "fashionstore_cart"] },
+    );
 
-  // ─── Sync across tabs / windows ─────────────────────────────────────────────
-  useEffect(() => {
-    const handleStorage = (e) => {
-      if (e.key === "genz_cart" || e.key === "fashionstore_cart") {
-        setCartItems(loadSavedCart());
-      }
+    return () => {
+      window.removeEventListener("authChange", handleAuthChange);
+      unsubscribe();
     };
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
+  }, [syncFromBackend]);
 
   // ─── Debounced backend sync ──────────────────────────────────────────────────
   const debouncedSync = useCallback((items) => {

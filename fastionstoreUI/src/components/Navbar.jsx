@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowUpRight, Heart, LogOut, Search, Shield, User, X } from "lucide-react";
 import { clearAuth, getStoredUser, isAdminUser, isLoggedIn as hasAuthToken } from "../utils/auth";
+import { subscribeTabEvents } from "../utils/tabSync";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import SearchModal from "./SearchModal";
@@ -99,11 +100,18 @@ const Navbar = () => {
   useEffect(() => {
     const sync = () =>
       setAuth({ loggedIn: hasAuthToken(), admin: isAdminUser(), user: getStoredUser() });
-    window.addEventListener("storage", sync);
     window.addEventListener("authChange", sync);
+    const unsubscribe = subscribeTabEvents(
+      {
+        AUTH_LOGIN: sync,
+        AUTH_LOGOUT: sync,
+        STORAGE: sync,
+      },
+      { storageKeys: ["token", "role", "user"], onFocus: sync },
+    );
     return () => {
-      window.removeEventListener("storage", sync);
       window.removeEventListener("authChange", sync);
+      unsubscribe();
     };
   }, []);
 

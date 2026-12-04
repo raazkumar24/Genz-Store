@@ -1,17 +1,23 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { WishlistContext } from "./WishlistContext";
 import { useToast } from "./ToastContext";
 import { displayName } from "../components/drop/adapt";
+import { emitTabEvent, subscribeTabEvents } from "../utils/tabSync";
+
+const readWishlist = () => {
+  try {
+    const saved = localStorage.getItem("genz_wishlist");
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_e) {
+    return [];
+  }
+};
 
 export const WishlistProvider = ({ children }) => {
-  const [wishlist, setWishlist] = useState(() => {
-    try {
-      const saved = localStorage.getItem("genz_wishlist");
-      return saved ? JSON.parse(saved) : [];
-    } catch (_e) {
-      return [];
-    }
-  });
+  const [wishlist, setWishlist] = useState(readWishlist);
+  const hasMountedRef = useRef(false);
+  const skipBroadcastRef = useRef(false);
 
   const { addToast } = useToast();
 
@@ -21,7 +27,35 @@ export const WishlistProvider = ({ children }) => {
     } catch (_e) {
       console.error("Failed to save wishlist to localStorage", _e);
     }
+
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    if (skipBroadcastRef.current) {
+      skipBroadcastRef.current = false;
+      return;
+    }
+    emitTabEvent("WISHLIST_UPDATED", wishlist);
   }, [wishlist]);
+
+  useEffect(() => {
+    return subscribeTabEvents(
+      {
+        WISHLIST_UPDATED: (items) => {
+          if (Array.isArray(items)) {
+            skipBroadcastRef.current = true;
+            setWishlist(items);
+          }
+        },
+        STORAGE: () => {
+          skipBroadcastRef.current = true;
+          setWishlist(readWishlist());
+        },
+      },
+      { storageKeys: ["genz_wishlist"] },
+    );
+  }, []);
 
   const toggleWishlist = (product) => {
     if (!product || !product._id) return;

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { Mail, Shield, User as UserIcon, LogOut, Settings, Package, Info } from 'lucide-react';
 import { getStoredUser, getUserRole, isLoggedIn, clearAuth } from '../utils/auth';
+import { subscribeTabEvents } from '../utils/tabSync';
 import { BackButton } from '../components/ui';
 
 /**
@@ -10,14 +11,39 @@ import { BackButton } from '../components/ui';
  * - Provides admin navigation shortcut for administrative accounts
  * - Clears session storage upon logout
  */
+const readSession = () => ({
+    loggedIn: isLoggedIn(),
+    user: getStoredUser(),
+    role: getUserRole() || 'user',
+});
+
 const User = () => {
+    const [session, setSession] = useState(readSession);
+
+    useEffect(() => {
+        const sync = () => setSession(readSession());
+        window.addEventListener('authChange', sync);
+        const unsubscribe = subscribeTabEvents(
+            {
+                AUTH_LOGIN: sync,
+                AUTH_LOGOUT: sync,
+                STORAGE: sync,
+            },
+            { storageKeys: ['token', 'role', 'user'], onFocus: sync },
+        );
+        return () => {
+            window.removeEventListener('authChange', sync);
+            unsubscribe();
+        };
+    }, []);
+
     // Redirect unauthenticated visitors to login
-    if (!isLoggedIn()) {
+    if (!session.loggedIn) {
         return <Navigate to="/login" replace />;
     }
 
-    const user = getStoredUser();
-    const role = getUserRole() || 'user';
+    const user = session.user;
+    const role = session.role;
     const isAdmin = role.toLowerCase() === 'admin';
 
     // Display name: prefer name, fallback to email prefix

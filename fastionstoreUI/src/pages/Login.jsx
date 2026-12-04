@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { ArrowRight, Loader2, Lock, Mail } from "lucide-react";
 import { API_URL } from "../services/api";
+import { isAdminUser, isLoggedIn, setAuth } from "../utils/auth";
+import { subscribeTabEvents } from "../utils/tabSync";
 import AuthLayout, { Field, FormAlert } from "../components/AuthLayout";
 
 const LOGIN_API_URL = `${API_URL}/auth/login`;
@@ -14,6 +16,19 @@ const Login = () => {
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // If the user logs in from another tab while this tab sits on /login, follow through.
+  useEffect(() => {
+    const redirectIfLoggedIn = () => {
+      if (isLoggedIn()) {
+        navigate(isAdminUser() ? "/admin/products" : "/", { replace: true });
+      }
+    };
+    return subscribeTabEvents(
+      { AUTH_LOGIN: redirectIfLoggedIn, STORAGE: redirectIfLoggedIn },
+      { storageKeys: ["token"], onFocus: redirectIfLoggedIn },
+    );
+  }, [navigate]);
 
   const onChange = (e) => {
     const { name, value } = e.target;
@@ -42,10 +57,7 @@ const Login = () => {
         password: form.password,
       });
       const { token, user } = data;
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(user));
-      localStorage.setItem("role", user.role);
-      window.dispatchEvent(new Event("authChange"));
+      setAuth({ token, user });
       navigate(user.role === "admin" ? "/admin/products" : "/");
     } catch (err) {
       setApiError(err.response?.data?.message || "Login failed. Check your email and password.");
