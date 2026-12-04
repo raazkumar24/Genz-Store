@@ -73,6 +73,12 @@ const LETTER_BG_SWATCHES = [
   "#141414",
 ];
 
+const DAYOFF_PRESETS = [
+  { name: "Morning 09:00", path: "/lookbook/dayoff-morning.webp" },
+  { name: "Afternoon 13:30", path: "/lookbook/dayoff-afternoon.webp" },
+  { name: "Evening 18:00", path: "/lookbook/dayoff-evening.webp" },
+];
+
 const LOOKBOOK_PRESETS = {
   winter: {
     label: "Winter drops",
@@ -88,8 +94,7 @@ const LOOKBOOK_PRESETS = {
         title: "Simple casual",
         subtitle: "Monochrome heavyweight fleece for effortless layering.",
         buttonText: "Shop this look",
-        image:
-          "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=85",
+        image: "/lookbook/dayoff-morning.webp",
         link: "/collections/oversized-tees",
       },
       {
@@ -99,8 +104,7 @@ const LOOKBOOK_PRESETS = {
         title: "Weekend hangout",
         subtitle: "Relaxed, breathable silhouettes for all-day movement.",
         buttonText: "Shop this look",
-        image:
-          "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1000&q=85",
+        image: "/lookbook/dayoff-afternoon.webp",
         link: "/new-arrivals",
       },
       {
@@ -110,8 +114,7 @@ const LOOKBOOK_PRESETS = {
         title: "Cozy anywhere",
         subtitle: "Wide-leg structure meets streetwear comfort.",
         buttonText: "Shop this look",
-        image:
-          "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=1000&q=85",
+        image: "/lookbook/dayoff-evening.webp",
         link: "/collections/hoodies",
       },
     ],
@@ -1994,6 +1997,7 @@ const HeroShowcaseEdit = () => {
                         fit="cover"
                         value={card.image}
                         onChange={(v) => handleCardChange(i, "image", v)}
+                        presets={DAYOFF_PRESETS}
                         products={products}
                       />
                     </div>

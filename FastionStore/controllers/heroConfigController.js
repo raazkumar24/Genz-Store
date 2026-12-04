@@ -86,8 +86,7 @@ export const DEFAULT_ARCHIVED_CATALOG = {
       title: "SIMPLE CASUAL HEAVY FLEECE",
       subtitle: "Hand-picked monochrome winter silhouettes for effortless studio layering.",
       buttonText: "SHOP THIS LOOK",
-      image:
-        "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=85",
+      image: "/lookbook/dayoff-morning.webp",
       link: "/collections/oversized-tees",
     },
     {
@@ -97,8 +96,7 @@ export const DEFAULT_ARCHIVED_CATALOG = {
       title: "WEEKEND HANGOUT EDIT",
       subtitle: "Relaxed breathable silhouettes engineered for all-day movement.",
       buttonText: "SHOP THIS LOOK",
-      image:
-        "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1000&q=85",
+      image: "/lookbook/dayoff-afternoon.webp",
       link: "/new-arrivals",
     },
     {
@@ -108,8 +106,7 @@ export const DEFAULT_ARCHIVED_CATALOG = {
       title: "COZY ANYWHERE PLEATS",
       subtitle: "Tailored wide-leg architecture meets streetwear comfort.",
       buttonText: "SHOP THIS LOOK",
-      image:
-        "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=1000&q=85",
+      image: "/lookbook/dayoff-evening.webp",
       link: "/collections/hoodies",
     },
   ],

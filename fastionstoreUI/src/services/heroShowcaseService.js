@@ -116,8 +116,7 @@ export const DEFAULT_ARCHIVED_CATALOG = {
       title: "SIMPLE CASUAL HEAVY FLEECE",
       subtitle: "Hand-picked monochrome winter silhouettes for effortless studio layering.",
       buttonText: "SHOP THIS LOOK",
-      image:
-        "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=85",
+      image: "/lookbook/dayoff-morning.webp",
       link: "/collections/oversized-tees",
     },
     {
@@ -127,8 +126,7 @@ export const DEFAULT_ARCHIVED_CATALOG = {
       title: "WEEKEND HANGOUT EDIT",
       subtitle: "Relaxed breathable silhouettes engineered for all-day movement.",
       buttonText: "SHOP THIS LOOK",
-      image:
-        "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1000&q=85",
+      image: "/lookbook/dayoff-afternoon.webp",
       link: "/new-arrivals",
     },
     {
@@ -138,8 +136,7 @@ export const DEFAULT_ARCHIVED_CATALOG = {
       title: "COZY ANYWHERE PLEATS",
       subtitle: "Tailored wide-leg architecture meets streetwear comfort.",
       buttonText: "SHOP THIS LOOK",
-      image:
-        "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=1000&q=85",
+      image: "/lookbook/dayoff-evening.webp",
       link: "/collections/hoodies",
     },
   ],
@@ -289,11 +286,27 @@ const extractLetterHero = (raw) => {
   return DEFAULT_LETTER_HERO;
 };
 
+const LEGACY_DAYOFF_IMAGE_MAP = {
+  "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=85":
+    "/lookbook/dayoff-morning.webp",
+  "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1000&q=85":
+    "/lookbook/dayoff-afternoon.webp",
+  "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=1000&q=85":
+    "/lookbook/dayoff-evening.webp",
+};
+
 /**
  * Sanitizes and fills any missing fields with defaults
  */
 const sanitizeConfig = (raw) => {
   if (!raw || typeof raw !== 'object') return DEFAULT_MASTER_CONFIG;
+  const rawCards =
+    Array.isArray(raw.archivedCatalog?.cards) && raw.archivedCatalog.cards.length > 0
+      ? raw.archivedCatalog.cards.map((card) => ({
+          ...card,
+          image: LEGACY_DAYOFF_IMAGE_MAP[card?.image] || card?.image || "",
+        }))
+      : DEFAULT_ARCHIVED_CATALOG.cards;
   return {
     slides: Array.isArray(raw.slides) && raw.slides.length > 0 ? raw.slides : DEFAULT_HERO_SLIDES,
     spotlight: { ...DEFAULT_HERO_SPOTLIGHT, ...(raw.spotlight || {}) },
@@ -301,10 +314,7 @@ const sanitizeConfig = (raw) => {
     archivedCatalog: {
       ...DEFAULT_ARCHIVED_CATALOG,
       ...(raw.archivedCatalog || {}),
-      cards:
-        Array.isArray(raw.archivedCatalog?.cards) && raw.archivedCatalog.cards.length > 0
-          ? raw.archivedCatalog.cards
-          : DEFAULT_ARCHIVED_CATALOG.cards,
+      cards: rawCards,
     },
     offDaysHero: extractOffDaysHero(raw),
     nextDrop: extractNextDrop(raw),
