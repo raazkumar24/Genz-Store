@@ -179,10 +179,10 @@ const DAYOFF_VISIBLE = 5;
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six"];
 
 const inputCls =
-  "w-full rounded-[16px] bg-canvas px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-black/5 placeholder:text-muted/70 focus:bg-white focus:outline-none focus:ring-ink";
+  "w-full min-w-0 rounded-[16px] bg-canvas px-3.5 py-2.5 text-sm font-medium text-ink ring-1 ring-black/5 placeholder:text-muted/70 focus:bg-white focus:outline-none focus:ring-ink sm:px-4";
 
 const Field = ({ label, hint, count, max, className = "", children }) => (
-  <label className={`block ${className}`}>
+  <label className={`block min-w-0 ${className}`}>
     <span className="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
       {label}
       {typeof count === "number" && (
@@ -201,13 +201,13 @@ const Field = ({ label, hint, count, max, className = "", children }) => (
 
 const Panel = ({ title, description, actions, children, className = "" }) => (
   <section
-    className={`rounded-[26px] bg-white p-5 ring-1 ring-black/5 sm:p-6 ${className}`}
+    className={`min-w-0 rounded-[22px] bg-white p-4 ring-1 ring-black/5 sm:rounded-[26px] sm:p-6 ${className}`}
   >
     {(title || actions) && (
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 sm:mb-5">
+        <div className="min-w-0 flex-1">
           {title && (
-            <h3 className="text-xl font-bold tracking-tight">{title}</h3>
+            <h3 className="text-lg font-bold tracking-tight sm:text-xl">{title}</h3>
           )}
           {description && (
             <p className="mt-0.5 text-xs text-muted sm:text-sm">
@@ -299,12 +299,12 @@ const ImageField = ({
   };
 
   return (
-    <div>
+    <div className="min-w-0">
       <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted">
         {label}
       </span>
-      <div className="flex gap-3">
-        <span className="grid h-28 w-24 shrink-0 place-items-center overflow-hidden rounded-[16px] bg-line">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <span className="grid h-24 w-20 shrink-0 place-items-center overflow-hidden rounded-[16px] bg-line sm:h-28 sm:w-24">
           {value ? (
             <img
               src={formatHeroImageUrl(value)}
@@ -417,14 +417,14 @@ const ImageField = ({
 };
 
 const LivePreview = ({ children, note }) => (
-  <div className="overflow-hidden rounded-[26px] bg-canvas ring-1 ring-black/5">
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-4 py-3 sm:gap-3 sm:px-5">
+  <div className="overflow-hidden rounded-[22px] bg-canvas ring-1 ring-black/5 sm:rounded-[26px]">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line bg-white px-4 py-3 sm:px-5">
       <span className="flex shrink-0 items-center gap-2 text-xs font-semibold">
         <Eye size={14} className="text-brand" /> Storefront preview
       </span>
-      {note && <span className="min-w-0 truncate text-xs text-muted">{note}</span>}
+      {note && <span className="min-w-0 text-xs leading-snug text-muted sm:truncate">{note}</span>}
     </div>
-    <div className="relative overflow-hidden py-6">{children}</div>
+    <div className="relative overflow-hidden py-4 sm:py-6">{children}</div>
   </div>
 );
 
@@ -443,15 +443,15 @@ const MoodsPreview = ({ slides = [], activeIndex, onSelect }) => {
   const word = (s) => softCase(s.tag || s.badge || "Mood").split(/\s+/)[0];
 
   return (
-    <div className="relative mx-auto max-w-6xl px-6 py-6 font-outfit">
+    <div className="relative mx-auto max-w-6xl px-3 py-4 font-outfit sm:px-6 sm:py-6">
       <p
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none text-center text-[14vw] font-black uppercase leading-none tracking-[-0.05em] text-ink/[0.045]"
+        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none text-center text-[18vw] font-black uppercase leading-none tracking-[-0.05em] text-ink/[0.045] sm:text-[14vw]"
       >
         {word(mood)}
       </p>
 
-      <div className="relative grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_auto_1fr]">
+      <div className="relative grid grid-cols-1 items-center gap-6 sm:gap-8 md:grid-cols-[1fr_auto_1fr]">
         <div className="text-center md:text-left">
           <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-muted">
             Style it up
@@ -467,7 +467,7 @@ const MoodsPreview = ({ slides = [], activeIndex, onSelect }) => {
           </p>
         </div>
 
-        <div className="relative mx-auto aspect-[3/4] w-52 sm:w-60">
+        <div className="relative mx-auto aspect-[3/4] w-44 sm:w-56 md:w-60">
           {moods.map((m, i) => {
             const offset = i - active;
             return (
@@ -544,7 +544,7 @@ const LetterHeroPreview = ({ products = [], config }) => {
       : DEFAULT_LETTER_HERO.letters;
 
   return (
-    <div className="relative flex flex-col items-center px-6 py-8 text-center font-outfit">
+    <div className="relative flex flex-col items-center px-3 py-5 text-center font-outfit sm:px-6 sm:py-8">
       <div
         className="relative grid w-full max-w-[440px] items-center gap-2.5 sm:gap-3.5"
         style={{ gridTemplateColumns: `repeat(${letters.length}, minmax(0, 1fr))` }}
@@ -632,28 +632,28 @@ const OffDaysHeroPreview = ({ products = [], config }) => {
     .filter(Boolean);
 
   return (
-    <div className="relative flex flex-col items-center px-6 pb-12 pt-4 text-center font-outfit">
-      <p className="text-2xl font-light tracking-tight sm:text-3xl">
+    <div className="relative flex flex-col items-center px-3 pb-8 pt-3 text-center font-outfit sm:px-6 sm:pb-12 sm:pt-4">
+      <p className="text-xl font-light tracking-tight sm:text-3xl">
         {hero.leadText || DEFAULT_OFF_DAYS_HERO.leadText}
       </p>
-      <h2 className="text-5xl font-bold uppercase leading-[0.9] tracking-[-0.03em] sm:text-7xl">
+      <h2 className="break-words text-4xl font-bold uppercase leading-[0.9] tracking-[-0.03em] sm:text-5xl md:text-7xl">
         {hero.headline || DEFAULT_OFF_DAYS_HERO.headline}
       </h2>
 
       {resolvedFan.length > 0 && (
-        <div className="relative mt-8 flex flex-wrap items-center justify-center gap-2 sm:flex-nowrap">
+        <div className="relative mt-6 flex max-w-full flex-wrap items-center justify-center gap-2 sm:mt-8 sm:flex-nowrap">
           {hero.showDiscountSticker !== false && maxDiscount > 0 && (
             <span className="-rotate-6 rounded-full bg-sky px-3 py-1 text-[10px] font-semibold text-white shadow-sm">
               Up to {maxDiscount}% off
             </span>
           )}
-          <div className="flex items-center justify-center -space-x-3 sm:-space-x-4">
+          <div className="flex items-center justify-center -space-x-2.5 sm:-space-x-4">
             {resolvedFan.map((p, i) => {
               const c = i - (resolvedFan.length - 1) / 2;
               return (
                 <div
                   key={productKey(p)}
-                  className="aspect-[3/4] w-20 overflow-hidden rounded-[14px] bg-line shadow-lg ring-1 ring-black/5 sm:w-24"
+                  className="aspect-[3/4] w-12 overflow-hidden rounded-[10px] bg-line shadow-lg ring-1 ring-black/5 sm:w-20 sm:rounded-[14px] md:w-24"
                   style={{
                     transform: `translateY(${c * c * 3}px) rotate(${c * 4}deg)`,
                   }}
@@ -1063,14 +1063,14 @@ const HeroShowcaseEdit = () => {
   return (
     <div className="w-full space-y-4 pb-28 font-outfit">
       {/* Tabs + defaults */}
-      <div className="flex flex-col gap-3 rounded-[26px] bg-white p-2.5 ring-1 ring-black/5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="hide-scrollbar flex gap-1 overflow-x-auto">
+      <div className="flex items-center justify-between gap-2 rounded-[22px] bg-white p-2 ring-1 ring-black/5 sm:gap-3 sm:rounded-[26px] sm:p-2.5">
+        <div className="hide-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto lg:flex-wrap">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition sm:gap-2 sm:px-4 ${
                 activeTab === id
                   ? "bg-ink text-white"
                   : "text-muted hover:bg-canvas hover:text-ink"
@@ -1085,11 +1085,12 @@ const HeroShowcaseEdit = () => {
           type="button"
           onClick={handleReset}
           disabled={saving}
-          className="inline-flex items-center gap-1.5 self-start rounded-full bg-canvas px-3.5 py-2 text-xs font-semibold text-muted transition hover:bg-line hover:text-ink sm:self-auto"
+          aria-label="Reset to default content"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-canvas px-3 py-2 text-xs font-semibold text-muted transition hover:bg-line hover:text-ink sm:px-3.5"
           title="Reset to default content"
         >
           <RotateCcw size={13} />
-          Defaults
+          <span className="hidden sm:inline">Defaults</span>
         </button>
       </div>
 
@@ -1167,7 +1168,7 @@ const HeroShowcaseEdit = () => {
               title="Letters"
               description="Tap a letter to change its character, color or photo."
             >
-              <div className="space-y-1.5">
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-1">
                 {letterTiles.map((tile, i) => {
                   const char = String(tile?.char || "G")
                     .slice(0, 1)
@@ -1214,7 +1215,7 @@ const HeroShowcaseEdit = () => {
                 <button
                   type="button"
                   onClick={handleAddLetter}
-                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-ink/20 py-2.5 text-xs font-semibold text-muted transition hover:border-ink hover:text-ink"
+                  className="col-span-full mt-1 flex w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-ink/20 py-2.5 text-xs font-semibold text-muted transition hover:border-ink hover:text-ink lg:mt-2"
                 >
                   <Plus size={14} /> Add letter
                 </button>
@@ -1312,7 +1313,7 @@ const HeroShowcaseEdit = () => {
                     ))}
                   </div>
                 </Field>
-                <div className="sm:col-span-2">
+                <div className="min-w-0 sm:col-span-2">
                   <ImageField
                     label="Letter fill image"
                     fit="cover"
@@ -1344,7 +1345,7 @@ const HeroShowcaseEdit = () => {
           </LivePreview>
 
           <div className="grid items-start gap-4 lg:grid-cols-[1.15fr_1fr]">
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               <Panel
                 title="Headline & buttons"
                 description="Top editorial hero shown when shoppers land on the homepage."
@@ -1531,7 +1532,7 @@ const HeroShowcaseEdit = () => {
                   {selectedFanProducts.map((p, i) => (
                     <div
                       key={productKey(p)}
-                      className="flex items-center gap-2.5 rounded-[14px] bg-white p-2 ring-1 ring-black/5"
+                      className="flex items-center gap-2 rounded-[14px] bg-white p-1.5 ring-1 ring-black/5 sm:gap-2.5 sm:p-2"
                     >
                       <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink text-[10px] font-bold text-white">
                         {i + 1}
@@ -1544,42 +1545,44 @@ const HeroShowcaseEdit = () => {
                       <span className="min-w-0 flex-1 truncate text-xs font-semibold">
                         {displayName(p)}
                       </span>
-                      <button
-                        type="button"
-                        aria-label="Move up"
-                        disabled={i === 0}
-                        onClick={() =>
-                          handleOffDaysChange(
-                            "fanProductIds",
-                            moveItem(fanIds, i, i - 1),
-                          )
-                        }
-                        className="grid size-7 place-items-center rounded-full bg-canvas disabled:opacity-30"
-                      >
-                        <ArrowUp size={12} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Move down"
-                        disabled={i === selectedFanProducts.length - 1}
-                        onClick={() =>
-                          handleOffDaysChange(
-                            "fanProductIds",
-                            moveItem(fanIds, i, i + 1),
-                          )
-                        }
-                        className="grid size-7 place-items-center rounded-full bg-canvas disabled:opacity-30"
-                      >
-                        <ArrowDown size={12} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Remove from fan"
-                        onClick={() => toggleHeroFanProduct(p)}
-                        className="grid size-7 place-items-center rounded-full text-muted hover:bg-blush hover:text-red-600"
-                      >
-                        <X size={13} />
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          aria-label="Move up"
+                          disabled={i === 0}
+                          onClick={() =>
+                            handleOffDaysChange(
+                              "fanProductIds",
+                              moveItem(fanIds, i, i - 1),
+                            )
+                          }
+                          className="grid size-7 place-items-center rounded-full bg-canvas disabled:opacity-30"
+                        >
+                          <ArrowUp size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Move down"
+                          disabled={i === selectedFanProducts.length - 1}
+                          onClick={() =>
+                            handleOffDaysChange(
+                              "fanProductIds",
+                              moveItem(fanIds, i, i + 1),
+                            )
+                          }
+                          className="grid size-7 place-items-center rounded-full bg-canvas disabled:opacity-30"
+                        >
+                          <ArrowDown size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Remove from fan"
+                          onClick={() => toggleHeroFanProduct(p)}
+                          className="grid size-7 place-items-center rounded-full text-muted hover:bg-blush hover:text-red-600"
+                        >
+                          <X size={13} />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1661,7 +1664,7 @@ const HeroShowcaseEdit = () => {
               title="Moods"
               description={`First ${MOODS_VISIBLE} show on homepage.`}
             >
-              <div className="space-y-1.5">
+              <div className="hide-scrollbar flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0">
                 {slides.map((s, i) => {
                   const hidden = i >= MOODS_VISIBLE;
                   return (
@@ -1669,10 +1672,10 @@ const HeroShowcaseEdit = () => {
                       key={s.id || i}
                       type="button"
                       onClick={() => setSelectedSlideIndex(i)}
-                      className={`flex w-full items-center gap-3 rounded-[18px] p-2 text-left transition ${
+                      className={`flex w-[195px] shrink-0 items-center gap-3 rounded-[18px] p-2 text-left transition lg:w-full ${
                         i === selectedSlideIndex
                           ? "bg-ink text-white"
-                          : "hover:bg-canvas"
+                          : "bg-canvas/70 hover:bg-canvas lg:bg-transparent"
                       } ${hidden ? "opacity-55" : ""}`}
                     >
                       <span className="grid h-12 w-10 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-line">
@@ -1812,7 +1815,7 @@ const HeroShowcaseEdit = () => {
                     placeholder="/new-arrivals"
                   />
                 </Field>
-                <div className="sm:col-span-2">
+                <div className="min-w-0 sm:col-span-2">
                   <ImageField
                     label="Mood portrait image"
                     fit="cover"
@@ -1901,7 +1904,7 @@ const HeroShowcaseEdit = () => {
             </div>
           </Panel>
 
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             {lookbookCards.map((card, i) => {
               const hidden = i >= DAYOFF_VISIBLE;
               const times = ["09:00", "13:30", "18:00", "21:30", "23:45"];
@@ -2004,7 +2007,7 @@ const HeroShowcaseEdit = () => {
                         placeholder="/new-arrivals"
                       />
                     </Field>
-                    <div className="sm:col-span-2">
+                    <div className="min-w-0 sm:col-span-2">
                       <ImageField
                         label="Photo"
                         fit="cover"
@@ -2315,8 +2318,8 @@ const HeroShowcaseEdit = () => {
       )}
 
       {/* Floating publish bar */}
-      <div className="fixed inset-x-3 bottom-3 z-40 md:left-[284px] md:right-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-white shadow-[0_20px_50px_-15px_rgba(20,20,20,0.5)]">
+      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 md:left-[284px] md:right-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full bg-ink py-1.5 pl-3.5 pr-1.5 text-white shadow-[0_20px_50px_-15px_rgba(20,20,20,0.5)] sm:gap-3 sm:py-2 sm:pl-5 sm:pr-2">
           <span className="flex min-w-0 items-center gap-2 text-xs font-medium sm:text-sm">
             <span
               className={`size-2 shrink-0 rounded-full ${dirty ? "bg-butter" : "bg-green-400"}`}
@@ -2325,13 +2328,13 @@ const HeroShowcaseEdit = () => {
               {dirty ? "Unpublished changes" : "Everything is live"}
             </span>
           </span>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             {dirty && (
               <button
                 type="button"
                 onClick={handleDiscard}
                 disabled={saving}
-                className="rounded-full px-4 py-2 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white"
+                className="rounded-full px-3 py-2 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white sm:px-4"
               >
                 Discard
               </button>
@@ -2340,7 +2343,7 @@ const HeroShowcaseEdit = () => {
               type="button"
               onClick={handleSave}
               disabled={saving || !dirty}
-              className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2 text-xs font-semibold transition hover:bg-brand-dark disabled:bg-white/10 disabled:text-white/50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-xs font-semibold transition hover:bg-brand-dark disabled:bg-white/10 disabled:text-white/50 sm:gap-2 sm:px-5"
             >
               {saving ? (
                 <Loader2 size={14} className="animate-spin" />

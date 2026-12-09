@@ -398,7 +398,7 @@ const AdminLayout = () => {
           </div>
         </header>
 
-        <div className="relative z-0 flex-1 overflow-auto px-4 pb-10 pt-3 sm:px-6 md:px-8">
+        <div className="relative z-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-10 pt-3 sm:px-6 md:px-8">
           <div className="mx-auto max-w-7xl">
             <Outlet />
           </div>

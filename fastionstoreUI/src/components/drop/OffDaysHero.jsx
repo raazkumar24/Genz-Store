@@ -271,12 +271,12 @@ export default function OffDaysHero({
                         draggable={false}
                         className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-110"
                       />
-                      <span
+                      {/* <span
                         className="absolute right-2 top-2 animate-fade rounded-full bg-white px-2 py-1 text-[9px] font-semibold shadow-sm md:text-[10px]"
                         style={{ animationDelay: d(1300 + i * 60) }}
                       >
                         Buy now
-                      </span>
+                      </span> */}
                       <span className="absolute inset-x-2 bottom-2 hidden translate-y-2 rounded-xl bg-white/95 px-2.5 py-2 text-left opacity-0 shadow-md transition duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 md:block">
                         <span className="block truncate text-[11px] font-medium leading-tight">
                           {displayName(product)}
