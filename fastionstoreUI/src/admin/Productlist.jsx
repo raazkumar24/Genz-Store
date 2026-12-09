@@ -365,15 +365,15 @@ const ProductList = () => {
       </section>
 
       {/* List */}
-      <section className="overflow-hidden rounded-[26px] bg-white ring-1 ring-black/5">
+      <section className="lg:overflow-hidden lg:rounded-[26px] lg:bg-white lg:ring-1 lg:ring-black/5">
         {loading ? (
-          <div className="space-y-2 p-3">
+          <div className="space-y-2.5 lg:p-3">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-[88px] animate-pulse rounded-[18px] bg-canvas" />
+              <div key={i} className="h-[112px] animate-pulse rounded-[22px] bg-white ring-1 ring-black/5 lg:h-[88px] lg:rounded-[18px] lg:bg-canvas lg:ring-0" />
             ))}
           </div>
         ) : filteredProducts.length === 0 ? (
-          <div className="px-6 py-16 text-center">
+          <div className="rounded-[26px] bg-white px-6 py-16 text-center ring-1 ring-black/5 lg:rounded-none lg:ring-0">
             <span className="mx-auto grid size-16 place-items-center rounded-full bg-butter">
               <PackageOpen size={26} />
             </span>
@@ -479,14 +479,17 @@ const ProductList = () => {
             </div>
 
             {/* Mobile cards */}
-            <div className="space-y-1.5 p-2.5 lg:hidden">
+            <div className="space-y-3 lg:hidden">
               {filteredProducts.map((product) => {
                 const v = product.variants?.[0];
                 const price = v?.price ?? 0;
                 const salePrice = v?.isSale ? v?.salePrice : null;
                 const totalStock = stockOf(product);
                 return (
-                  <div key={product._id} className="rounded-[20px] p-2.5 hover:bg-canvas/60">
+                  <article
+                    key={product._id}
+                    className="rounded-[22px] bg-white p-3.5 ring-1 ring-black/5 shadow-[0_6px_20px_-14px_rgba(20,20,20,0.2)]"
+                  >
                     <div className="flex items-start gap-3">
                       <Thumb src={v?.images?.[0]} alt={product.name} className="h-20 w-16" />
                       <div className="min-w-0 flex-1">
@@ -509,10 +512,13 @@ const ProductList = () => {
                         </p>
                       </div>
                     </div>
-                    <div className="mt-2.5 border-t border-line pt-2.5">
+                    <div className="mt-3 flex items-center justify-between gap-2 rounded-[16px] bg-canvas/75 p-2">
+                      <span className="pl-1.5 text-[11px] font-medium tabular-nums text-muted">
+                        #{product._id?.slice(-6)} · {product.variants?.length || 0} var
+                      </span>
                       <ActionButtons product={product} compact />
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>

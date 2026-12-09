@@ -65,7 +65,7 @@ function AppContent() {
         </filter>
       </svg>
       {!isAdminRoute && <Navbar />}
-      <main className={`flex-grow ${isAdminRoute ? "h-screen overflow-hidden" : "min-h-[90vh]"}`}>
+      <main className={`flex-grow ${isAdminRoute ? "h-dvh overflow-hidden" : "min-h-[90vh]"}`}>
         <Routes location={location} key={location.pathname}>
           <Route
             path="/"

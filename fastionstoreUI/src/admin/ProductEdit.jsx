@@ -827,7 +827,7 @@ const ProductEdit = () => {
                 {specifications.map((spec, index) => (
                   <div
                     key={index}
-                    className="flex flex-col items-center gap-2 rounded-[18px] bg-canvas p-2.5 sm:flex-row"
+                    className="flex flex-col items-stretch gap-2 rounded-[18px] bg-canvas p-2.5 sm:flex-row sm:items-center"
                   >
                     <input
                       type="text"
@@ -848,7 +848,7 @@ const ProductEdit = () => {
                         type="button"
                         aria-label="Remove specification"
                         onClick={() => removeSpec(index)}
-                        className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-blush hover:text-red-600"
+                        className="grid size-8 shrink-0 self-end place-items-center rounded-full text-muted transition hover:bg-blush hover:text-red-600 sm:self-auto"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -1017,7 +1017,7 @@ const ProductEdit = () => {
                       <button
                         type="button"
                         onClick={() => setActiveImageModalVariantIndex(index)}
-                        className="group relative flex aspect-[3/4] w-full flex-col items-center justify-center overflow-hidden rounded-[18px] border-2 border-dashed border-line bg-white transition hover:border-ink/40"
+                        className="group relative mx-auto flex aspect-[3/4] w-full max-w-[200px] flex-col items-center justify-center overflow-hidden rounded-[18px] border-2 border-dashed border-line bg-white transition hover:border-ink/40 sm:max-w-[240px] lg:mx-0 lg:max-w-none"
                       >
                         {displayCover ? (
                           <>
@@ -1026,7 +1026,10 @@ const ProductEdit = () => {
                               alt="Variant cover"
                               className="size-full object-cover transition duration-500 group-hover:scale-105"
                             />
-                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/45 p-2 text-center text-white opacity-0 transition group-hover:opacity-100">
+                            <span className="absolute bottom-2 right-2 rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs sm:hidden">
+                              Tap · {totalImages} {totalImages === 1 ? "photo" : "photos"}
+                            </span>
+                            <div className="absolute inset-0 hidden flex-col items-center justify-center bg-ink/45 p-2 text-center text-white opacity-0 transition sm:flex sm:group-hover:opacity-100">
                               <ImageIcon size={20} className="mb-1" />
                               <span className="text-xs font-semibold">
                                 Manage photos ({totalImages})
@@ -1402,7 +1405,7 @@ const ProductEdit = () => {
                             updated.splice(i, 1);
                             handleVariantChange(activeImageModalVariantIndex, "images", updated);
                           }}
-                          className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/95 text-red-500 opacity-0 shadow-xs transition group-hover:opacity-100"
+                          className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/95 text-red-500 opacity-100 shadow-xs transition sm:opacity-0 sm:group-hover:opacity-100"
                           title="Remove photo"
                         >
                           <Trash2 size={13} />
@@ -1434,7 +1437,7 @@ const ProductEdit = () => {
                               updated,
                             );
                           }}
-                          className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/95 text-red-500 opacity-0 shadow-xs transition group-hover:opacity-100"
+                          className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/95 text-red-500 opacity-100 shadow-xs transition sm:opacity-0 sm:group-hover:opacity-100"
                           title="Remove photo"
                         >
                           <Trash2 size={13} />

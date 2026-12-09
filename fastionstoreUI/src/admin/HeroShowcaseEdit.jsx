@@ -418,11 +418,11 @@ const ImageField = ({
 
 const LivePreview = ({ children, note }) => (
   <div className="overflow-hidden rounded-[26px] bg-canvas ring-1 ring-black/5">
-    <div className="flex items-center justify-between gap-3 border-b border-line bg-white px-5 py-3">
-      <span className="flex items-center gap-2 text-xs font-semibold">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-4 py-3 sm:gap-3 sm:px-5">
+      <span className="flex shrink-0 items-center gap-2 text-xs font-semibold">
         <Eye size={14} className="text-brand" /> Storefront preview
       </span>
-      {note && <span className="truncate text-xs text-muted">{note}</span>}
+      {note && <span className="min-w-0 truncate text-xs text-muted">{note}</span>}
     </div>
     <div className="relative overflow-hidden py-6">{children}</div>
   </div>

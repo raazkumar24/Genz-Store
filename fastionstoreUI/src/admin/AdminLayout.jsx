@@ -133,7 +133,7 @@ const AdminLayout = () => {
   const firstName = currentUser?.name?.split(" ")[0] || "Admin";
 
   return (
-    <div className="flex h-screen overflow-hidden bg-canvas font-outfit text-ink">
+    <div className="flex h-dvh overflow-hidden bg-canvas font-outfit text-ink">
       {isSidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-ink/45 backdrop-blur-sm md:hidden"
@@ -271,7 +271,7 @@ const AdminLayout = () => {
       </aside>
 
       {/* Main */}
-      <main className="relative flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
+      <main className="relative flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
         <header className="relative z-30 flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-4 sm:px-6 md:px-8 md:pt-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
