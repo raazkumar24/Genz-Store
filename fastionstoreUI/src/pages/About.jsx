@@ -135,7 +135,11 @@ const About = () => {
         <div className="relative mx-auto grid w-full max-w-md grid-cols-2 gap-4">
           {[0, 1].map((k) => {
             const p = story[k];
-            const src = p ? coverImage(p, 640) : k ? "/models/model3.png" : "/models/model2.png";
+            const src = p
+              ? coverImage(p, 640)
+              : k
+                ? "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088755/clothing_store_products/ph2uzjgyhjneushkxijh.png"
+                : "https://res.cloudinary.com/jjnebbsj/image/upload/v1793071314/clothing_store_products/jwxuxf8ducjotbuypppa.png";
             const tone = p ? toneForProduct(p) : { backdrop: k ? "#cfe3ff" : "#e2d6ff" };
             return (
               <div key={k} className={k ? "pt-14" : ""}>

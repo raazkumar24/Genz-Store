@@ -12,7 +12,7 @@ const heroSlideSchema = new mongoose.Schema({
   primaryLink: { type: String, default: "/new-arrivals" },
   accentBadge: { type: String, default: "100% Supima Cotton" },
   stats: { type: String, default: "280 GSM • Heavy Combed" },
-  image: { type: String, default: "/models/model1.png" },
+  image: { type: String, default: "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png" },
 }, { _id: false });
 
 const heroSpotlightSchema = new mongoose.Schema({
@@ -33,7 +33,7 @@ const tacticalDropSchema = new mongoose.Schema({
   title: { type: String, default: "SAMFOR PARACHUTE CARGO" },
   subtitle: { type: String, default: "Raw Ecru • Relaxed Fit" },
   brand: { type: String, default: "GENZ ARCHIVE" },
-  image: { type: String, default: "/collections/baggy_pants.png" },
+  image: { type: String, default: "https://res.cloudinary.com/jjnebbsj/image/upload/v1792942402/clothing_store_products/ap3eg8gt2lkjtkppwc4t.png" },
   link: { type: String, default: "/collections/cargos" },
   price: { type: String, default: "479" },
   originalPrice: { type: String, default: "799" },
@@ -98,7 +98,7 @@ const nextDropSchema = new mongoose.Schema({
 const letterTileSchema = new mongoose.Schema({
   char: { type: String, default: "G" },
   bg: { type: String, default: "#ee8a74" },
-  image: { type: String, default: "/models/model1.webp" },
+  image: { type: String, default: "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373281/clothing_store_products/cymvogtuimjs4qpc8rym.png" },
 }, { _id: false });
 
 const letterHeroSchema = new mongoose.Schema({

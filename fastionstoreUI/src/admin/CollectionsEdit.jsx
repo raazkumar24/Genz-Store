@@ -537,7 +537,7 @@ const CollectionsEdit = () => {
                   ) : (
                     <input
                       type="url"
-                      placeholder="https://… or /models/model1.png"
+                      placeholder="https://res.cloudinary.com/…"
                       value={imageUrl}
                       onChange={(e) => {
                         setImageUrl(e.target.value);

@@ -37,8 +37,8 @@ export const defaultProducts = [
         keywords: ["hot", "bestseller", "graphic"],
         stock: 25,
         images: [
-          "/models/model1.png",
-          "/collections/oversized_tees.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1786107540/clothing_store_products/qhla7geaik9lnvxk2cy8.png",
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png"
         ]
       },
       {
@@ -53,7 +53,7 @@ export const defaultProducts = [
         keywords: ["hot", "clean"],
         stock: 18,
         images: [
-          "/models/model2.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1793071314/clothing_store_products/jwxuxf8ducjotbuypppa.png"
         ]
       },
       {
@@ -68,7 +68,7 @@ export const defaultProducts = [
         keywords: ["bold", "street"],
         stock: 12,
         images: [
-          "/models/model1.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png"
         ]
       }
     ]
@@ -111,7 +111,7 @@ export const defaultProducts = [
         keywords: ["hot", "hoodie", "acidwash"],
         stock: 15,
         images: [
-          "/models/model3.png",
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088755/clothing_store_products/ph2uzjgyhjneushkxijh.png",
           "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=800"
         ]
       },
@@ -127,7 +127,7 @@ export const defaultProducts = [
         keywords: ["hoodie", "essential"],
         stock: 20,
         images: [
-          "/models/model4.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1786109235/clothing_store_products/orqg6rod6yiqsfhysch7.png"
         ]
       }
     ]
@@ -169,8 +169,8 @@ export const defaultProducts = [
         keywords: ["hot", "cargo", "tactical"],
         stock: 30,
         images: [
-          "/collections/baggy_pants.png",
-          "/models/model2.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1792942402/clothing_store_products/ap3eg8gt2lkjtkppwc4t.png",
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1793071314/clothing_store_products/jwxuxf8ducjotbuypppa.png"
         ]
       },
       {
@@ -185,7 +185,7 @@ export const defaultProducts = [
         keywords: ["cargo", "bestseller"],
         stock: 22,
         images: [
-          "/collections/baggy_pants.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1792942402/clothing_store_products/ap3eg8gt2lkjtkppwc4t.png"
         ]
       },
       {
@@ -200,7 +200,7 @@ export const defaultProducts = [
         keywords: ["cargo", "clean"],
         stock: 14,
         images: [
-          "/collections/baggy_pants.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1792942402/clothing_store_products/ap3eg8gt2lkjtkppwc4t.png"
         ]
       }
     ]
@@ -240,8 +240,8 @@ export const defaultProducts = [
         keywords: ["new", "cyber", "graphic"],
         stock: 28,
         images: [
-          "/models/model1.png",
-          "/collections/oversized_tees.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1786107540/clothing_store_products/qhla7geaik9lnvxk2cy8.png",
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png"
         ]
       },
       {
@@ -256,7 +256,7 @@ export const defaultProducts = [
         keywords: ["blue", "new"],
         stock: 16,
         images: [
-          "/models/model3.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088755/clothing_store_products/ph2uzjgyhjneushkxijh.png"
         ]
       }
     ]
@@ -297,7 +297,7 @@ export const defaultProducts = [
         stock: 19,
         images: [
           "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=800",
-          "/models/model4.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1786108910/clothing_store_products/lrghuvt7yay3l9auggfs.png"
         ]
       },
       {
@@ -312,7 +312,7 @@ export const defaultProducts = [
         keywords: ["black", "essential"],
         stock: 15,
         images: [
-          "/models/model2.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1793071314/clothing_store_products/jwxuxf8ducjotbuypppa.png"
         ]
       }
     ]
@@ -352,7 +352,7 @@ export const defaultProducts = [
         stock: 10,
         images: [
           "https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?auto=format&fit=crop&q=80&w=800",
-          "/models/model1.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png"
         ]
       }
     ]
@@ -392,8 +392,8 @@ export const defaultProducts = [
         keywords: ["hot", "bag", "accessory"],
         stock: 40,
         images: [
-          "/collections/accessories.png",
-          "/models/model3.png"
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1786107769/clothing_store_products/veppdiwnzkrpyqqm1myy.png",
+          "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088755/clothing_store_products/ph2uzjgyhjneushkxijh.png"
         ]
       }
     ]

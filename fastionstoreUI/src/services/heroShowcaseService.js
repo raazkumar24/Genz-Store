@@ -44,7 +44,7 @@ export const DEFAULT_HERO_SLIDES = [
     primaryLink: "/new-arrivals",
     accentBadge: "100% Supima Cotton",
     stats: "280 GSM • Heavy Combed",
-    image: "/models/model1.png",
+    image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png",
   },
   {
     id: "slide-2",
@@ -59,7 +59,7 @@ export const DEFAULT_HERO_SLIDES = [
     primaryLink: "/collections/hoodies",
     accentBadge: "Thermal Fleece",
     stats: "380 GSM • Brushed Interior",
-    image: "/models/model3.png",
+    image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088755/clothing_store_products/ph2uzjgyhjneushkxijh.png",
   },
   {
     id: "slide-3",
@@ -74,7 +74,7 @@ export const DEFAULT_HERO_SLIDES = [
     primaryLink: "/collections/oversized-tees",
     accentBadge: "Custom Cut",
     stats: "320 GSM • Anti-Fade Dye",
-    image: "/models/model2.png",
+    image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1793071314/clothing_store_products/jwxuxf8ducjotbuypppa.png",
   },
 ];
 
@@ -96,7 +96,7 @@ export const DEFAULT_TACTICAL_DROP = {
   title: "SAMFOR PARACHUTE CARGO",
   subtitle: "Raw Ecru • Relaxed Fit",
   brand: "GENZ ARCHIVE",
-  image: "/collections/baggy_pants.png",
+  image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1792942402/clothing_store_products/ap3eg8gt2lkjtkppwc4t.png",
   link: "/collections/cargos",
   price: "479",
   originalPrice: "799",
@@ -185,10 +185,10 @@ export const DEFAULT_LETTER_HERO = {
     "Heavyweight basics, loud graphics and small-batch drops. Built for the off days.",
   buttonText: "Scroll through the letters",
   letters: [
-    { char: "G", bg: "#ee8a74", image: "/models/model1.webp" },
-    { char: "E", bg: "#6fb5e3", image: "/models/model3.webp" },
-    { char: "N", bg: "#b69bd6", image: "/models/model2.webp" },
-    { char: "Z", bg: "#e3a52f", image: "/collections/oversized_tees.webp" },
+    { char: "G", bg: "#ee8a74", image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373281/clothing_store_products/cymvogtuimjs4qpc8rym.png" },
+    { char: "E", bg: "#6fb5e3", image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373302/clothing_store_products/pjk4iua0ithz8zlqlitj.png" },
+    { char: "N", bg: "#b69bd6", image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373321/clothing_store_products/ulv8bu67kkxkzl5avunr.png" },
+    { char: "Z", bg: "#e3a52f", image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373358/clothing_store_products/eone2gxjwhzknsbmegk3.png" },
   ],
 };
 
@@ -286,6 +286,33 @@ const extractLetterHero = (raw) => {
   return DEFAULT_LETTER_HERO;
 };
 
+const LEGACY_PUBLIC_IMAGE_MAP = {
+  "/models/model1.png":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png",
+  "/models/model2.png":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1793071314/clothing_store_products/jwxuxf8ducjotbuypppa.png",
+  "/models/model3.png":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088755/clothing_store_products/ph2uzjgyhjneushkxijh.png",
+  "/models/model4.png":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1786109235/clothing_store_products/orqg6rod6yiqsfhysch7.png",
+  "/models/squad_5_models.png":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1786107769/clothing_store_products/veppdiwnzkrpyqqm1myy.png",
+  "/models/model1.webp":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373281/clothing_store_products/cymvogtuimjs4qpc8rym.png",
+  "/models/model2.webp":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373321/clothing_store_products/ulv8bu67kkxkzl5avunr.png",
+  "/models/model3.webp":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373302/clothing_store_products/pjk4iua0ithz8zlqlitj.png",
+  "/collections/oversized_tees.webp":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373358/clothing_store_products/eone2gxjwhzknsbmegk3.png",
+  "/collections/oversized_tees.png":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1786107540/clothing_store_products/qhla7geaik9lnvxk2cy8.png",
+  "/collections/baggy_pants.png":
+    "https://res.cloudinary.com/jjnebbsj/image/upload/v1792942402/clothing_store_products/ap3eg8gt2lkjtkppwc4t.png",
+};
+
+const upgradeImage = (url) => LEGACY_PUBLIC_IMAGE_MAP[url] || url;
+
 const LEGACY_DAYOFF_IMAGE_MAP = {
   "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=85":
     "/lookbook/dayoff-morning.webp",
@@ -304,13 +331,29 @@ const sanitizeConfig = (raw) => {
     Array.isArray(raw.archivedCatalog?.cards) && raw.archivedCatalog.cards.length > 0
       ? raw.archivedCatalog.cards.map((card) => ({
           ...card,
-          image: LEGACY_DAYOFF_IMAGE_MAP[card?.image] || card?.image || "",
+          image: upgradeImage(LEGACY_DAYOFF_IMAGE_MAP[card?.image] || card?.image || ""),
         }))
       : DEFAULT_ARCHIVED_CATALOG.cards;
+  const rawSlides =
+    Array.isArray(raw.slides) && raw.slides.length > 0
+      ? raw.slides.map((s) => ({ ...s, image: upgradeImage(s?.image || "") }))
+      : DEFAULT_HERO_SLIDES;
+  const rawLetterHero = extractLetterHero(raw);
+  const letterHero = {
+    ...rawLetterHero,
+    letters: (rawLetterHero.letters || []).map((l) => ({
+      ...l,
+      image: upgradeImage(l?.image || ""),
+    })),
+  };
   return {
-    slides: Array.isArray(raw.slides) && raw.slides.length > 0 ? raw.slides : DEFAULT_HERO_SLIDES,
+    slides: rawSlides,
     spotlight: { ...DEFAULT_HERO_SPOTLIGHT, ...(raw.spotlight || {}) },
-    tactical: { ...DEFAULT_TACTICAL_DROP, ...(raw.tactical || {}) },
+    tactical: {
+      ...DEFAULT_TACTICAL_DROP,
+      ...(raw.tactical || {}),
+      image: upgradeImage(raw.tactical?.image || DEFAULT_TACTICAL_DROP.image),
+    },
     archivedCatalog: {
       ...DEFAULT_ARCHIVED_CATALOG,
       ...(raw.archivedCatalog || {}),
@@ -318,7 +361,7 @@ const sanitizeConfig = (raw) => {
     },
     offDaysHero: extractOffDaysHero(raw),
     nextDrop: extractNextDrop(raw),
-    letterHero: extractLetterHero(raw),
+    letterHero,
   };
 };
 

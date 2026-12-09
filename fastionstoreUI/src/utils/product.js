@@ -1,6 +1,7 @@
 import { API_URL } from "../services/api";
 
-export const FALLBACK_IMAGE = "/models/model1.png";
+export const FALLBACK_IMAGE =
+  "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png";
 
 /** Resolves backend-relative upload paths so images work outside the Vite proxy. */
 export const resolveImage = (url) => {

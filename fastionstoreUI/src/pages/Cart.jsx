@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../context/ToastContext";
-import { formatPrice, onImageError, resolveImage } from "../utils/product";
+import { FALLBACK_IMAGE, formatPrice, onImageError, resolveImage } from "../utils/product";
 import { displayName, optimiseImage, toneForProduct } from "../components/drop/adapt";
 import EmptyDrop from "../components/ui/EmptyDrop";
 import { EASE_OUT } from "../utils/motion";
@@ -142,7 +142,7 @@ const Cart = () => {
                   style={{ backgroundColor: toneForProduct(item).backdrop }}
                 >
                   <img
-                    src={optimiseImage(resolveImage(item.image), 320) || "/models/model1.png"}
+                    src={optimiseImage(resolveImage(item.image), 320) || FALLBACK_IMAGE}
                     alt={item.name}
                     loading="lazy"
                     decoding="async"

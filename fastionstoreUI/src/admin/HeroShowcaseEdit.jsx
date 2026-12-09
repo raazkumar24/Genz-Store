@@ -57,11 +57,22 @@ import NextDrop from "../components/drop/NextDrop";
 import Reviews from "../components/drop/Reviews";
 
 const MODEL_PRESETS = [
-  { name: "Model 1", path: "/models/model1.png" },
-  { name: "Model 2", path: "/models/model2.png" },
-  { name: "Model 3", path: "/models/model3.png" },
-  { name: "Model 4", path: "/models/model4.png" },
-  { name: "Squad", path: "/models/squad_5_models.png" },
+  {
+    name: "Drop 01",
+    path: "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png",
+  },
+  {
+    name: "Drop 02",
+    path: "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088755/clothing_store_products/ph2uzjgyhjneushkxijh.png",
+  },
+  {
+    name: "Drop 03",
+    path: "https://res.cloudinary.com/jjnebbsj/image/upload/v1793071314/clothing_store_products/jwxuxf8ducjotbuypppa.png",
+  },
+  {
+    name: "Look 04",
+    path: "https://res.cloudinary.com/jjnebbsj/image/upload/v1786109235/clothing_store_products/orqg6rod6yiqsfhysch7.png",
+  },
 ];
 
 const LETTER_BG_SWATCHES = [
@@ -301,7 +312,8 @@ const ImageField = ({
               className={`size-full ${fit === "cover" ? "object-cover" : "object-contain object-bottom"}`}
               onError={(e) => {
                 e.currentTarget.onerror = null;
-                e.currentTarget.src = "/models/model1.png";
+                e.currentTarget.src =
+                  "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png";
               }}
             />
           ) : (
@@ -317,7 +329,7 @@ const ImageField = ({
               placeholder={
                 value?.startsWith("data:")
                   ? "Uploaded file (local copy)"
-                  : "Paste image URL or /models/…"
+                  : "Paste image URL…"
               }
               className={`${inputCls} pr-10`}
             />
@@ -1666,7 +1678,8 @@ const HeroShowcaseEdit = () => {
                       <span className="grid h-12 w-10 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-line">
                         <img
                           src={
-                            formatHeroImageUrl(s.image) || "/models/model1.png"
+                            formatHeroImageUrl(s.image) ||
+                            "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png"
                           }
                           alt=""
                           className="size-full object-cover"

@@ -146,7 +146,10 @@ const Hero = ({ config }) => {
             {slides.map((s, i) => (
               <img
                 key={s.id || i}
-                src={formatHeroImageUrl(s.image) || "/models/model1.png"}
+                src={
+                  formatHeroImageUrl(s.image) ||
+                  "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png"
+                }
                 alt={i === index ? softCase(s.title) || "GenZ campaign" : ""}
                 aria-hidden={i !== index}
                 loading={i === 0 ? "eager" : "lazy"}
@@ -165,7 +168,10 @@ const Hero = ({ config }) => {
             className="group relative flex min-h-[300px] flex-col overflow-hidden rounded-[36px] bg-ink p-6 text-white"
           >
             <img
-              src={formatHeroImageUrl(tactical.image) || "/collections/baggy_pants.png"}
+              src={
+                formatHeroImageUrl(tactical.image) ||
+                "https://res.cloudinary.com/jjnebbsj/image/upload/v1792942402/clothing_store_products/ap3eg8gt2lkjtkppwc4t.png"
+              }
               alt={softCase(tactical.title)}
               className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-105"
             />
@@ -219,7 +225,7 @@ const Hero = ({ config }) => {
               Marked-down fits, while sizes last.
             </p>
             <img
-              src="/models/model3.png"
+              src="https://res.cloudinary.com/jjnebbsj/image/upload/v1793088755/clothing_store_products/ph2uzjgyhjneushkxijh.png"
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute -right-16 bottom-0 hidden h-[70%] w-auto max-w-none object-contain opacity-90 transition duration-700 group-hover:scale-105 lg:block"

@@ -15,7 +15,7 @@ export const DEFAULT_HERO_SLIDES = [
     primaryLink: "/new-arrivals",
     accentBadge: "100% Supima Cotton",
     stats: "280 GSM • Heavy Combed",
-    image: "/models/model1.png",
+    image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088794/clothing_store_products/gxr03vhxqekrirt16l3w.png",
   },
   {
     id: "slide-2",
@@ -30,7 +30,7 @@ export const DEFAULT_HERO_SLIDES = [
     primaryLink: "/collections/hoodies",
     accentBadge: "Thermal Fleece",
     stats: "380 GSM • Brushed Interior",
-    image: "/models/model3.png",
+    image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1793088755/clothing_store_products/ph2uzjgyhjneushkxijh.png",
   },
   {
     id: "slide-3",
@@ -45,7 +45,7 @@ export const DEFAULT_HERO_SLIDES = [
     primaryLink: "/collections/oversized-tees",
     accentBadge: "Custom Cut",
     stats: "320 GSM • Anti-Fade Dye",
-    image: "/models/model2.png",
+    image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1793071314/clothing_store_products/jwxuxf8ducjotbuypppa.png",
   },
 ];
 
@@ -67,7 +67,7 @@ export const DEFAULT_TACTICAL_DROP = {
   title: "SAMFOR PARACHUTE CARGO",
   subtitle: "Raw Ecru • Relaxed Fit",
   brand: "GENZ ARCHIVE",
-  image: "/collections/baggy_pants.png",
+  image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1792942402/clothing_store_products/ap3eg8gt2lkjtkppwc4t.png",
   link: "/collections/cargos",
   price: "479",
   originalPrice: "799",
@@ -155,10 +155,10 @@ export const DEFAULT_LETTER_HERO = {
   description: "Heavyweight basics, loud graphics and small-batch drops. Built for the off days.",
   buttonText: "Scroll through the letters",
   letters: [
-    { char: "G", bg: "#ee8a74", image: "/models/model1.webp" },
-    { char: "E", bg: "#6fb5e3", image: "/models/model3.webp" },
-    { char: "N", bg: "#b69bd6", image: "/models/model2.webp" },
-    { char: "Z", bg: "#e3a52f", image: "/collections/oversized_tees.webp" },
+    { char: "G", bg: "#ee8a74", image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373281/clothing_store_products/cymvogtuimjs4qpc8rym.png" },
+    { char: "E", bg: "#6fb5e3", image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373302/clothing_store_products/pjk4iua0ithz8zlqlitj.png" },
+    { char: "N", bg: "#b69bd6", image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373321/clothing_store_products/ulv8bu67kkxkzl5avunr.png" },
+    { char: "Z", bg: "#e3a52f", image: "https://res.cloudinary.com/jjnebbsj/image/upload/v1796373358/clothing_store_products/eone2gxjwhzknsbmegk3.png" },
   ],
 };
 
